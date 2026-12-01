@@ -260,6 +260,9 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
 html{overflow-x:hidden}@supports(overflow-x:clip){body{overflow-x:clip}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:1024px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
+.gsz{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px;gap:2px}.gsz button{border:0;background:none;border-radius:999px;width:32px;height:28px;display:grid;place-items:center;color:var(--muted)}.gsz button.on{background:var(--text);color:#fff}
+#allGrid[data-z=s]{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}#allGrid[data-z=m]{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}#allGrid[data-z=l]{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+@media (max-width:640px){#allGrid{grid-template-columns:1fr 1fr}#allGrid[data-z=s]{grid-template-columns:repeat(3,1fr)}#allGrid[data-z=l]{grid-template-columns:1fr}#allGrid .ph{aspect-ratio:auto}#allGrid[data-z=l] .ph img{height:auto}.ph .rm{opacity:1;width:34px;height:34px;font-size:19px}}
 </style></head>
 <body>
 <header>
@@ -369,7 +372,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <div class="drop" id="idrop"><b>Nahrát fakturu</b> – přetáhněte ji sem nebo klikněte<small>PDF nebo obrázek. Faktury vidí jen tým AVM, klient ne.</small><input type="file" id="iin" multiple accept="application/pdf,image/*" hidden></div>
       </div>
       <div class="sec">
-        <div class="mhead"><h3 id="allTitle">Všechny fotky z focení</h3><button class="link" id="allToggle">Zobrazit</button><span style="flex:1"></span><button class="b3" id="delAll" hidden style="padding:7px 14px;font-size:13px">Smazat všechny fotky</button></div>
+        <div class="mhead"><h3 id="allTitle">Všechny fotky z focení</h3><button class="link" id="allToggle">Zobrazit</button><span style="flex:1"></span><span class="gsz" id="agz" title="Velikost náhledů"><button data-z="s" aria-label="Malé"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/></svg></button><button data-z="m" aria-label="Střední"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="7" height="7" rx="1.5"/><rect x="0" y="9" width="7" height="7" rx="1.5"/><rect x="9" y="0" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg></button><button data-z="l" aria-label="Velké"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="16" height="16" rx="2.5"/></svg></button></span><button class="b2" id="allPrev" style="padding:7px 14px;font-size:13px">👁 Jak to uvidí klient</button><button class="b3" id="delAll" hidden style="padding:7px 14px;font-size:13px">Smazat všechny fotky</button></div>
         <p class="empty2" id="allHint" hidden>Před odesláním klientovi fotky projděte – kliknutím otevřete náhled, nevhodnou fotku smažete křížkem.</p>
         <div class="all" id="allGrid" hidden></div>
         <div class="drop" id="adrop"><b>Přidat fotky z focení</b> – přetáhněte je sem nebo klikněte<small>Vodoznak s logem AVM Visuals a zmenšení pro prohlížení se vytvoří automaticky. Originály zůstanou u Vás.</small><input type="file" id="ain" multiple accept="image/jpeg,image/png,image/webp" hidden></div>
@@ -511,6 +514,8 @@ $('delAll').onclick=function(){if(!okOr('Smazat všech '+G.n+' '+fotek(G.n)+' z 
   api('t_remove',{id:G.id,kind:'p',names:G.photos.map(function(p){return p.n})}).then(function(r){if(r.ok){show(r.g);toast('Fotky smazány.')}}).catch(err)};
 $('aKill').onclick=function(){if(!okOr('Smazat celou galerii „'+G.name+'“ včetně fotek? Galerie ještě nebyla odeslána klientovi.',arguments.callee,this,arguments))return;
   api('t_delete',{id:G.id}).then(function(r){if(r.ok){toast('Galerie smazána.');dash()}else toast('Galerii už nejde smazat – byla odeslána klientovi.')}).catch(err)};
+(function(){var z='m';try{z=localStorage.getItem('avm-agz')||'m'}catch(e){}function setZ(v){$('allGrid').dataset.z=v;document.querySelectorAll('#agz button').forEach(function(b){b.classList.toggle('on',b.dataset.z===v)});try{localStorage.setItem('avm-agz',v)}catch(e){}}setZ(z);$('agz').onclick=function(e){var b=e.target.closest('button');if(b)setZ(b.dataset.z)}})();
+$('allPrev').onclick=function(){$('aPrev').click()};
 $('allToggle').onclick=function(){$('allGrid').hidden=!$('allGrid').hidden;this.textContent=$('allGrid').hidden?'Zobrazit':'Skrýt'};
 $('vDet').addEventListener('click',function(e){var b=e.target.closest('.rm');if(!b)return;var n=b.dataset.n;
   if(!okOr('Odebrat fotku '+n+(b.dataset.rm==='f'?' z hotových fotek?':' z galerie?'),arguments.callee,this,arguments))return;
@@ -559,8 +564,8 @@ var BF={};function backfill(g){if(!g||g.purged||BF[g.id])return;var miss=(g.phot
   for(var j=0;j<4;j++)next()}
 function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
-  if(wm&&LOGO.naturalWidth){var m=Math.min(w,h),lw=Math.round(m*.5),lh=Math.round(lw*LOGO.naturalHeight/LOGO.naturalWidth);
-    x.save();x.globalAlpha=.35;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=Math.round(m*.015);x.drawImage(LOGO,Math.round((w-lw)/2),Math.round((h-lh)/2),lw,lh);x.restore()}
+  if(wm&&LOGO.naturalWidth){var m=Math.min(w,h),lw=Math.round(m*.45),lh=Math.round(lw*LOGO.naturalHeight/LOGO.naturalWidth);
+    x.save();x.globalAlpha=.22;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=Math.round(m*.015);x.drawImage(LOGO,Math.round((w-lw)/2),Math.round((h-lh)/2),lw,lh);x.restore()}
   return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.84)})}
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
