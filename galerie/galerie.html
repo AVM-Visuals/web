@@ -163,6 +163,13 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 .gsz{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;gap:2px}
 .gsz button{border:0;background:none;border-radius:999px;width:34px;height:30px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
 .gsz button.on{background:var(--text);color:#fff}.gsz svg{width:16px;height:16px}
+.wel3{position:fixed;inset:0;z-index:60;background:rgba(14,12,10,.6);display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.wel3 .c{background:var(--surface);border-radius:20px;max-width:520px;width:100%;padding:34px 30px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.wel3 img{width:170px;height:auto;display:block;margin:0 auto 16px}.wel3 h2{margin-top:4px!important;font:400 46px/1.1 'Great Vibes',cursive;margin:0}
+.wel3 p{color:var(--text2);font-size:15px;line-height:1.65;margin:10px 0 10px}
+.wel3 .st3{display:flex;justify-content:center;gap:22px;margin:14px 0 20px;font-size:13px;color:var(--muted)}.wel3 .st3 b{display:block;font-size:22px;color:var(--text)}
+.wel3 button{border:0;border-radius:999px;background:var(--gold);color:#fff;font-weight:600;padding:13px 28px;font-size:15px;cursor:pointer}
+@media (max-width:640px){.wel3 .c{padding:28px 20px 22px}.wel3 h2{font-size:40px}.wel3 img{width:140px}}
 </style></head>
 <body>
 <header>
@@ -174,6 +181,7 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 <div id="pick">
 <div class="wrap">
   <div class="loading" id="loading">Načítám fotky…</div>
+  <div id="welBox"></div>
   <div class="intro">
     <div class="tabs"><button class="on" data-f="all">Všechny (<span id="cA">0</span>)</button><button data-f="sel">Vybrané (<span id="cS">0</span>)</button><button data-f="un" id="tUn" hidden>Nevybrané (<span id="cU">0</span>)</button></div><div class="gsz" id="gsz" aria-label="Velikost náhledů"><button data-z="s" title="Malé náhledy" aria-label="Malé náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/></svg></button><button data-z="m" title="Střední náhledy" aria-label="Střední náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="7" height="7" rx="1.5"/><rect x="0" y="9" width="7" height="7" rx="1.5"/><rect x="9" y="0" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg></button><button data-z="l" title="Velké náhledy" aria-label="Velké náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="16" height="16" rx="2.5"/></svg></button></div>
     <div class="hint" id="hintPick">Srdíčkem vyberte fotky, které Vám zašleme <b>k finální úpravě</b>. Tužkou napíšete, co na fotce upravit. <span id="priceHint"></span></div>
@@ -280,6 +288,15 @@ function strip(){var K=keys(st.sel).reverse().filter(function(k){return idx(k)>=
   $('msN').innerHTML='<span class="g">'+n+' '+fotek(n)+'</span>'+(L?'':' · klepnutím listujete, křížkem odeberete');
   var key=K.join('|')+L;if(key===MSK)return;MSK=key;
   $('msr').innerHTML=K.map(function(k){var i=idx(k);return '<div class="mi" data-i="'+i+'"><img src="'+esc(P[i].t)+'" alt="">'+(L?'':'<button class="mx" aria-label="Odebrat z výběru">×</button>')+'<span class="mn">'+esc(name(i))+'</span></div>'}).join('')}
+
+/* uvítání */
+function welcome(){var box=$('welBox');box.innerHTML='';if(st.sent)return;var K='avm-wel-'+(G&&G.name||'')+(G&&G.date||'');
+  try{if(!PV&&localStorage.getItem(K))return}catch(e){}
+  function hide(){try{if(!PV)localStorage.setItem(K,'1')}catch(e){}box.innerHTML='';document.removeEventListener('keydown',esc1)}
+  function esc1(e){if(e.key==='Escape')hide()}
+  var T='Děkujeme, že jste si pro své focení vybrali právě nás. Fotky jsme pro Vás pečlivě připravili – projděte si je v klidu, srdíčkem označte ty, které Vám upravíme, a pošlete nám svůj výběr. Už se na něj moc těšíme!';
+  box.innerHTML='<div class="wel3" role="dialog" aria-modal="true" aria-label="Děkujeme za důvěru"><div class="c"><img src="../a/at_stack_k.svg" alt="AVM Atelier"><h2>Děkujeme za důvěru</h2><p>'+T+'</p><div class="st3"><div><b>'+N+'</b>'+fotek(N)+' k výběru</div><div><b>'+FREE+'</b>v ceně focení</div><div><b>'+dstr(G.expires).replace(/ \d{4}$/,'')+'</b>přístup do</div></div><button class="wx">Začít vybírat</button></div></div>';
+  box.querySelector('.wx').onclick=hide;document.addEventListener('keydown',esc1)}
 function load(g){
   G=g;FREE=g.free;PRICE=g.price;P=g.photos;N=P.length;
   st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};
@@ -295,7 +312,7 @@ function load(g){
     im.onerror=function(){if(im.dataset.r)return;im.dataset.r=1;setTimeout(function(){im.src=im.dataset.src},1500)};
     grid.appendChild(d);ph.push(d);if(IO)IO.observe(d);else im.src=p.t});
   MSK='';
-  refresh();
+  refresh();welcome();
 }
 function refresh(){
   var n=cnt(),extra=Math.max(0,n-FREE),L=!!st.sent,r=rcnt();
