@@ -82,9 +82,11 @@ td small{display:block;font-size:12px;color:var(--muted)}
 .side{padding:22px 22px}
 .side h2{font-size:40px;margin-bottom:2px}
 .kv{display:grid;gap:10px;margin:14px 0 18px;font-size:14px}
-.kv div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.kv span:first-child{color:var(--muted)}
-.kv b{font-weight:600;text-align:right}
+.kv>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.kv>div>span:first-child{color:var(--muted);white-space:nowrap;flex:none}
+.kv b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;column-gap:2px}
+.kv b>span{overflow-wrap:anywhere}
+.kv .copy{white-space:nowrap}
 .copy{border:0;background:none;color:var(--gold);font-weight:600;font-size:12.5px;padding:0 0 0 6px}
 .steps{list-style:none;display:grid;gap:8px;margin:6px 0 18px}
 .steps li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted)}
@@ -419,7 +421,7 @@ function decode(file){
 function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
   if(wm&&LOGO.naturalWidth){var m=Math.min(w,h),lw=Math.round(m*.5),lh=Math.round(lw*LOGO.naturalHeight/LOGO.naturalWidth);
-    x.save();x.globalAlpha=.5;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=Math.round(m*.015);x.drawImage(LOGO,Math.round((w-lw)/2),Math.round((h-lh)/2),lw,lh);x.restore()}
+    x.save();x.globalAlpha=.35;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=Math.round(m*.015);x.drawImage(LOGO,Math.round((w-lw)/2),Math.round((h-lh)/2),lw,lh);x.restore()}
   return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.84)})}
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}

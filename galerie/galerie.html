@@ -359,8 +359,9 @@ var el=document.createElement('div');el.id='nofoto';el.innerHTML='<div class="h"
 var bt;function bust(){el.classList.add('on');document.body.classList.add('nf-blur');clearTimeout(bt);bt=setTimeout(hide,4000)}
 function hide(){clearTimeout(bt);el.classList.remove('on');document.body.classList.remove('nf-blur')}
 el.addEventListener('click',hide);
-function med(t){return t&&t.closest&&!t.closest('#done')&&t.closest('.ph')}
+function med(t){return t&&t.closest&&!t.closest('#done')&&(t.closest('.ph')||t.closest('#lbPh'))}
 document.addEventListener('contextmenu',function(e){if(med(e.target)){e.preventDefault();bust()}},true);
+document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&/^[sS]$/.test(e.key)&&$('done').style.display!=='block'){e.preventDefault();bust()}},true);
 document.addEventListener('dragstart',function(e){if(med(e.target)){e.preventDefault();bust()}},true);
 var lp;document.addEventListener('touchstart',function(e){if(!med(e.target)||e.target.closest('.heart')||e.target.closest('.nbtn'))return;clearTimeout(lp);lp=setTimeout(bust,650)},{passive:true});
 ['touchmove','touchend'].forEach(function(t){document.addEventListener(t,function(){clearTimeout(lp)},{passive:true})});
