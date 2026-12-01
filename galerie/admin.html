@@ -506,7 +506,7 @@ function dueTag(d,done){if(!d)return '–';if(done)return '<span class="dueok">�
   var lvl=n<0?'late':n===0?'today':n<=3?'hot':n<=7?'warm':'';var t=n<0?(-n)+(-n===1?' den':-n<=4?' dny':' dní')+' po termínu!':n===0?'odevzdat DNES':'za '+n+(n===1?' den':n<=4?' dny':' dní');
   return lvl?'<span class="due2 '+lvl+'">'+(lvl==='late'||lvl==='today'?'⚠ ':'⏳ ')+ddate(d)+'<small>'+t+'</small></span>':ddate(d)}
 function dueCell(g){return dueTag(g.deadline,g.st===3||g.purged||(g.ph||0)>=4)}
-var PH=['Připravuje se','Záloha uhrazena','Kompletně zaplaceno','Čeká na edit fotek','Kompletně odevzdáno'],PHC=['#a99f92','#e08a2c','#3f7cc0','#B78E2E','#4b9a5a'];
+var PH=['Připravuje se','Záloha uhrazena','Uhrazeno','Edit fotek','Odesláno klientovi'],PHC=['#a99f92','#e08a2c','#3f7cc0','#B78E2E','#4b9a5a'];
 function stepper(ph,id,big){var h='<div class="stp">';for(var i=0;i<5;i++){var on=i<=ph;var col=i===4?'#4b9a5a':PHC[i];
   h+='<button class="d'+(i===4?' fin':'')+(on?' on':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<4?'background:'+col:'')+'">'+(i===4?'✓':'')+'</button>';
   if(i<4)h+='<span class="l" style="'+(i<ph?'background:'+PHC[i+1===4?4:i+1]:'')+'"></span>'}
