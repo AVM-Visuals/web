@@ -331,6 +331,13 @@ const T = {
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
   },
+  async t_testmail(c, b) { // zkušební e-mail s přístupem – galerii nezpřístupní
+    const m = await S3.getJSON(c, metaKey(str(b.id, 40))), to = str(b.to, 120).toLowerCase();
+    if (!m) return { ok: false, error: 'notfound' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) return { ok: false, error: 'mail' };
+    const ok = await mailCreds({ ...m, mail: to, expires: m.expires || Date.now() + (m.days || 30) * DAY });
+    return ok ? { ok: true } : { ok: false, error: 'smtp' };
+  },
   async t_sendcreds(c, b) {
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m) return { ok: false, error: 'notfound' };
