@@ -509,7 +509,7 @@ function setTok(t,keep){TK=t;try{localStorage.removeItem('avm-t');sessionStorage
 function api(a,b){return fetch('/api/galerie',{method:'POST',headers:Object.assign({'content-type':'application/json'},TK?{authorization:'Bearer '+TK}:{}),body:JSON.stringify(Object.assign({a:a},b||{}))}).then(function(r){
   if(r.status===401&&a.indexOf('t_')===0&&['t_login','t_setpw'].indexOf(a)<0){setTok(null);go('vLogin');throw new Error('auth')}
   return r.json().then(function(j){j._s=r.status;return j})})}
-function err(e){if(e&&e.message==='auth')return;toast('Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu.')}
+function err(e){if(e&&(e.message==='auth'||e.message==='wm'))return;toast('Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu.')}
 var ST=['Připravuje se','Čeká na výběr','K finální úpravě','Hotové fotky odeslány'],L=[],G=null,USE=null;
 function stl(g){if(g.purged)return '<span class="st s4">Náhledy smazány</span>';var exp=g.shared&&g.expires&&g.expires<Date.now();return '<span class="st s'+g.st+'">'+ST[g.st]+(g.st>=2?' · '+g.sel:'')+'</span>'+(exp?' <span class="st s4">Přístup ukončen</span>':'')+(g.req?' <span class="st s1">Žádost · '+g.req+'</span>':'')}
 function go(v){['vLogin','vSet','vDash','vDet','vNew'].forEach(function(x){$(x).classList.toggle('on',x===v)});var inn=v!=='vLogin'&&v!=='vSet';$('me').hidden=!inn;$('toClient').hidden=inn;scrollTo(0,0)}
@@ -525,14 +525,14 @@ function dueCell(g){return dueTag(g.deadline,g.st===3||g.purged||phOf(g)>=PL)}
 var PH=['Připravujeme','Záloha','Nafoceno a doplaceno','Odeslání náhledů','Výběr klienta','Finální edit','Odesláno klientovi'],PHC=['#a99f92','#e08a2c','#3f7cc0','#8a6bb8','#2a9d8f','#B78E2E','#4b9a5a'],PL=6;
 function phOf(g){return typeof g.ph==='number'?g.ph:0}
 function phName(ph){return PH[Math.max(0,ph)]}function phCol(ph){return PHC[Math.max(0,ph)]}
-function runTxt(g,ph){if(ph===1&&g.date){var n=daysTo(g.date);if(n>0)return 'Čekáme na termín focení – '+ddate(g.date)+' (za '+n+(n===1?' den':n<=4?' dny':' dní')+')';if(n===0)return 'Focení je dnes 📸';return 'Nafoceno '+ddate(g.date)+' – připravujeme náhledy k odeslání'}
-  return ['Čekáme na uhrazení zálohy','Čekáme na termín focení','Připravujeme náhledy k odeslání','Čekáme na výběr klienta','Pracujeme na finální úpravě fotek','Odesíláme hotové fotky klientovi','Hotovo – fotky jsou u klienta'][Math.max(0,ph)]}
+function runTxt(g,ph){ph=Math.max(0,ph);if(ph===1){if(!g.date)return 'Záloha uhrazena – čekáme na focení';var n=daysTo(g.date);if(n>0)return 'Záloha uhrazena – čekáme na focení '+ddate(g.date)+' (za '+n+(n===1?' den':n<=4?' dny':' dní')+')';if(n===0)return 'Focení je dnes 📸';return 'Záloha uhrazena – čekáme na termín focení '+ddate(g.date)}
+  return ['Připravujeme – čekáme na uhrazení zálohy','','Nafoceno a doplaceno – připravujeme náhledy','Odesíláme náhledy klientovi','Klient vybírá fotky','Pracujeme na finálním editu','Hotovo – fotky jsou u klienta'][ph]}
 function stepper(ph,id,big,g){ph=Math.max(0,ph);var h='<div class="stw"><div class="stp">';for(var i=0;i<=PL;i++){var on=i<=ph;
   h+='<button class="d'+(i===PL?' fin':'')+(on?' on':'')+(i===ph&&i<PL?' cur':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<PL?'background:'+PHC[i]:'')+'">'+(i===PL?'✓':'')+'</button>';
-  if(i<PL){var nc=PHC[i+1],seg='';if(i<ph)seg='<i style="width:100%;background:'+nc+'"></i>';else if(i===ph)seg='<i style="background:repeating-linear-gradient(135deg,'+nc+' 0 6px,'+nc+'66 6px 12px)"></i>';h+='<span class="l'+(i===ph?' run':'')+'">'+seg+'</span>'}}
+  if(i<PL){var nc=PHC[i],seg='';if(i<ph)seg='<i style="width:100%;background:'+nc+'"></i>';else if(i===ph)seg='<i style="background:repeating-linear-gradient(135deg,'+nc+' 0 6px,'+nc+'66 6px 12px)"></i>';h+='<span class="l'+(i===ph?' run':'')+'">'+seg+'</span>'}}
   h+='</div>';
-  var PS=big?PH:['Příprava','Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:calc(var(--dw)/2 + '+i+' * (100% - var(--dw)) / '+PL+')';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+n+'</b>':n)+'</span>'}).join('')+'</div></div>';
-  var rc=ph<PL?PHC[ph+1]:PHC[PL];h+=big?'<div class="now"><b style="color:'+phCol(ph)+'">'+phName(ph)+'</b> <span class="nx">· </span><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>':'<div class="now"><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>';return h}
+  var PS=big?PH:['Připravujeme','Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:calc(var(--dw)/2 + '+i+' * (100% - var(--dw)) / '+PL+')';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+n+'</b>':n)+'</span>'}).join('')+'</div></div>';
+  var rc=PHC[ph];h+='<div class="now"><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>';return h}
 function setPh(id,ph){api('t_update',{id:id,ph:ph}).then(function(r){if(!r.ok)return toast('Nepodařilo se uložit.');var x=L.filter(function(q){return q.id===id})[0];if(x)x.ph=r.g.ph;if(G&&G.id===id)show(r.g);rows();toast('Průběh: '+phName(ph))}).catch(err)}
 document.addEventListener('click',function(e){var d=e.target.closest('.stp .d');if(!d)return;e.preventDefault();e.stopPropagation();var id=d.dataset.id||(G&&G.id),ph=+d.dataset.ph;
   var cur=(id===(G&&G.id)?G.ph:(L.filter(function(q){return q.id===id})[0]||{}).ph);if(typeof cur!=='number')cur=0;if(ph===cur&&ph>0)ph=ph-1;setPh(id,ph)},true);
@@ -541,7 +541,7 @@ document.addEventListener('click',function(e){var d=e.target.closest('.stp .d');
 function stPv(stp,i){var wrap=stp.parentNode.parentNode,ds=stp.querySelectorAll('.d'),ls=stp.querySelectorAll('.l');
   if(!stp._pv){stp._pv=1;var nw=wrap.querySelector('.now');stp._now=nw?nw.innerHTML:''}
   ds.forEach(function(d,j){var on=j<=i;d.style.background=on?(j===PL?'#4b9a5a':PHC[j]):'#fff';d.style.borderColor=on?'transparent':'';d.style.color=j===PL&&on?'#fff':'';d.classList.toggle('hov',j===i)});
-  ls.forEach(function(l,k){l.classList.add('pvh');l.style.background=k<i?PHC[k+1]:''});
+  ls.forEach(function(l,k){l.classList.add('pvh');l.style.background=k<i?PHC[k]:''});
   var lb=wrap.querySelectorAll('.labs span');lb.forEach(function(x,j){x.classList.toggle('pvl',j===i);x.style.color=j===i?PHC[j]:''});
   var nw=wrap.querySelector('.now');if(nw)nw.innerHTML='<span style="color:'+PHC[i]+';font-weight:700">→ '+PH[i]+'</span> <span class="nx">· kliknutím nastavíte</span>'}
 function stPvOff(stp){if(!stp._pv)return;var wrap=stp.parentNode.parentNode;stp._pv=0;stp.querySelectorAll('.d').forEach(function(d){d.style.background=d.dataset.bg||'';d.style.borderColor='';d.style.color='';d.classList.remove('hov')});
@@ -656,7 +656,7 @@ $('cmShare').onclick=function(){try{navigator.share({text:msg(G)}).catch(functio
 $('cmMail').onclick=function(){if(!okOr('Poslat přihlašovací údaje znovu na '+G.mail+'?',arguments.callee,this,arguments))return;var b=$('cmMail');b.disabled=true;api('t_sendcreds',{id:G.id}).then(function(r){b.disabled=false;if(r.ok){show(r.g);toast('E-mail odešel na '+G.mail+'.')}else toast('E-mail se nepodařilo odeslat.')}).catch(function(e){b.disabled=false;err(e)})};
 /* ---- nahrávání ---- */
 function ldImg(src){var i=new Image();return {i:i,p:new Promise(function(res){i.onload=res;i.onerror=res;i.src=src})}}
-var L1=ldImg('../a/stack_w.svg'),L2=ldImg('../a/h_w.svg'),L3=ldImg('../a/mark_w.svg'),LOGO=L1.i,LOGO_H=L2.i,LOGO_M=L3.i,WM_READY=Promise.all([L1.p,L2.p,L3.p]);
+var L1=ldImg('../a/wm_stack_w.png?v=2'),L2=ldImg('../a/wm_h_w.png?v=2'),L3=ldImg('../a/wm_mark_w.png?v=2'),LOGO=L1.i,LOGO_H=L2.i,LOGO_M=L3.i,WM_READY=Promise.all([L1.p,L2.p,L3.p]);
 function decode(file){
   if(window.createImageBitmap)return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return createImageBitmap(file)}).catch(viaImg);
   return viaImg();
@@ -667,11 +667,11 @@ var BF={};function backfill(g){if(!g||g.purged||BF[g.id])return;var miss=(g.phot
   function next(){if(k>=miss.length){if(!run)flush(true);return}var p=miss[k++];run++;var im=new Image();im.onload=im.onerror=function(){if(im.naturalWidth)D[p.n]=[im.naturalWidth,im.naturalHeight];run--;flush(false);next();if(k>=miss.length&&!run)flush(true)};im.src=p.t}
   for(var j=0;j<4;j++)next()}
 function watermark(x,w,h){var m=Math.min(w,h);
-  function put(img,a,lw,X,Y,sh){if(!img.naturalWidth)return;var lh=Math.round(lw*img.naturalHeight/img.naturalWidth);x.save();x.globalAlpha=a;if(sh){x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=Math.round(m*.01)}x.drawImage(img,Math.round(X(lw)),Math.round(Y(lh)),lw,lh);x.restore()}
+  function put(img,a,lw,X,Y,sh){if(!img.naturalWidth)return;var lh=Math.round(lw*img.naturalHeight/img.naturalWidth);x.save();x.globalAlpha=a;if(sh){x.shadowColor='rgba(0,0,0,'+(sh===2?.55:.3)+')';x.shadowBlur=Math.round(m*(sh===2?.006:.01))}x.drawImage(img,Math.round(X(lw)),Math.round(Y(lh)),lw,lh);x.restore()}
   var pad=Math.round(m*.035);
   put(LOGO,.22,Math.round(m*.45),function(lw){return (w-lw)/2},function(lh){return (h-lh)/2},true);   // střed – AVM Visuals
-  put(LOGO_H,.30,Math.round(m*.30),function(){return pad},function(lh){return h-pad-lh},true);        // vlevo dole – vodorovné logo
-  put(LOGO_M,.30,Math.round(m*.09),function(lw){return w-pad-lw},function(){return pad},true)}       // vpravo nahoře – malé AVM
+  put(LOGO_H,.5,Math.round(m*.30),function(){return pad},function(lh){return h-pad-lh},2);        // vlevo dole – vodorovné logo
+  put(LOGO_M,.5,Math.round(m*.09),function(lw){return w-pad-lw},function(){return pad},2)}       // vpravo nahoře – malé AVM
 function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
   if(wm)watermark(x,w,h);
@@ -683,7 +683,7 @@ function upload(id,files,kind){
   if(!files.length){toast(kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
   var DIM={},done=0,failed=[],last=null,N=files.length,label=kind==='i'?'Nahrávám fakturu':kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
   progress(label,0,N);
-  return WM_READY.then(function(){var i=0;
+  return WM_READY.then(function(){if(kind==='p'&&!(LOGO.naturalWidth&&LOGO_H.naturalWidth&&LOGO_M.naturalWidth)){$('prog').classList.remove('on');dlg({title:'Vodoznak se nenačetl',msg:'Fotky jsem nenahrál, aby nebyly bez vodoznaku. Obnovte prosím stránku (Cmd + Option + R) a zkuste to znovu.',info:true,ok:'OK',icon:'no'});throw new Error('wm')}var i=0;
     function batch(){if(i>=N)return Promise.resolve();var part=files.slice(i,i+6);i+=6;
       return api('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
         return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);return}

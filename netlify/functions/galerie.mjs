@@ -56,7 +56,7 @@ const phaseOf = (m) => {
     else { const v2 = typeof m.ph === 'number' ? (m.phv === 2 ? m.ph : (m.ph >= 2 ? m.ph + 1 : m.ph)) : ({ dep: 1, paid: 3, wait: 4 })[m.pay] || 0; v3 = [-1, 0, 2, 1, 3, 5][v2]; }
     p = Math.max(0, v3 + 1);
   }
-  if (m.done) p = 6; else { if (m.sent && p < 4) p = 4; else if (m.shared && p < 3) p = 3; }
+  if (m.done) p = 6; else { if (m.sent && p < 5) p = 5; else if (m.shared && p < 4) p = 4; }
   return p; };
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
@@ -364,7 +364,7 @@ const T = {
     else if (m.expires < Date.now()) m.expires = Date.now() + 7 * DAY;
     const ok = await mailCreds(m);
     if (!ok) return { ok: false, error: 'smtp' };
-    m.shared = true; bumpPh(m, 3); await saveMeta(c, m);
+    m.shared = true; bumpPh(m, 4); await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
   },
   async t_decide(c, b) {
@@ -453,7 +453,7 @@ const C = {
     if (m.sent) return { ok: false, error: 'sent' };
     await C.c_save(c, b, m);
     if (!selCount(m)) return { ok: false, error: 'empty' };
-    m.sent = true; m.sentAt = Date.now(); m.shared = true; bumpPh(m, 4);
+    m.sent = true; m.sentAt = Date.now(); m.shared = true; bumpPh(m, 5);
     m.deadline = pragueDate(14); m.dl5 = m.dl0 = false; // termín odevzdání hotových fotek: 14 dní od obdržení výběru
     await saveMeta(c, m);
     const nn = keys(m.notes).filter((k) => m.sel[k]).length;
