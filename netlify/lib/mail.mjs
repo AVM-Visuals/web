@@ -37,7 +37,7 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 export async function sendMail({ to, subject, text, html, replyTo, sender = 'AVM Atelier' }) {
   const { SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_USER || !SMTP_PASS) throw new Error('smtp-not-configured');
-  if (process.env.MAIL_DRYRUN) { (globalThis.__mails ||= []).push({ to, subject, text }); return; }
+  if (process.env.MAIL_DRYRUN) { (globalThis.__mails ||= []).push({ to, subject, text, html }); return; }
   const rcpt = (Array.isArray(to) ? to : [to]).map((a) => String(a).replace(/[\r\n<>]/g, '')).filter(Boolean);
   const port = Number(process.env.SMTP_PORT || 465), bnd = 'avm' + Date.now().toString(36);
   const body = `<div style="font:15px/1.6 Arial,sans-serif;color:#1e1a17;max-width:560px">${html}<p style="margin-top:28px;font-size:12px;color:#999">AVM Atelier · Dělnická 15, Most · avm-visuals.cz</p></div>`;

@@ -110,10 +110,41 @@ async function mailClient(m, subject, lines, cta = true) {
     return true;
   } catch (e) { console.error('mail client', e.message); return false; }
 }
+const shootDate = (d) => (d ? d.split('-').reverse().map((x, i) => (i < 2 ? +x : x)).join('. ') : '');
 function credLines(m) {
-  return [`Dobrý den,`, `Vaše fotky z focení (${m.kind}) jsou připravené k výběru.`,
-    `Odkaz: ${SITE()}/galerie/`, `Přihlašovací jméno: ${m.user}`, `Heslo: ${m.pass}`,
-    `Galerie bude dostupná do ${fmtDate(m.expires)}.`, '', 'Srdíčkem vyberte fotky, které Vám upravíme, a odešlete nám výběr. Pokud budete chtít, ke každé fotce můžete napsat poznámku.'];
+  return [`Dobrý den,`, `Vaše fotky ${m.date ? 'z focení ' + shootDate(m.date) + ' (' + m.kind + ')' : '(' + m.kind + ')'} jsou připravené k výběru.`, '',
+    `Odkaz: ${SITE()}/galerie/`, `Přihlašovací jméno: ${m.user}`, `Heslo: ${m.pass}`, '',
+    'Srdíčkem vyberte fotky, které Vám upravíme, a odešlete nám výběr. Ke každé fotce můžete napsat poznámku, co na ní upravit.',
+    m.price ? `V ceně focení je ${fotek(m.free)}, každá další stojí ${kc(m.price)}.` : `V ceně focení je ${fotek(m.free)}.`,
+    'Hotové fotky Vám pošleme do 14 dní od odeslání výběru.',
+    `Galerie bude dostupná do ${fmtDate(m.expires)}.`];
+}
+async function mailCreds(m) {
+  if (!m.mail) return false;
+  const link = `${SITE()}/galerie/`, G = '#B78E2E';
+  const row = (k, v) => `<tr><td style="padding:6px 14px 6px 0;color:#857A6F;font-size:14px">${k}</td><td style="padding:6px 0;font-size:16px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace">${esc(v)}</td></tr>`;
+  const html = `<div style="background:#F2ECE3;padding:28px 12px;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#1E1A17">
+<div style="max-width:560px;margin:0 auto;background:#FBF8F3;border:1px solid #e3d9c9;border-radius:16px;overflow:hidden">
+<div style="padding:22px 28px;border-bottom:2px solid ${G}"><span style="font-size:22px;font-weight:800;letter-spacing:-1px">AVM</span><span style="font-size:12px;letter-spacing:6px;color:#4F453C;margin-left:12px;padding-left:12px;border-left:1px solid ${G}">ATELIER</span></div>
+<div style="padding:26px 28px 8px;font-size:15px;line-height:1.6">
+<p style="margin:0 0 12px">Dobrý den,</p>
+<p style="margin:0 0 18px">Vaše fotky ${m.date ? `z focení <b>${shootDate(m.date)}</b> (${esc(m.kind)})` : `(${esc(m.kind)})`} jsou připravené k výběru.</p>
+<table style="border-collapse:collapse;background:#fff;border:1px solid #e3d9c9;border-radius:12px;padding:10px 16px;display:block;margin:0 0 20px">${row('Přihlašovací jméno', m.user)}${row('Heslo', m.pass)}</table>
+<p style="margin:0 0 22px;text-align:center"><a href="${link}" style="display:inline-block;background:${G};color:#fff;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:999px">Otevřít Moje fotky</a></p>
+<p style="margin:0 0 10px">Srdíčkem vyberte fotky, které Vám upravíme, a odešlete nám výběr. Ke každé fotce můžete napsat poznámku, co na ní upravit.</p>
+<ul style="margin:0 0 16px;padding-left:20px;color:#4F453C">
+<li>${m.price ? `V ceně focení je ${fotek(m.free)}, každá další stojí ${kc(m.price)}.` : `V ceně focení je ${fotek(m.free)}.`}</li>
+<li>Hotové fotky Vám pošleme do 14 dní od odeslání výběru.</li>
+<li>Galerie bude dostupná do <b>${fmtDate(m.expires)}</b>.</li></ul>
+<p style="margin:0 0 4px">Těšíme se na Váš výběr,<br><b>Tým AVM Atelier</b></p>
+</div>
+<div style="padding:14px 28px 20px;font-size:12.5px;color:#857A6F;border-top:1px solid #eee3d3;margin-top:14px">AVM Atelier · Dělnická 15, Most · <a href="mailto:atelier@avm-visuals.cz" style="color:${G}">atelier@avm-visuals.cz</a> · <a href="https://avm-visuals.cz" style="color:${G}">avm-visuals.cz</a><br>Odkaz: ${link}</div>
+</div></div>`;
+  try {
+    await sendMail({ to: m.mail, subject: `Vaše fotky jsou připravené k výběru${m.date ? ' – focení ' + shootDate(m.date) : ''}`, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz',
+      text: credLines(m).join('\n') + '\n\nTěšíme se na Váš výběr,\nTým AVM Atelier\natelier@avm-visuals.cz · avm-visuals.cz', html });
+    return true;
+  } catch (e) { console.error('mail creds', e.message); return false; }
 }
 
 // ---- akce týmu ----
@@ -307,7 +338,7 @@ const T = {
     if (!m.photos.length) return { ok: false, error: 'no-photos' };
     if (!m.shared) { m.sharedAt = Date.now(); m.expires = m.sharedAt + m.days * DAY; }
     else if (m.expires < Date.now()) m.expires = Date.now() + 7 * DAY;
-    const ok = await mailClient(m, 'Vaše fotky jsou připravené k výběru', credLines(m), false);
+    const ok = await mailCreds(m);
     if (!ok) return { ok: false, error: 'smtp' };
     m.shared = true; await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };

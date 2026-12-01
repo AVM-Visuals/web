@@ -481,7 +481,7 @@ $('rqOk').onclick=function(){decide(true)};$('rqNo').onclick=function(){decide(f
 $('aDone').onclick=function(){if(!confirm(G.mail?'Klient dostane e-mail, že si může stáhnout '+G.finals.length+' '+fotek(G.finals.length)+'. Pokračovat?':'Klient nemá e-mail – fotky se mu v galerii zpřístupní a dejte mu vědět sami. Pokračovat?'))return;
   api('t_deliver',{id:G.id}).then(function(r){if(r.ok){show(r.g);toast(r.mailed?'Hotovo. Klient dostal e-mail.':'Hotovo. Fotky jsou v galerii ke stažení.')}else toast('Nejdřív nahrajte hotové fotky.')}).catch(err)};
 /* ---- přihlašovací údaje pro klienta ---- */
-function msg(g){return 'Dobrý den,\nVaše fotky z focení ('+g.kind+') jsou připravené k výběru.\n\nOdkaz: https://avm-visuals.cz/galerie/\nPřihlašovací jméno: '+g.user+'\nHeslo: '+g.pass+'\n\nGalerie bude dostupná do '+dstr(g.expires)+'.\nTým AVM Atelier'}
+function msg(g){return 'Dobrý den,\nVaše fotky '+(g.date?'z focení '+ddate(g.date)+' ('+g.kind+')':'('+g.kind+')')+' jsou připravené k výběru.\n\nOdkaz: https://avm-visuals.cz/galerie/\nPřihlašovací jméno: '+g.user+'\nHeslo: '+g.pass+'\n\n'+(g.price?'V ceně focení je '+g.free+' '+fotek(g.free)+', každá další stojí '+fmt(g.price)+'.\n':'')+'Hotové fotky Vám pošleme do 14 dní od odeslání výběru.\n'+(g.expires?'Galerie bude dostupná do '+dstr(g.expires)+'.\n':'')+'\nTým AVM Atelier'}
 function creds(fresh){$('cmK').textContent=fresh?'Galerie vytvořena':'Přihlašovací údaje';$('cmH').textContent=G.name;$('cmT').textContent=msg(G);
   $('cmMail').hidden=!G.mail||!G.shared;$('cmMail').textContent='Poslat znovu e-mailem';$('cmShare').hidden=!navigator.share;$('cm').classList.add('on')}
 $('aCred').onclick=function(){creds(false)};
