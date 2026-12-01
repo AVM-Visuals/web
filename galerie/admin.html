@@ -254,6 +254,7 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
 .dlgc input{margin:4px 0 16px}
 .dlgc .btns{margin-top:4px}.dlgc .b1,.dlgc .b2{min-width:120px}
 .dlgc .b1.red{background:#b4532e}
+.pwx{position:relative;display:block}.pwx input{padding-right:46px}.pwx .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;color:var(--muted);width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
 </style></head>
 <body>
 <header>
@@ -268,7 +269,7 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
   <div class="kicker">Tým AVM Atelier</div><h1>Správa galerií</h1><i class="rule"></i>
   <form id="lf" novalidate>
     <label>E-mail<span class="mailw"><input name="mail" autocomplete="username" autocapitalize="none" spellcheck="false"><i>@avm-visuals.cz</i></span></label>
-    <label>Heslo<input name="pass" type="password" autocomplete="current-password"></label>
+    <label>Heslo<span class="pwx"><input name="pass" type="password" autocomplete="current-password"><button type="button" class="eye" id="lEye" aria-label="Zobrazit heslo" title="Zobrazit heslo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     <div class="msg" id="lmsg" role="alert"></div>
     <div class="ok2" id="lok"></div>
     <button class="b1" type="submit">Přihlásit se</button>
@@ -703,10 +704,11 @@ var lf=$('lf'),lm=$('lmsg');
 function mailOf(){var v=lf.mail.value.trim().toLowerCase().replace(/\s+/g,'');return !v?'':v.indexOf('@')>=0?v:v+'@avm-visuals.cz'}
 lf.mail.oninput=function(){lf.querySelector('.mailw i').style.display=lf.mail.value.indexOf('@')>=0?'none':''};
 try{var lastM=localStorage.getItem('avm-t-mail');if(lastM)lf.mail.value=lastM.replace('@avm-visuals.cz','')}catch(e){}
+$('lEye').onclick=function(){var i=lf.pass;i.type=i.type==='password'?'text':'password';i.focus()};
 lf.onsubmit=function(e){e.preventDefault();lm.classList.remove('on');$('lok').classList.remove('on');
   api('t_login',{email:mailOf(),pass:lf.pass.value,keep:1}).then(function(r){
     if(r.ok){setTok(r.token,true);try{localStorage.setItem('avm-t-mail',mailOf())}catch(e){}$('meName').textContent=r.email;try{localStorage.setItem('avm-t-name',r.email)}catch(e){}lf.pass.value='';route();return}
-    lm.textContent=r._s===429?'Příliš mnoho pokusů. Zkuste to prosím za 15 minut.':'Nesprávný e-mail nebo heslo. Pokud ještě heslo nemáte, pošlete si odkaz na jeho nastavení.';lm.classList.add('on')}).catch(err)};
+    lm.textContent=r._s===429?'Příliš mnoho pokusů. Zkuste to prosím za 15 minut.':'Nesprávný e-mail nebo heslo. Zkontrolujte heslo okem vpravo (prohlížeč mohl doplnit jiné uložené heslo), nebo si pošlete odkaz na nastavení nového hesla.';lm.classList.add('on')}).catch(err)};
 $('forgot').onclick=function(){var em=mailOf();lm.classList.remove('on');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){lm.textContent='Nejdřív vyplňte svůj e-mail (stačí část před @).';lm.classList.add('on');return}
   api('t_reset',{email:em}).then(function(){$('lok').textContent='Pokud je '+em+' e-mail člena týmu, právě na něj odešel odkaz na nastavení hesla (platí 2 hodiny).';$('lok').classList.add('on')}).catch(err)};

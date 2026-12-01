@@ -483,7 +483,8 @@ export default async (req, context) => {
       if (limited('t' + ip, 8, 15)) return fail(429, 'rate');
       const email = str(b.email, 120).toLowerCase(), member = TEAM.find((x) => x.email === email);
       const t = (await S3.getJSON(c, 'sys/team.json')) || {};
-      if (!member || !checkPw(str(b.pass, 200), t[email])) return fail(401, 'login');
+      const raw = String(b.pass || '').slice(0, 200);
+      if (!member || !t[email] || !(checkPw(raw, t[email]) || checkPw(raw.trim(), t[email]))) return fail(401, 'login');
       const exp = Date.now() + (b.keep ? 365 * DAY : 12 * 3600e3);
       return json(200, { ok: true, token: sign({ k: 't', e: email, v: t[email].salt.slice(0, 8), exp }), name: member.name, email, role: member.role });
     }
