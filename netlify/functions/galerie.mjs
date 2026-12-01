@@ -138,7 +138,7 @@ async function mailCreds(m) {
 <li>Galerie bude dostupná do <b>${fmtDate(m.expires)}</b>.</li></ul>
 <p style="margin:0 0 4px">Těšíme se na Váš výběr,<br><b>Tým AVM Atelier</b></p>
 </div>
-<div style="padding:14px 28px 20px;font-size:12.5px;color:#857A6F;border-top:1px solid #eee3d3;margin-top:14px">AVM Atelier · Dělnická 15, Most · <a href="mailto:atelier@avm-visuals.cz" style="color:${G}">atelier@avm-visuals.cz</a> · <a href="https://avm-visuals.cz" style="color:${G}">avm-visuals.cz</a><br>Odkaz: ${link}</div>
+<div style="padding:14px 28px 20px;font-size:12.5px;color:#857A6F;border-top:1px solid #eee3d3;margin-top:14px">AVM Atelier · Dělnická 15, Most · <a href="mailto:atelier@avm-visuals.cz" style="color:${G}">atelier@avm-visuals.cz</a> · <a href="https://avm-visuals.cz" style="color:${G}">avm-visuals.cz</a></div>
 </div></div>`;
   try {
     await sendMail({ to: m.mail, subject: `Vaše fotky jsou připravené k výběru${m.date ? ' – focení ' + shootDate(m.date) : ''}`, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz',
