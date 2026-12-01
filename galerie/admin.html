@@ -263,6 +263,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .gsz{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px;gap:2px}.gsz button{border:0;background:none;border-radius:999px;width:32px;height:28px;display:grid;place-items:center;color:var(--muted)}.gsz button.on{background:var(--text);color:#fff}
 #allGrid[data-z=s]{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}#allGrid[data-z=m]{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}#allGrid[data-z=l]{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 @media (max-width:640px){#allGrid{grid-template-columns:1fr 1fr}#allGrid[data-z=s]{grid-template-columns:repeat(3,1fr)}#allGrid[data-z=l]{grid-template-columns:1fr}#allGrid .ph{aspect-ratio:auto}#allGrid[data-z=l] .ph img{height:auto}.ph .rm{opacity:1;width:34px;height:34px;font-size:19px}}
+
+/* detail: údaje klienta nahoře přes celou šířku */
+@media (min-width:901px){
+ .dgrid{grid-template-columns:1fr}
+ .side{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr) 250px;grid-template-areas:"h kv a" "st kv a";gap:6px 30px;align-items:start;padding:22px 26px}
+ .side .sh{grid-area:h}.side .steps{grid-area:st;margin:4px 0 0}.side .kv{grid-area:kv;margin:4px 0 0;grid-template-columns:1fr 1fr;column-gap:26px;align-content:start}.side .acts{grid-area:a}
+ .side .acts .b1,.side .acts .b2,.side .acts .b3{padding:9px 14px;font-size:13.5px}
+ .side .kv{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.side .kv>div{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;padding-bottom:10px}.side .kv>div.col{grid-column:span 2}.side .kv>div>span:first-child{font-size:12.5px}.side .kv b{justify-content:flex-start;text-align:left}
+}
+@media (min-width:901px) and (max-width:1180px){.side{grid-template-columns:minmax(0,1fr) 240px;grid-template-areas:"h a" "kv a" "st a"}.side .kv{grid-template-columns:1fr 1fr}}
+@media (min-width:1181px){.side{grid-template-columns:minmax(200px,240px) minmax(0,1fr) 250px}}
 </style></head>
 <body>
 <header>
@@ -328,7 +339,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button class="back" data-go="dash">← Všechny galerie</button>
   <div class="dgrid">
     <div class="card side">
-      <div class="kicker" id="dKind"></div><h2 id="dName"></h2>
+      <div class="sh"><div class="kicker" id="dKind"></div><h2 id="dName"></h2></div>
       <div class="kv">
         <div class="col"><span>Přihlašovací jméno</span><b><span id="dUser"></span><button class="copy" data-c="user">Kopírovat</button></b></div>
         <div><span>Heslo</span><b><span id="dPass"></span><button class="copy" data-c="pass">Kopírovat</button><button class="copy" id="dGen" title="Vygenerovat nové heslo">↻ Nové</button></b></div>
@@ -486,7 +497,7 @@ function show(g){G=g;setTimeout(function(){backfill(g)},1500);var byN={};g.photo
   var sel=g.selList,ex=Math.max(0,sel.length-g.free);
   if(sel.length&&g.st>=2){$('mTitle').textContent='Vybrané fotky ('+sel.length+')';$('mSum').innerHTML=g.price?g.free+' v ceně + '+ex+' × '+fmt(g.price)+' = <b>'+fmt(g.extra)+'</b>':''}
   else{$('mTitle').textContent=!g.n?'Nahrajte fotky z focení':g.st===0?'Galerie je připravená':'Klient zatím nic neodeslal';$('mSum').textContent='';}
-  $('dSel').innerHTML=g.st>=2?sel.map(function(n){return tile(byN[n]?byN[n].t:'',n,g.notes[n])}).join(''):'<p class="empty2" style="grid-column:1/-1">'+(!g.n?'Fotky přidáte dole v části „Všechny fotky z focení“.':g.st===0?'Až budou fotky nahrané, klikněte vlevo na „Odeslat klientovi k výběru“.':'Jakmile klient odešle výběr, přijde e-mail na atelier@avm-visuals.cz a fotky se objeví tady.')+'</p>';
+  $('dSel').innerHTML=g.st>=2?sel.map(function(n){return tile(byN[n]?byN[n].t:'',n,g.notes[n])}).join(''):'<p class="empty2" style="grid-column:1/-1">'+(!g.n?'Fotky přidáte dole v části „Všechny fotky z focení“.':g.st===0?'Až budou fotky nahrané, klikněte nahoře na „Odeslat klientovi k výběru“.':'Jakmile klient odešle výběr, přijde e-mail na atelier@avm-visuals.cz a fotky se objeví tady.')+'</p>';
   $('aLr').hidden=!(g.st>=2&&sel.length);
   var R=g.reqList||[];$('rqb').hidden=!R.length;
   if(R.length){var ex2=(Math.max(0,sel.length+R.length-g.free)-ex)*g.price;$('rqS').innerHTML=R.length+' '+fotek(R.length)+' · doplatek <b>'+fmt(ex2)+'</b>';$('rqM').textContent=g.reqMsg?'„'+g.reqMsg+'“':'';$('rqM').hidden=!g.reqMsg;
@@ -552,7 +563,8 @@ $('cmCopy').onclick=function(){clip(msg(G));toast('Zpráva zkopírovaná – vlo
 $('cmShare').onclick=function(){try{navigator.share({text:msg(G)}).catch(function(){})}catch(e){}};
 $('cmMail').onclick=function(){if(!okOr('Poslat přihlašovací údaje znovu na '+G.mail+'?',arguments.callee,this,arguments))return;var b=$('cmMail');b.disabled=true;api('t_sendcreds',{id:G.id}).then(function(r){b.disabled=false;if(r.ok){show(r.g);toast('E-mail odešel na '+G.mail+'.')}else toast('E-mail se nepodařilo odeslat.')}).catch(function(e){b.disabled=false;err(e)})};
 /* ---- nahrávání ---- */
-var LOGO=new Image(),WM_READY=new Promise(function(res){LOGO.onload=res;LOGO.onerror=res;LOGO.src='../a/stack_w.svg'});
+function ldImg(src){var i=new Image();return {i:i,p:new Promise(function(res){i.onload=res;i.onerror=res;i.src=src})}}
+var L1=ldImg('../a/stack_w.svg'),L2=ldImg('../a/h_w.svg'),L3=ldImg('../a/mark_w.svg'),LOGO=L1.i,LOGO_H=L2.i,LOGO_M=L3.i,WM_READY=Promise.all([L1.p,L2.p,L3.p]);
 function decode(file){
   if(window.createImageBitmap)return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return createImageBitmap(file)}).catch(viaImg);
   return viaImg();
@@ -562,10 +574,15 @@ var BF={};function backfill(g){if(!g||g.purged||BF[g.id])return;var miss=(g.phot
   var D={},k=0,run=0,sent=0;function flush(f){var ks=Object.keys(D);if(!ks.length||(!f&&ks.length<40))return;var d=D;D={};api('t_dims',{id:g.id,dims:d}).catch(function(){})}
   function next(){if(k>=miss.length){if(!run)flush(true);return}var p=miss[k++];run++;var im=new Image();im.onload=im.onerror=function(){if(im.naturalWidth)D[p.n]=[im.naturalWidth,im.naturalHeight];run--;flush(false);next();if(k>=miss.length&&!run)flush(true)};im.src=p.t}
   for(var j=0;j<4;j++)next()}
+function watermark(x,w,h){var m=Math.min(w,h);
+  function put(img,a,lw,X,Y,sh){if(!img.naturalWidth)return;var lh=Math.round(lw*img.naturalHeight/img.naturalWidth);x.save();x.globalAlpha=a;if(sh){x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=Math.round(m*.01)}x.drawImage(img,Math.round(X(lw)),Math.round(Y(lh)),lw,lh);x.restore()}
+  var pad=Math.round(m*.035);
+  put(LOGO,.22,Math.round(m*.45),function(lw){return (w-lw)/2},function(lh){return (h-lh)/2},true);   // střed – AVM Visuals
+  put(LOGO_H,.30,Math.round(m*.30),function(){return pad},function(lh){return h-pad-lh},true);        // vlevo dole – vodorovné logo
+  put(LOGO_M,.30,Math.round(m*.09),function(lw){return w-pad-lw},function(){return pad},true)}       // vpravo nahoře – malé AVM
 function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
-  if(wm&&LOGO.naturalWidth){var m=Math.min(w,h),lw=Math.round(m*.45),lh=Math.round(lw*LOGO.naturalHeight/LOGO.naturalWidth);
-    x.save();x.globalAlpha=.22;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=Math.round(m*.015);x.drawImage(LOGO,Math.round((w-lw)/2),Math.round((h-lh)/2),lw,lh);x.restore()}
+  if(wm)watermark(x,w,h);
   return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.84)})}
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
