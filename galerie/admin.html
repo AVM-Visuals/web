@@ -33,6 +33,10 @@ h1,h2{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.15}
 label{display:block;font-size:13px;font-weight:600;color:var(--text2)}
 input,select{display:block;width:100%;margin-top:6px;font-size:15px;color:var(--text);background:#fff;border:1px solid rgba(30,26,23,.2);border-radius:10px;padding:11px 13px;outline:none}
 input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18)}
+.mailw{display:flex;align-items:stretch;margin-top:6px;background:#fff;border:1px solid rgba(30,26,23,.2);border-radius:10px;overflow:hidden}
+.mailw:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18)}
+.mailw input{margin:0;border:0;box-shadow:none!important;flex:1;min-width:0}
+.mailw i{font-style:normal;display:flex;align-items:center;padding:0 14px 0 2px;color:var(--muted);font-size:15px;white-space:nowrap}
 .keep{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;user-select:none}
 .keep input{width:18px;height:18px;margin:0;accent-color:var(--gold);flex:none}
 .view{display:none}.view.on{display:block}
@@ -120,7 +124,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
 .toast.on{display:block}
 .dtag{display:inline-block;background:#16130f;color:#e7c983;font-size:12px;padding:5px 13px;border-radius:999px;margin-bottom:14px}
 @media (max-width:900px){.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){header{height:64px}.logo b,.logo i{display:none}.htitle{font-size:24px}.me .nm{display:none}
+@media (max-width:640px){header{height:64px;gap:10px}.logo{gap:7px}.logo img{height:16px}.logo i{height:26px}.logo b{font-size:10.5px;letter-spacing:.3em}.htitle{display:none}.me .nm{display:none}
   .row2,.row3{grid-template-columns:1fr}.pw{flex-wrap:wrap}.pw label:first-child{flex-basis:100%}.stat .v{font-size:22px}.ncard,.side,.main{padding:20px 16px}.lcard{padding:32px 22px 26px}
   .tabs .b1{margin-left:0;width:100%}
   .tbl{padding:4px 4px}table{min-width:0}thead{display:none}
@@ -157,7 +161,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
 <section class="view" id="vLogin"><div class="card lcard">
   <div class="kicker">Tým AVM Atelier</div><h1>Správa galerií</h1><i class="rule"></i>
   <form id="lf" novalidate>
-    <label>E-mail<input name="mail" type="email" autocomplete="username" autocapitalize="none"></label>
+    <label>E-mail<span class="mailw"><input name="mail" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jméno"><i>@avm-visuals.cz</i></span></label>
     <label>Heslo<input name="pass" type="password" autocomplete="current-password"></label>
     <label class="keep"><input type="checkbox" name="keep" checked>Zůstat přihlášen na tomto zařízení</label>
     <div class="msg" id="lmsg" role="alert"></div>
@@ -393,12 +397,15 @@ $('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.
     var id=r.id;return (NF.length?upload(id,NF,'p'):Promise.resolve()).then(function(){return det(id)}).then(function(){if(G&&G.n)creds(true)})}).catch(function(e){sb.disabled=false;err(e)})};
 /* ---- přihlášení ---- */
 var lf=$('lf'),lm=$('lmsg');
+function mailOf(){var v=lf.mail.value.trim().toLowerCase().replace(/\s+/g,'');return !v?'':v.indexOf('@')>=0?v:v+'@avm-visuals.cz'}
+lf.mail.oninput=function(){lf.querySelector('.mailw i').style.display=lf.mail.value.indexOf('@')>=0?'none':''};
+try{var lastM=localStorage.getItem('avm-t-mail');if(lastM)lf.mail.value=lastM.replace('@avm-visuals.cz','')}catch(e){}
 lf.onsubmit=function(e){e.preventDefault();lm.classList.remove('on');$('lok').classList.remove('on');
-  api('t_login',{email:lf.mail.value.trim().toLowerCase(),pass:lf.pass.value,keep:lf.keep.checked?1:0}).then(function(r){
-    if(r.ok){setTok(r.token,lf.keep.checked);$('meName').textContent=r.name;try{localStorage.setItem('avm-t-name',r.name)}catch(e){}lf.pass.value='';route();return}
+  api('t_login',{email:mailOf(),pass:lf.pass.value,keep:lf.keep.checked?1:0}).then(function(r){
+    if(r.ok){setTok(r.token,lf.keep.checked);try{localStorage.setItem('avm-t-mail',mailOf())}catch(e){}$('meName').textContent=r.name;try{localStorage.setItem('avm-t-name',r.name)}catch(e){}lf.pass.value='';route();return}
     lm.textContent=r._s===429?'Příliš mnoho pokusů. Zkuste to prosím za 15 minut.':'Nesprávný e-mail nebo heslo. Pokud ještě heslo nemáte, pošlete si odkaz na jeho nastavení.';lm.classList.add('on')}).catch(err)};
-$('forgot').onclick=function(){var em=lf.mail.value.trim().toLowerCase();lm.classList.remove('on');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){lm.textContent='Nejdřív vyplňte svůj e-mail.';lm.classList.add('on');return}
+$('forgot').onclick=function(){var em=mailOf();lm.classList.remove('on');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){lm.textContent='Nejdřív vyplňte svůj e-mail (stačí část před @).';lm.classList.add('on');return}
   api('t_reset',{email:em}).then(function(){$('lok').textContent='Pokud je '+em+' e-mail člena týmu, právě na něj odešel odkaz na nastavení hesla (platí 2 hodiny).';$('lok').classList.add('on')}).catch(err)};
 var SETTOK=null;
 $('sf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('smsg');m.classList.remove('on');
