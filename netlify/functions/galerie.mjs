@@ -9,6 +9,7 @@
 import * as S3 from '../lib/s3.mjs';
 import { sign, verify, hashPw, checkPw, sameStr, rid } from '../lib/auth.mjs';
 import { sendMail, esc } from '../lib/mail.mjs';
+import * as DAV from '../lib/caldav.mjs';
 
 // Tým – kdo se smí přihlásit do správy galerií
 const TEAM = [
@@ -116,7 +117,111 @@ function credLines(m) {
 }
 
 // ---- akce týmu ----
+// ---- kalendář ateliéru (sys/cal.json) ----
+const CAL = 'sys/cal.json';
+const dOk = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '');
+const tOk = (v) => (/^\d{1,2}:\d{2}$/.test(v || '') ? v : '');
+const num = (v) => Math.max(0, Math.min(10_000_000, Math.round(Number(v) || 0)));
+function calItem(b, old = {}) {
+  return {
+    ...old,
+    ty: ['fo', 'pr', 'ji'].includes(b.ty) ? b.ty : 'fo',
+    st: ['c', 'r', 'x'].includes(b.st) ? b.st : 'r',
+    name: str(b.name, 120), date: dOk(b.date), from: tOk(b.from), to: tOk(b.to),
+    kind: str(b.kind, 80), phone: str(b.phone, 40), mail: str(b.mail, 120).toLowerCase(), who: str(b.who, 60),
+    price: num(b.price), dep: num(b.dep), pay: [0, 1, 2].includes(Number(b.pay)) ? Number(b.pay) : 0,
+    depAt: dOk(b.depAt), paidAt: dOk(b.paidAt), note: str(b.note, 1000), gal: str(b.gal, 40),
+  };
+}
+// ---- Apple kalendář (obousměrně) ----
+const PAYT = ['nezaplaceno', 'záloha zaplacena', 'uhrazeno'];
+const kcz = (n) => n.toLocaleString('cs-CZ') + ' Kč';
+const dcz = (d) => (d ? d.split('-').reverse().map((x, i) => (i < 2 ? +x : x)).join('. ') : '');
+function appleSummary(x) {
+  const ico = x.ty === 'pr' ? '🏠 Pronájem: ' : x.ty === 'ji' ? '' : '📷 ';
+  const pay = x.price ? (x.pay === 2 ? ' · 🟢 uhrazeno' : x.pay === 1 ? ' · 🟡 záloha' : ' · 🔴 nezaplaceno') : '';
+  return (x.st === 'c' ? '(chystané) ' : x.st === 'x' ? '(zrušeno) ' : '') + ico + x.name + (x.kind && x.ty !== 'ji' ? ' – ' + x.kind : '') + pay;
+}
+function appleDesc(x) {
+  const L = [];
+  if (x.kind) L.push('Typ: ' + x.kind);
+  if (x.who) L.push('Fotí: ' + x.who);
+  if (x.phone) L.push('Telefon: ' + x.phone);
+  if (x.mail) L.push('E-mail: ' + x.mail);
+  if (x.price) L.push('Cena: ' + kcz(x.price) + (x.dep ? ' · záloha ' + kcz(x.dep) : ''), 'Platba: ' + PAYT[x.pay] + (x.pay === 2 && x.paidAt ? ' (' + dcz(x.paidAt) + ')' : x.pay === 1 && x.depAt ? ' (' + dcz(x.depAt) + ')' : ''));
+  if (x.note) L.push('', x.note);
+  L.push('', 'Upravujte prosím ve správě galerií AVM – platby a údaje se tam ukládají.');
+  return L.join('\n');
+}
+async function appleCal(c, k) { // adresa kalendáře (uložená v cal.json)
+  if (k.apple && k.apple.url && k.apple.name === DAV.calName()) return k.apple.url;
+  const url = await DAV.findCalendar(); k.apple = { url, name: DAV.calName() }; return url;
+}
+async function applePush(c, k, x) {
+  const url = await appleCal(c, k);
+  x.uid = x.uid || `${x.id}@avm-visuals.cz`;
+  x.href = x.href || new URL(encodeURIComponent(x.id) + '.ics', url.endsWith('/') ? url : url + '/').href;
+  await DAV.putEvent(x.href, DAV.buildIcs({ ...x, summary: appleSummary(x), desc: appleDesc(x) }));
+  x.pushAt = Date.now(); x.own = true;
+}
+async function appleSync(c, k) { // stáhne změny z Apple kalendáře do cal.json
+  const url = await appleCal(c, k), now = Date.now(), from = now - 120 * DAY, to = now + 420 * DAY;
+  const ev = await DAV.fetchEvents(url, from, to), byUid = new Map(ev.map((e) => [e.uid, e]));
+  const inRange = (d) => { const t = Date.parse(d + 'T12:00:00Z'); return t >= from && t <= to; };
+  let ch = false;
+  k.e = k.e.filter((x) => { if (x.uid && inRange(x.date) && !byUid.has(x.uid)) { ch = true; return false; } return true; }); // smazané v Apple
+  const have = new Map(k.e.filter((x) => x.uid).map((x) => [x.uid, x]));
+  for (const e of ev) {
+    const x = have.get(e.uid);
+    if (x) {
+      if (e.mod && e.mod > (x.pushAt || 0) + 5000 && (x.date !== e.date || x.from !== e.from || x.to !== e.to || (!x.own && x.name !== e.name))) {
+        x.date = e.date; x.from = e.from; x.to = e.to; if (!x.own) { x.name = e.name; x.note = e.note; } x.pushAt = e.mod; ch = true;
+      }
+      if (x.href !== e.href) { x.href = e.href; ch = true; }
+    } else {
+      k.e.push({ id: rid(10), uid: e.uid, href: e.href, src: 'apple', ty: /pron[aá]j/i.test(e.name) ? 'pr' : 'fo', st: e.status === 'TENTATIVE' ? 'c' : e.status === 'CANCELLED' ? 'x' : 'r',
+        name: (/pron[aá]j/i.test(e.name) ? e.name.replace(/^\s*pron[aá]jem\s*[:–—-]?\s*/i, '') : e.name) || e.name || '(bez názvu)', date: e.date, from: e.from, to: e.to, kind: '', phone: '', mail: '', who: '', price: 0, dep: 0, pay: 0, depAt: '', paidAt: '', note: e.note, gal: '', at: now, by: 'Apple kalendář', pushAt: e.mod || now });
+      ch = true;
+    }
+  }
+  return ch;
+}
+const sortCal = (k) => k.e.sort((a, x) => (a.date + (a.from || '')).localeCompare(x.date + (x.from || '')));
+const appleErr = (e) => (e && /^apple-/.test(e.message) ? { code: e.message, cals: e.cals } : { code: 'apple-net' });
+const appleInfo = (err) => ({ on: DAV.enabled(), name: DAV.calName(), err: err || null });
 const T = {
+  async t_cal(c) {
+    const k = (await S3.getJSON(c, CAL)) || { e: [] }; let err = null;
+    if (DAV.enabled()) {
+      const had = JSON.stringify(k.apple || null);
+      try { if (await appleSync(c, k) || had !== JSON.stringify(k.apple || null)) { sortCal(k); await S3.putJSON(c, CAL, k); } }
+      catch (e) { console.error('apple sync', e.message); err = appleErr(e); }
+    }
+    return { ok: true, e: k.e, apple: appleInfo(err) };
+  },
+  async t_cal_save(c, b, who) {
+    const k = (await S3.getJSON(c, CAL)) || { e: [] }, d = b.e || {};
+    if (!str(d.name) || !dOk(d.date)) return { ok: false, error: 'missing' };
+    const i = d.id ? k.e.findIndex((x) => x.id === d.id) : -1;
+    const nid = i >= 0 ? d.id : rid(10);
+    let x;
+    if (i >= 0) { x = k.e[i] = { ...calItem(d, k.e[i]), upd: Date.now(), updBy: who }; }
+    else { x = { id: nid, ...calItem(d), at: Date.now(), by: who }; k.e.push(x); }
+    let err = null;
+    if (DAV.enabled()) { try { await applePush(c, k, x); } catch (e) { console.error('apple push', e.message); err = appleErr(e); } }
+    sortCal(k); await S3.putJSON(c, CAL, k);
+    return { ok: true, e: k.e, id: nid, apple: appleInfo(err) };
+  },
+  async t_cal_link(c, b) {
+    const k = (await S3.getJSON(c, CAL)) || { e: [] }, x = k.e.find((y) => y.id === b.id);
+    if (!x) return { ok: false }; x.gal = str(b.gal, 40); await S3.putJSON(c, CAL, k); return { ok: true, e: k.e };
+  },
+  async t_cal_del(c, b) {
+    const k = (await S3.getJSON(c, CAL)) || { e: [] }, x = k.e.find((y) => y.id === b.id);
+    let err = null;
+    if (x && x.href && DAV.enabled()) { try { await DAV.deleteEvent(x.href); } catch (e) { console.error('apple del', e.message); err = appleErr(e); } }
+    k.e = k.e.filter((y) => y.id !== b.id); await S3.putJSON(c, CAL, k); return { ok: true, e: k.e, apple: appleInfo(err) };
+  },
   async t_list(c) {
     const ix = await loadIndex(c);
     return { ok: true, g: ix.g };

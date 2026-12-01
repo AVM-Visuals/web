@@ -170,6 +170,51 @@ td small{display:block;font-size:12px;color:var(--muted)}
 @media (max-width:640px){.alb .st{padding:0 6px 10px}}
 .empty2{color:var(--muted);font-size:14px;margin:8px 0}
 .ok2{display:none;font-size:14px;color:#2f6b3a;background:#e8f3e8;border:1px solid #c6e0c6;border-radius:10px;padding:10px 12px}.ok2.on{display:block}
+
+/* kalendář */
+.cal2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.cmh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cmh h3{font-size:17px;font-weight:600;text-transform:capitalize;min-width:150px;text-align:center}
+.cnav{border:1px solid var(--line);background:#fff;border-radius:50%;width:32px;height:32px;color:var(--text2)}
+.cmh .b1{margin-left:auto;padding:9px 16px;font-size:13.5px}
+.capl{font-size:12px;color:var(--muted);padding:8px 14px;border-bottom:1px solid var(--line)}.capl.bad{color:#8a3b1c;background:#fbeee6}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mgrid .wd{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.cday{min-height:110px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 5px 8px;cursor:pointer;min-width:0}
+.cday:nth-child(7n){border-right:0}.cday:hover{background:rgba(183,142,46,.05)}
+.cday .n{font-size:12.5px;font-weight:600;color:var(--text2);margin:0 0 4px 3px;display:inline-block}
+.cday.o .n{color:#c6bdb2}.cday.today .n{background:var(--gold);color:#fff;border-radius:999px;padding:0 8px}
+.ev{display:block;border-radius:8px;padding:4px 7px 5px;margin-bottom:4px;font-size:12px;line-height:1.3;background:#fff;border:1px solid transparent;border-left:3px solid var(--gold);box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;min-width:0}
+.ev.pr{border-left-color:#4F6F8F}.ev.ji{border-left-color:#857A6F}
+.ev.c{border:1.5px dashed rgba(30,26,23,.45);border-left:3px solid var(--gold);background:rgba(255,255,255,.6)}.ev.c.pr{border-left-color:#4F6F8F}
+.ev.x{opacity:.45;text-decoration:line-through}
+.ev b{display:flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.pd{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.pd0{background:#c9603a}.pd1{background:#d8a72e}.pd2{background:#4b9a5a}
+.pay{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pay0{background:#f6dcd2;color:#8a3b1c}.pay1{background:#f6ebc9;color:#7a5c17}.pay2{background:#dcecdc;color:#2f6b3a}
+.cside{padding:14px 16px}
+.cside h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}
+.ci{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.ci:last-child{border:0}
+.ci .dt{width:44px;text-align:center;flex:none}.ci .dt b{display:block;font-size:20px;line-height:1.1}.ci .dt small{font-size:10.5px;text-transform:uppercase;color:var(--muted);letter-spacing:.08em}
+.ci .c{flex:1;min-width:0}.ci .c b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci .c small{color:var(--muted);font-size:12px;display:block}
+.cty{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}.cty.pr{color:#4F6F8F}.cty.ji{color:#857A6F}
+.cleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin:10px 2px 0}.cleg span{display:inline-flex;align-items:center;gap:6px}.cleg i{width:10px;height:10px;border-radius:3px}
+.kmc{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px 24px 20px;text-align:left}
+.kmc h2{font-size:40px;text-align:left}
+.kf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.kf .full{grid-column:1/-1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips label{font-weight:500;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;cursor:pointer;color:var(--text2)}
+.chips input{display:none}
+.chips label:has(input:checked){background:var(--text);color:#fff;border-color:var(--text)}
+.chips label.p0:has(input:checked){background:#c9603a;border-color:#c9603a}.chips label.p1:has(input:checked){background:#d8a72e;border-color:#d8a72e}.chips label.p2:has(input:checked){background:#4b9a5a;border-color:#4b9a5a}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:14px;border:1px solid rgba(30,26,23,.2);border-radius:10px;padding:10px 12px;min-height:70px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18)}
+.kbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.kmeta{font-size:12px;color:var(--muted);margin-top:10px}
+@media (max-width:1000px){.cal2{grid-template-columns:1fr}}
+@media (max-width:640px){.cday{min-height:64px;padding:4px 2px}.ev{padding:2px 4px;font-size:10.5px;border-left-width:2px}.ev small{display:none}.ev b .pd{display:none}.mgrid .wd{padding:6px 4px;font-size:10px;letter-spacing:.04em}.kf{grid-template-columns:1fr}.cmh h3{min-width:0;font-size:15px}}
 </style></head>
 <body>
 <header>
@@ -212,9 +257,20 @@ td small{display:block;font-size:12px;color:var(--muted)}
     <div class="card stat"><div class="k">K fakturaci</div><div class="v" id="sP">0 Kč</div></div>
   </div>
   <div class="card stor" id="stor"><div><b>Úložiště</b> <span id="storT">…</span></div><div class="bar2"><i id="storB"></i></div></div>
-  <div class="tabs"><button class="t on" data-t="g">Galerie</button><button class="t" data-t="m">Tým</button><button class="b1" id="newBtn">+ Nová galerie</button></div>
+  <div class="tabs"><button class="t on" data-t="g">Galerie</button><button class="t" data-t="c">Kalendář</button><button class="t" data-t="m">Tým</button><button class="b1" id="newBtn">+ Nová galerie</button></div>
   <div class="card tbl" id="tG"><table><thead><tr><th>Datum focení</th><th>Klient</th><th>Fotek</th><th>Stav</th><th>Doplatek</th><th>Odevzdat do</th><th>Přístup do</th></tr></thead><tbody id="rows"></tbody></table><p class="empty2" id="noRows" style="padding:14px" hidden>Zatím tu není žádná galerie. Založte první tlačítkem „+ Nová galerie“.</p></div>
   <div class="card team" id="tM" hidden></div>
+  <div id="tC" hidden>
+    <div class="cal2">
+      <div class="card" style="overflow:hidden">
+        <div class="cmh"><button class="cnav" id="cPrev" aria-label="Předchozí měsíc">‹</button><h3 id="cTitle"></h3><button class="cnav" id="cNext" aria-label="Další měsíc">›</button><button class="b2" id="cToday" style="padding:7px 14px;font-size:13px">Dnes</button><button class="b1" id="cNew">+ Nová rezervace</button></div>
+        <div class="capl" id="cApple" hidden></div>
+        <div class="mgrid" id="cGrid"></div>
+      </div>
+      <div class="card cside"><h4>Nejbližší</h4><div id="cUp"></div><h4 style="margin-top:14px">Čeká na platbu</h4><div id="cUnp"></div></div>
+    </div>
+    <div class="cleg"><span><i style="background:var(--gold)"></i>Focení</span><span><i style="background:#4F6F8F"></i>Pronájem ateliéru</span><span><i style="background:#857A6F"></i>Jiné</span><span><b class="pd pd0"></b>Nezaplaceno</span><span><b class="pd pd1"></b>Záloha zaplacena</span><span><b class="pd pd2"></b>Uhrazeno</span><span>Přerušovaně = chystané</span></div>
+  </div>
 </div></section>
 
 <!-- DETAIL -->
@@ -294,6 +350,28 @@ td small{display:block;font-size:12px;color:var(--muted)}
   </div>
 </div></section>
 
+<div class="md" id="km"><div class="card kmc">
+  <div class="kicker" id="kmK">Nová rezervace</div><h2 id="kmH">Rezervace</h2>
+  <form id="kf" autocomplete="off"><div class="kf">
+    <div><label>Typ</label><div class="chips"><label><input type="radio" name="ty" value="fo" checked>Focení</label><label><input type="radio" name="ty" value="pr">Pronájem ateliéru</label><label><input type="radio" name="ty" value="ji">Jiné</label></div></div>
+    <div><label>Stav</label><div class="chips"><label><input type="radio" name="st" value="c">Chystané</label><label><input type="radio" name="st" value="r" checked>Rezervované</label><label><input type="radio" name="st" value="x">Zrušené</label></div></div>
+    <label class="full">Klient / název<input name="name" required></label>
+    <label>Datum<input type="date" name="date" required></label>
+    <div><label>Čas od – do</label><div class="t2"><input type="time" name="from"><input type="time" name="to"></div></div>
+    <label>Typ focení / účel<input name="kind" list="kinds"></label>
+    <label>Kdo fotí<input name="who" list="whos"><datalist id="whos"><option>Adam Koudelka</option><option>Michal Ploc</option><option>Zajíček</option><option>Jana Koudelková</option></datalist></label>
+    <label>Telefon<input name="phone" type="tel"></label>
+    <label>E-mail<input name="mail" type="email"></label>
+    <label>Cena celkem (Kč)<input name="price" type="number" min="0" step="100"></label>
+    <label>Záloha (Kč)<input name="dep" type="number" min="0" step="100"></label>
+    <div class="full"><label>Platba</label><div class="chips"><label class="p0"><input type="radio" name="pay" value="0" checked>Nezaplaceno</label><label class="p1"><input type="radio" name="pay" value="1"><span id="kDep">Záloha zaplacena</span></label><label class="p2"><input type="radio" name="pay" value="2"><span id="kPaid">Uhrazeno celé</span></label></div></div>
+    <label class="full">Poznámka<textarea name="note"></textarea></label>
+  </div>
+  <div class="msg" id="kmsg" style="margin-top:12px"></div>
+  <div class="kbt"><button class="b1" type="submit">Uložit</button><button class="b2" type="button" id="kGal" hidden>→ Vytvořit galerii z rezervace</button><button class="b2" type="button" id="kOpen" hidden>Otevřít galerii</button><button class="b3" type="button" id="kDel" hidden style="margin-left:auto">Smazat</button><button class="back" type="button" id="kX" style="margin:0">Zavřít</button></div>
+  <p class="kmeta" id="kMeta"></p>
+  </form>
+</div></div>
 <div class="md" id="cm"><div class="card cmc">
   <div class="kicker" id="cmK">Přihlašovací údaje</div><h2 id="cmH">Pro klienta</h2><i class="rule"></i>
   <p class="cmp">Pošlete je klientovi e-mailem nebo zkopírujte do zprávy v telefonu.</p>
@@ -329,17 +407,17 @@ function stl(g){if(g.purged)return '<span class="st s4">Náhledy smazány</span>
 function go(v){['vLogin','vSet','vDash','vDet','vNew'].forEach(function(x){$(x).classList.toggle('on',x===v)});var inn=v!=='vLogin'&&v!=='vSet';$('me').hidden=!inn;$('toClient').hidden=inn;scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){dash()}});
 /* ---- přehled ---- */
-function dash(){history.replaceState(null,'',location.pathname);go('vDash');usage();return api('t_list').then(function(r){if(!r.ok)throw 0;L=r.g;rows()}).catch(err)}
+function dash(){history.replaceState(null,'',location.pathname);go('vDash');usage();loadCal();return api('t_list').then(function(r){if(!r.ok)throw 0;L=r.g;rows()}).catch(err)}
 function usage(){return api('t_usage').then(function(r){if(!r.ok)return;USE=r;var pct=Math.min(100,r.total/r.limit*100);$('storT').textContent=mb(r.total)+' z 10 GB zdarma ('+Math.round(pct)+' %)'+(pct>85?' – dochází místo, smažte náhledy starších galerií':'');$('storB').style.width=Math.max(1,pct)+'%';$('stor').classList.toggle('warn',pct>85)}).catch(function(){})}
 function daysTo(d){var p=d.split('-'),t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(+p[0],p[1]-1,+p[2])-t)/864e5)}
 function dueCell(g){if(!g.deadline)return '–';if(g.st===3||g.purged)return ddate(g.deadline);var n=daysTo(g.deadline);
   return n<=5?'<span class="due">'+ddate(g.deadline)+'<small style="display:block">'+(n<0?(-n)+' dní po termínu':n===0?'dnes':'za '+n+(n===1?' den':n<=4?' dny':' dní'))+'</small></span>':ddate(g.deadline)}
-function rows(){var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'"><td>'+ddate(g.date)+'</td><td><b>'+esc(g.name)+'</b><small>'+esc(g.kind)+' · '+esc(g.user)+'</small></td><td>'+g.n+'</td><td>'+stl(g)+'</td><td>'+(g.st>=2&&g.extra?'<b>'+fmt(g.extra)+'</b>':'–')+(g.inv?'<small>🧾 faktura'+(g.inv>1?' ('+g.inv+')':'')+'</small>':'')+'</td><td>'+dueCell(g)+'</td><td>'+(g.shared&&g.expires?dstr(g.expires):'–')+'</td></tr>'});
+function rows(){var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'"><td>'+ddate(g.date)+'</td><td><b>'+esc(g.name)+'</b><small>'+esc(g.kind)+' · '+esc(g.user)+'</small>'+galPay(g.id)+'</td><td>'+g.n+'</td><td>'+stl(g)+'</td><td>'+(g.st>=2&&g.extra?'<b>'+fmt(g.extra)+'</b>':'–')+(g.inv?'<small>🧾 faktura'+(g.inv>1?' ('+g.inv+')':'')+'</small>':'')+'</td><td>'+dueCell(g)+'</td><td>'+(g.shared&&g.expires?dstr(g.expires):'–')+'</td></tr>'});
   $('rows').innerHTML=h;$('noRows').hidden=!!L.length;$('sA').textContent=L.filter(function(g){return !g.purged&&!(g.shared&&g.expires<Date.now())}).length;
   $('sW').textContent=L.filter(function(g){return !g.purged&&g.st===1}).length;$('sE').textContent=L.filter(function(g){return !g.purged&&(g.st===2||g.req)}).length;
   $('sP').textContent=fmt(L.filter(function(g){return g.st>=2&&!g.purged}).reduce(function(a,g){return a+g.extra},0))}
 $('rows').onclick=function(e){var r=e.target.closest('tr');if(r)det(r.dataset.id)};
-document.querySelectorAll('.tabs .t').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs .t').forEach(function(x){x.classList.remove('on')});b.classList.add('on');$('tG').hidden=b.dataset.t!=='g';$('tM').hidden=b.dataset.t!=='m';if(b.dataset.t==='m')team()}});
+document.querySelectorAll('.tabs .t').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs .t').forEach(function(x){x.classList.remove('on')});b.classList.add('on');$('tG').hidden=b.dataset.t!=='g';$('tM').hidden=b.dataset.t!=='m';$('tC').hidden=b.dataset.t!=='c';$('newBtn').hidden=b.dataset.t==='c';if(b.dataset.t==='m')team();if(b.dataset.t==='c'){calDraw();loadCal()}}});
 function team(){api('t_team').then(function(r){if(!r.ok)return;$('tM').innerHTML=r.team.map(function(m){return '<div class="tm"><div class="av">'+esc(m.name[0])+'</div><div><b>'+esc(m.name)+'</b><small style="display:block;color:var(--muted);font-size:12.5px">'+esc(m.email)+'</small></div><div class="r">'+esc(m.role)+(m.active?'':' · ještě nemá heslo')+'</div><button class="b2 tpw" data-e="'+esc(m.email)+'" style="margin-left:12px;padding:7px 14px;font-size:13px">Poslat odkaz na heslo</button></div>'}).join('')+'<p class="empty2" style="padding:10px 14px">Nového člena týmu přidá Claude na požádání.</p>';
   $('tM').querySelectorAll('.tpw').forEach(function(b){b.onclick=function(){api('t_reset',{email:b.dataset.e}).then(function(){toast('Odkaz na nastavení hesla odešel na '+b.dataset.e+'.')}).catch(err)}})}).catch(err)}
 /* ---- detail ---- */
@@ -468,7 +546,7 @@ function slug(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 function autoUser(){if(userEdited)return;var f=$('nf'),n=slug(f.name.value),d=f.date.value.split('-');
   f.user.value=n?(n+(d.length===3?'_'+d[2]+d[1]+d[0]:'')):''}
 $('nf').name.oninput=autoUser;$('nf').date.onchange=autoUser;
-$('newBtn').onclick=function(){$('nf').reset();NF=[];userEdited=false;var t=new Date();$('nf').date.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');go('vNew')};
+$('newBtn').onclick=function(){LINKCAL=null;$('nf').reset();NF=[];userEdited=false;var t=new Date();$('nf').date.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');go('vNew')};
 $('gen').onclick=function(){$('nf').pass.value=pw()};
 $('nf').user.oninput=function(){userEdited=true;var v=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_').replace(/[^a-z0-9._-]/g,'');if(v!==this.value)this.value=v};
 $('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.mail.value.trim(),sb=f.querySelector('[type=submit]');
@@ -481,7 +559,63 @@ $('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.
   sb.disabled=true;m.classList.remove('on');
   api('t_create',{name:f.name.value.trim(),date:f.date.value,mail:em,kind:f.kind.value.trim(),user:f.user.value,pass:f.pass.value.trim(),free:f.free.value,price:f.price.value,days:f.days.value}).then(function(r){sb.disabled=false;
     if(!r.ok)return bad(r.error==='user-taken'?'Toto přihlašovací jméno už používá jiná galerie. Zvolte prosím jiné.':'Galerii se nepodařilo založit. Zkontrolujte údaje.');
-    var id=r.id;return (NF.length?upload(id,NF,'p'):Promise.resolve()).then(function(){return det(id)}).then(function(){if(G&&G.n)toast('Galerie je založená. Až budete chtít, klikněte na „Odeslat klientovi k výběru“.')})}).catch(function(e){sb.disabled=false;err(e)})};
+    var id=r.id;if(LINKCAL){api('t_cal_link',{id:LINKCAL,gal:id}).then(function(q){if(q.ok)CE=q.e}).catch(function(){});LINKCAL=null}return (NF.length?upload(id,NF,'p'):Promise.resolve()).then(function(){return det(id)}).then(function(){if(G&&G.n)toast('Galerie je založená. Až budete chtít, klikněte na „Odeslat klientovi k výběru“.')})}).catch(function(e){sb.disabled=false;err(e)})};
+
+/* ---- kalendář ---- */
+var CE=[],CM=new Date(),CX=null,LINKCAL=null,CAPL=null;CM.setDate(1);
+var PAYN=['Nezaplaceno','Záloha zaplacena','Uhrazeno'],MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'],WDN=['Po','Út','St','Čt','Pá','So','Ne'];
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function payB(x){return x.price?'<span class="pay pay'+x.pay+'"><b class="pd pd'+x.pay+'"></b>'+PAYN[x.pay]+'</span>':''}
+function galPay(id){var x=CE.filter(function(e){return e.gal===id})[0];return x&&x.price?'<small style="margin-top:3px">'+payB(x)+'</small>':''}
+function tyN(t){return t==='pr'?'Pronájem':t==='ji'?'Jiné':'Focení'}
+function tm(x){return x.from?(x.from+(x.to?'–'+x.to:'')):'celý den'}
+function loadCal(){return api('t_cal').then(function(r){if(!r.ok)return;CE=r.e;CAPL=r.apple;calDraw();if(L.length)rows()}).catch(function(){})}
+function appleLine(a){var e=$('cApple');if(!a||!a.on){e.hidden=false;e.className='capl';e.textContent='Apple kalendář zatím není propojený – rezervace se ukládají jen tady.';return}
+  e.hidden=false;if(!a.err){e.className='capl';e.textContent='🔗 Propojeno se sdíleným Apple kalendářem „'+a.name+'“ – změny se přenášejí oběma směry.';return}
+  e.className='capl bad';e.textContent=a.err.code==='apple-auth'?'Apple kalendář: nesedí Apple ID nebo heslo pro aplikace.':a.err.code==='apple-nocal'?'Apple kalendář „'+a.name+'“ jsem nenašel. Dostupné: '+((a.err.cals||[]).join(', ')||'žádné'):'Apple kalendář se teď nepodařilo načíst – zobrazuji uložené rezervace.'}
+function calDraw(){if(!$('cGrid'))return;appleLine(CAPL);
+  $('cTitle').textContent=MES[CM.getMonth()]+' '+CM.getFullYear();
+  var st=new Date(CM);st.setDate(1-((CM.getDay()+6)%7));var today=iso(new Date()),h=WDN.map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
+  var last=new Date(CM.getFullYear(),CM.getMonth()+1,0),cells=Math.ceil((((CM.getDay()+6)%7)+last.getDate())/7)*7;
+  for(var i=0;i<cells;i++){var d=new Date(st);d.setDate(st.getDate()+i);var k=iso(d),o=d.getMonth()!==CM.getMonth();
+    h+='<div class="cday'+(o?' o':'')+(k===today?' today':'')+'" data-d="'+k+'"><span class="n">'+d.getDate()+'</span>';
+    CE.filter(function(x){return x.date===k}).forEach(function(x){h+='<span class="ev '+x.ty+(x.st==='c'?' c':x.st==='x'?' x':'')+'" data-e="'+x.id+'" title="'+esc(x.name+' · '+tm(x)+(x.price?' · '+PAYN[x.pay]:''))+'"><b>'+(x.price?'<i class="pd pd'+x.pay+'"></i>':'')+esc(x.name)+'</b><small>'+tm(x)+(x.kind?' · '+esc(x.kind):'')+'</small></span>'});
+    h+='</div>'}
+  $('cGrid').innerHTML=h;
+  var up=CE.filter(function(x){return x.date>=today&&x.st!=='x'}).slice(0,6),un=CE.filter(function(x){return x.st!=='x'&&x.price&&x.pay<2});
+  function li(x){var d=x.date.split('-');return '<div class="ci" data-e="'+x.id+'"><div class="dt"><b>'+(+d[2])+'</b><small>'+MES[+d[1]-1].slice(0,3)+'</small></div><div class="c"><span class="cty '+x.ty+'">'+tyN(x.ty)+(x.st==='c'?' · chystané':'')+'</span><b>'+esc(x.name)+'</b><small>'+tm(x)+(x.price?' · '+fmt(x.price):'')+'</small><div style="margin-top:3px">'+payB(x)+'</div></div></div>'}
+  $('cUp').innerHTML=up.length?up.map(li).join(''):'<p class="empty2" style="padding:6px 0">Nic naplánovaného.</p>';
+  $('cUnp').innerHTML=un.length?un.map(li).join(''):'<p class="empty2" style="padding:6px 0">Vše zaplaceno 👍</p>'}
+$('cPrev').onclick=function(){CM.setMonth(CM.getMonth()-1);calDraw()};$('cNext').onclick=function(){CM.setMonth(CM.getMonth()+1);calDraw()};$('cToday').onclick=function(){CM=new Date();CM.setDate(1);calDraw()};
+$('cNew').onclick=function(){kOpen(null,iso(new Date()))};
+$('cGrid').onclick=function(e){var ev=e.target.closest('[data-e]');if(ev)return kOpen(ev.dataset.e);var d=e.target.closest('[data-d]');if(d)kOpen(null,d.dataset.d)};
+$('cUp').onclick=$('cUnp').onclick=function(e){var ev=e.target.closest('[data-e]');if(ev)kOpen(ev.dataset.e)};
+function rset(n,v){var r=$('kf').querySelector('[name='+n+'][value="'+v+'"]');if(r)r.checked=true}
+function rget(n){var r=$('kf').querySelector('[name='+n+']:checked');return r?r.value:''}
+function payLbl(){$('kDep').textContent='Záloha zaplacena'+(CX&&CX.depAt?' '+ddate(CX.depAt).replace(/ \d{4}$/,''):'');$('kPaid').textContent='Uhrazeno celé'+(CX&&CX.paidAt?' '+ddate(CX.paidAt).replace(/ \d{4}$/,''):'')}
+function kOpen(id,date){var f=$('kf');f.reset();$('kmsg').classList.remove('on');CX=id?CE.filter(function(x){return x.id===id})[0]:null;var x=CX||{ty:'fo',st:'r',pay:0,date:date};
+  $('kmK').textContent=CX?(tyN(x.ty)+(CX.src==='apple'&&!CX.own?' · z Apple kalendáře':'')):'Nová rezervace';$('kmH').textContent=CX?x.name:'Rezervace';
+  rset('ty',x.ty);rset('st',x.st);rset('pay',x.pay||0);['name','date','from','to','kind','who','phone','mail','note'].forEach(function(k){f[k].value=x[k]||''});f.price.value=x.price||'';f.dep.value=x.dep||'';payLbl();
+  $('kDel').hidden=!CX;$('kGal').hidden=!CX||!!CX.gal||CX.ty!=='fo';$('kOpen').hidden=!CX||!CX.gal;
+  $('kMeta').textContent=CX?('Založil '+String(CX.by||'').split('@')[0]+(CX.at?' '+dstr(CX.at):'')+(CX.updBy?' · upravil '+CX.updBy.split('@')[0]+' '+dstr(CX.upd):'')):'';
+  $('km').classList.add('on');if(!CX)setTimeout(function(){f.name.focus()},50)}
+$('kX').onclick=function(){$('km').classList.remove('on')};
+$('km').onclick=function(e){if(e.target===$('km'))$('km').classList.remove('on')};
+$('kf').addEventListener('change',function(e){if(e.target.name==='pay'){var t=iso(new Date());CX=CX||{};if(e.target.value==='1'&&!CX.depAt)CX._dep=t;if(e.target.value==='2'&&!CX.paidAt)CX._paid=t}});
+$('kf').onsubmit=function(e){e.preventDefault();var f=$('kf'),m=$('kmsg');
+  if(!f.name.value.trim()){m.textContent='Vyplňte prosím klienta nebo název.';m.classList.add('on');return}
+  if(!f.date.value){m.textContent='Vyplňte prosím datum.';m.classList.add('on');return}
+  var p=+rget('pay'),c=CX||{};
+  var d={id:c.id,ty:rget('ty'),st:rget('st'),name:f.name.value.trim(),date:f.date.value,from:f.from.value,to:f.to.value,kind:f.kind.value.trim(),who:f.who.value.trim(),phone:f.phone.value.trim(),mail:f.mail.value.trim(),price:f.price.value,dep:f.dep.value,pay:p,note:f.note.value.trim(),gal:c.gal||'',
+    depAt:p>=1?(c.depAt||c._dep||iso(new Date())):'',paidAt:p===2?(c.paidAt||c._paid||iso(new Date())):''};
+  var sb=f.querySelector('[type=submit]');sb.disabled=true;
+  api('t_cal_save',{e:d}).then(function(r){sb.disabled=false;if(!r.ok){m.textContent='Uložení se nepovedlo.';m.classList.add('on');return}
+    CE=r.e;CAPL=r.apple||CAPL;$('km').classList.remove('on');var dd=new Date(d.date+'T12:00');CM=new Date(dd.getFullYear(),dd.getMonth(),1);calDraw();if(L.length)rows();
+    toast(r.apple&&r.apple.on&&r.apple.err?'Uloženo, ale do Apple kalendáře se to nepropsalo – zkusím to při další úpravě.':(r.apple&&r.apple.on?'Uloženo a propsáno do sdíleného Apple kalendáře.':'Uloženo.'))}).catch(function(x){sb.disabled=false;err(x)})};
+$('kDel').onclick=function(){if(!CX||!confirm('Smazat „'+CX.name+'“ ('+ddate(CX.date)+')?'+(CAPL&&CAPL.on?' Smaže se i ze sdíleného Apple kalendáře.':'')+'\n\nPokud se akce jen nekoná, můžete místo smazání zvolit stav „Zrušené“.'))return;
+  api('t_cal_del',{id:CX.id}).then(function(r){if(!r.ok)return;CE=r.e;$('km').classList.remove('on');calDraw();if(L.length)rows();toast('Smazáno.')}).catch(err)};
+$('kOpen').onclick=function(){$('km').classList.remove('on');det(CX.gal)};
+$('kGal').onclick=function(){var x=CX;$('km').classList.remove('on');$('newBtn').onclick();LINKCAL=x.id;var f=$('nf');f.name.value=x.name;f.date.value=x.date;f.mail.value=x.mail||'';if(x.kind)f.kind.value=x.kind;autoUser()};
 /* ---- přihlášení ---- */
 var lf=$('lf'),lm=$('lmsg');
 function mailOf(){var v=lf.mail.value.trim().toLowerCase().replace(/\s+/g,'');return !v?'':v.indexOf('@')>=0?v:v+'@avm-visuals.cz'}
