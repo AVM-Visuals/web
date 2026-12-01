@@ -68,9 +68,12 @@ button.go:hover{filter:brightness(1.07)}
 </main>
 <script>
 (function(){
-  try{if(localStorage.getItem('avm-t')&&!/[?&]klient/.test(location.search)){location.replace('admin.html');return}}catch(_){}
-  try{localStorage.removeItem('avm-client-keep');if(sessionStorage.getItem('avm-c')){location.replace('galerie.html');return}}catch(_){}
+  var H={};(location.hash||'').replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)try{H[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))}catch(_){}});
+  var FROMMAIL=!!H.u;if(FROMMAIL)try{history.replaceState(null,'',location.pathname)}catch(_){}
+  try{if(!FROMMAIL&&localStorage.getItem('avm-t')&&!/[?&]klient/.test(location.search)){location.replace('admin.html');return}}catch(_){}
+  try{localStorage.removeItem('avm-client-keep');if(FROMMAIL)sessionStorage.removeItem('avm-c');else if(sessionStorage.getItem('avm-c')){location.replace('galerie.html');return}}catch(_){}
   var f=document.getElementById('login'),m=f.querySelector('.msg'),p=f.pass,go=f.querySelector('.go');
+  if(FROMMAIL){f.user.value=H.u;if(H.p)p.value=H.p;setTimeout(function(){go.focus()},50)}
   f.querySelector('.eye').onclick=function(){p.type=p.type==='password'?'text':'password';p.focus()};
   function err(t){m.textContent=t;m.classList.add('on')}
   f.onsubmit=function(e){e.preventDefault();m.classList.remove('on');

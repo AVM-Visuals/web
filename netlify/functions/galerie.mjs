@@ -130,7 +130,7 @@ async function mailCreds(m) {
 <p style="margin:0 0 12px">Dobrý den,</p>
 <p style="margin:0 0 18px">Vaše fotky ${m.date ? `z focení <b>${shootDate(m.date)}</b> (${esc(m.kind)})` : `(${esc(m.kind)})`} jsou připravené k výběru.</p>
 <table style="border-collapse:collapse;background:#fff;border:1px solid #e3d9c9;border-radius:12px;padding:10px 16px;display:block;margin:0 0 20px">${row('Přihlašovací jméno', m.user)}${row('Heslo', m.pass)}</table>
-<p style="margin:0 0 22px;text-align:center"><a href="${link}" style="display:inline-block;background:${G};color:#fff;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:999px">Otevřít Moje fotky</a></p>
+<p style="margin:0 0 22px;text-align:center"><a href="${link}#u=${encodeURIComponent(m.user)}&p=${encodeURIComponent(m.pass)}" style="display:inline-block;background:${G};color:#fff;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:999px">Otevřít Moje fotky</a></p>
 <p style="margin:0 0 10px">Srdíčkem označte fotky, které Vám upravíme. Ke každé můžete napsat poznámku, co na ní upravit. Pak nám výběr odešlete.</p>
 <ul style="margin:0 0 16px;padding-left:20px;color:#4F453C">
 <li>${m.price ? `V ceně focení je ${fotek(m.free)}, každá další stojí ${kc(m.price)}.` : `V ceně focení je ${fotek(m.free)}.`}</li>

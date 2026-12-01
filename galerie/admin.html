@@ -87,6 +87,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
 .kv b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;column-gap:2px}
 .kv b>span{overflow-wrap:anywhere}
 .kv .copy{white-space:nowrap}
+.kv>div.col{flex-direction:column;align-items:flex-start;gap:2px}.kv>div.col b{justify-content:flex-start;text-align:left;font-size:15px}
 .copy{border:0;background:none;color:var(--gold);font-weight:600;font-size:12.5px;padding:0 0 0 6px}
 .steps{list-style:none;display:grid;gap:8px;margin:6px 0 18px}
 .steps li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted)}
@@ -243,6 +244,16 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
 .cempty{padding:40px 20px;text-align:center;color:var(--muted)}
 @media (max-width:1000px){.cal2{grid-template-columns:1fr}.cmini{position:static}}
 @media (max-width:640px){.car{grid-template-columns:78px minmax(0,1fr);row-gap:6px;padding:10px 8px}.car>:nth-child(n+3){grid-column:2}.cmini .cday{font-size:13px}}
+
+/* vlastní dialogy */
+.dlgc{width:min(460px,100%);padding:26px 26px 20px;text-align:center}
+.dlgc .ic{width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:24px;background:#f3ead6;color:var(--gold)}
+.dlgc .ic.ok{background:#dcecdc;color:#2f6b3a}.dlgc .ic.no{background:#f6dcd2;color:#8a3b1c}
+.dlgc h3{font-size:18px;font-weight:600;line-height:1.4;margin:2px 0 8px}
+.dlgc p{color:var(--text2);font-size:14px;white-space:pre-line;margin:0 0 14px}
+.dlgc input{margin:4px 0 16px}
+.dlgc .btns{margin-top:4px}.dlgc .b1,.dlgc .b2{min-width:120px}
+.dlgc .b1.red{background:#b4532e}
 </style></head>
 <body>
 <header>
@@ -310,7 +321,7 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
     <div class="card side">
       <div class="kicker" id="dKind"></div><h2 id="dName"></h2>
       <div class="kv">
-        <div><span>Přihlašovací jméno</span><b><span id="dUser"></span><button class="copy" data-c="user">Kopírovat</button></b></div>
+        <div class="col"><span>Přihlašovací jméno</span><b><span id="dUser"></span><button class="copy" data-c="user">Kopírovat</button></b></div>
         <div><span>Heslo</span><b><span id="dPass"></span><button class="copy" data-c="pass">Kopírovat</button><button class="copy" id="dGen" title="Vygenerovat nové heslo">↻ Nové</button></b></div>
         <div><span>E-mail klienta</span><b id="dMail"></b></div>
         <div><span>V ceně / navíc</span><b id="dPrice"></b></div>
@@ -403,6 +414,7 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
   <p class="kmeta" id="kMeta"></p>
   </form>
 </div></div>
+<div class="md" id="dlg" style="z-index:80"><div class="card dlgc"><div class="ic" id="dlgIc">?</div><div class="kicker" id="dlgK" style="margin-bottom:4px"></div><h3 id="dlgT"></h3><p id="dlgM"></p><input id="dlgI" hidden><div class="btns"><button class="b2" id="dlgN">Zrušit</button><button class="b1" id="dlgY">Pokračovat</button></div></div></div>
 <div class="md" id="cm"><div class="card cmc">
   <div class="kicker" id="cmK">Přihlašovací údaje</div><h2 id="cmH">Pro klienta</h2><i class="rule"></i>
   <p class="cmp">Pošlete je klientovi e-mailem nebo zkopírujte do zprávy v telefonu.</p>
@@ -489,29 +501,31 @@ $('allGrid').addEventListener('click',function(e){if(e.target.closest('.rm'))ret
 $('albX').onclick=closeAlb;$('albP').onclick=function(){ai=(ai-1+G.photos.length)%G.photos.length;albShow()};$('albN2').onclick=function(){ai=(ai+1)%G.photos.length;albShow()};
 addEventListener('keydown',function(e){if(!$('alb').classList.contains('on'))return;if(e.key==='Escape')closeAlb();if(e.key==='ArrowLeft')$('albP').click();if(e.key==='ArrowRight')$('albN2').click();if(e.key==='Delete'||e.key==='Backspace')$('albDel').click()});
 $('albDel').onclick=function(){var p=G.photos[ai];if(!p)return;api('t_remove',{id:G.id,kind:'p',n:p.n}).then(function(r){if(!r.ok)return;show(r.g);toast('Smazáno: '+base(p.n));if(!G.photos.length)return closeAlb();if(ai>=G.photos.length)ai=G.photos.length-1;albShow()}).catch(err)};
-$('delAll').onclick=function(){if(!confirm('Smazat všech '+G.n+' '+fotek(G.n)+' z galerie „'+G.name+'“? Pak můžete nahrát správné.'))return;
+$('delAll').onclick=function(){if(!okOr('Smazat všech '+G.n+' '+fotek(G.n)+' z galerie „'+G.name+'“? Pak můžete nahrát správné.',arguments.callee,this,arguments))return;
   api('t_remove',{id:G.id,kind:'p',names:G.photos.map(function(p){return p.n})}).then(function(r){if(r.ok){show(r.g);toast('Fotky smazány.')}}).catch(err)};
-$('aKill').onclick=function(){if(!confirm('Smazat celou galerii „'+G.name+'“ včetně fotek? Galerie ještě nebyla odeslána klientovi.'))return;
+$('aKill').onclick=function(){if(!okOr('Smazat celou galerii „'+G.name+'“ včetně fotek? Galerie ještě nebyla odeslána klientovi.',arguments.callee,this,arguments))return;
   api('t_delete',{id:G.id}).then(function(r){if(r.ok){toast('Galerie smazána.');dash()}else toast('Galerii už nejde smazat – byla odeslána klientovi.')}).catch(err)};
 $('allToggle').onclick=function(){$('allGrid').hidden=!$('allGrid').hidden;this.textContent=$('allGrid').hidden?'Zobrazit':'Skrýt'};
 $('vDet').addEventListener('click',function(e){var b=e.target.closest('.rm');if(!b)return;var n=b.dataset.n;
-  if(!confirm('Odebrat fotku '+n+(b.dataset.rm==='f'?' z hotových fotek?':' z galerie?')))return;
+  if(!okOr('Odebrat fotku '+n+(b.dataset.rm==='f'?' z hotových fotek?':' z galerie?'),arguments.callee,this,arguments))return;
   api('t_remove',{id:G.id,kind:b.dataset.rm,n:n}).then(function(r){if(r.ok)show(r.g)}).catch(err)});
 document.querySelectorAll('.copy[data-c]').forEach(function(b){b.onclick=function(){var t=G[b.dataset.c];clip(t);toast('Zkopírováno: '+t)}});
-$('aTest').onclick=function(){var to=prompt('Kam poslat zkušební e-mail s přístupem? (galerie se klientovi nezpřístupní)',localStorage.getItem('avm-test-to')||tokMail());if(!to)return;to=to.trim();
-  try{localStorage.setItem('avm-test-to',to)}catch(e){}
-  api('t_testmail',{id:G.id,to:to}).then(function(r){toast(r.ok?'Zkušební e-mail odeslán na '+to+'.':r.error==='mail'?'Zkontrolujte prosím e-mailovou adresu.':'E-mail se nepodařilo odeslat.')}).catch(err)};
+$('aTest').onclick=function(){var b=this;dlg({kicker:'Zkušební e-mail',title:'Kam poslat zkušební e-mail s přístupem?',msg:'Přijde přesně to, co by dostal klient. Galerie se mu tím nezpřístupní.',input:true,type:'email',value:localStorage.getItem('avm-test-to')||tokMail(),ok:'Odeslat'}).then(function(to){if(!to)return;
+  try{localStorage.setItem('avm-test-to',to)}catch(e){}var t0=b.textContent;b.disabled=true;b.textContent='Odesílám…';
+  api('t_testmail',{id:G.id,to:to}).then(function(r){b.disabled=false;b.textContent=t0;
+    if(r.ok)info('Zkušební e-mail odeslán\n\nNa '+to+' právě odešel e-mail s přístupem do galerie „'+G.name+'“. Pokud nedorazí do pár minut, mrkněte i do spamu.','ok');
+    else info(r.error==='mail'?'Neplatná e-mailová adresa\n\nZkontrolujte ji prosím a zkuste to znovu.':'E-mail se nepodařilo odeslat\n\nZkuste to prosím za chvíli znovu.','no')}).catch(function(e){b.disabled=false;b.textContent=t0;err(e)})})};
 $('aPrev').onclick=function(){var w=window.open('about:blank','_blank');
   api('t_preview',{id:G.id}).then(function(r){if(!r.ok){if(w)w.close();return toast('Náhled se nepodařilo otevřít.')}var u='galerie.html?nahled#t='+r.token;if(w)w.location.href=u;else location.href=u}).catch(function(){if(w)w.close();toast('Náhled se nepodařilo otevřít.')})};
-$('dGen').onclick=function(){if(!confirm('Vygenerovat nové heslo pro „'+G.name+'“? Staré heslo přestane platit.'))return;var p=pw();
+$('dGen').onclick=function(){if(!okOr('Vygenerovat nové heslo pro „'+G.name+'“? Staré heslo přestane platit.',arguments.callee,this,arguments))return;var p=pw();
   api('t_update',{id:G.id,newPass:p}).then(function(r){if(!r.ok)return err();show(r.g);clip(p);toast('Nové heslo '+p+' je zkopírované. Pošlete ho klientovi přes „Přihlašovací údaje pro klienta“.')}).catch(err)};
 $('aLr').onclick=function(){var t=G.selList.map(base).join(', ');clip(t);toast('Zkopírováno '+G.selList.length+' názvů – v Lightroomu je vložte do filtru Text (Název souboru, Obsahuje).')};
 $('aExt').onclick=function(){api('t_update',{id:G.id,extend:7}).then(function(r){if(r.ok){show(r.g);toast('Galerie prodloužena do '+dstr(r.g.expires)+'.')}}).catch(err)};
-$('aDel').onclick=function(){if(!confirm('Smazat náhledové fotky galerie „'+G.name+'“ a uvolnit místo?\n\nEvidence (klient, výběr, poznámky) i hotové fotky zůstanou. Klient se už do galerie nepřihlásí.'))return;
+$('aDel').onclick=function(){if(!okOr('Smazat náhledové fotky galerie „'+G.name+'“ a uvolnit místo?\n\nEvidence (klient, výběr, poznámky) i hotové fotky zůstanou. Klient se už do galerie nepřihlásí.',arguments.callee,this,arguments))return;
   api('t_purge',{id:G.id}).then(function(r){if(r.ok){usage().then(function(){show(r.g)});toast('Náhledy smazány, místo uvolněno.')}}).catch(err)};
-function decide(ok){if(!ok&&!confirm('Opravdu zamítnout žádost o doplnění?'))return;api('t_decide',{id:G.id,approve:ok?1:0}).then(function(r){if(r.ok){show(r.g);toast(ok?'Schváleno – fotky přidány k úpravě.'+(G.mail?' Klient dostal e-mail.':''):'Žádost zamítnuta.'+(G.mail?' Klient dostal e-mail.':''))}}).catch(err)}
+function decide(ok){if(!ok&&!okOr('Opravdu zamítnout žádost o doplnění?',arguments.callee,this,arguments))return;api('t_decide',{id:G.id,approve:ok?1:0}).then(function(r){if(r.ok){show(r.g);toast(ok?'Schváleno – fotky přidány k úpravě.'+(G.mail?' Klient dostal e-mail.':''):'Žádost zamítnuta.'+(G.mail?' Klient dostal e-mail.':''))}}).catch(err)}
 $('rqOk').onclick=function(){decide(true)};$('rqNo').onclick=function(){decide(false)};
-$('aDone').onclick=function(){if(!confirm(G.mail?'Klient dostane e-mail, že si může stáhnout '+G.finals.length+' '+fotek(G.finals.length)+'. Pokračovat?':'Klient nemá e-mail – fotky se mu v galerii zpřístupní a dejte mu vědět sami. Pokračovat?'))return;
+$('aDone').onclick=function(){if(!okOr(G.mail?'Klient dostane e-mail, že si může stáhnout '+G.finals.length+' '+fotek(G.finals.length)+'. Pokračovat?':'Klient nemá e-mail – fotky se mu v galerii zpřístupní a dejte mu vědět sami. Pokračovat?',arguments.callee,this,arguments))return;
   api('t_deliver',{id:G.id}).then(function(r){if(r.ok){show(r.g);toast(r.mailed?'Hotovo. Klient dostal e-mail.':'Hotovo. Fotky jsou v galerii ke stažení.')}else toast('Nejdřív nahrajte hotové fotky.')}).catch(err)};
 /* ---- přihlašovací údaje pro klienta ---- */
 function msg(g){return 'Dobrý den,\nVaše fotky '+(g.date?'z focení '+ddate(g.date)+' ('+g.kind+')':'('+g.kind+')')+' jsou připravené k výběru.\n\nOdkaz: https://avm-visuals.cz/galerie/\nPřihlašovací jméno: '+g.user+'\nHeslo: '+g.pass+'\n\n'+(g.price?'V ceně focení je '+g.free+' '+fotek(g.free)+', každá další stojí '+fmt(g.price)+'.\n':'')+'Hotové fotky Vám pošleme do 14 dní od odeslání výběru.\n'+(g.expires?'Galerie bude dostupná do '+dstr(g.expires)+'.\n':'')+'\nTým AVM Atelier'}
@@ -520,12 +534,12 @@ function creds(fresh){$('cmK').textContent=fresh?'Galerie vytvořena':'Přihlaš
 $('aCred').onclick=function(){creds(false)};
 $('dDl').onchange=function(){api('t_update',{id:G.id,deadline:this.value}).then(function(r){if(r.ok){G=r.g;toast(r.g.deadline?'Termín odevzdání: '+ddate(r.g.deadline)+'. Tým dostane upozornění 5 dní předem.':'Termín odevzdání zrušen.')}}).catch(err)};
 $('aSend').onclick=function(){if(!G.n)return toast('Nejdřív nahrajte fotky.');
-  if(!confirm('Odeslat galerii „'+G.name+'“ ('+G.n+' '+fotek(G.n)+') klientovi k výběru?\n\nNa '+G.mail+' odejde e-mail s odkazem, přihlašovacím jménem a heslem a galerie se zpřístupní na '+G.days+' dní.'))return;
+  if(!okOr('Odeslat galerii „'+G.name+'“ ('+G.n+' '+fotek(G.n)+') klientovi k výběru?\n\nNa '+G.mail+' odejde e-mail s odkazem, přihlašovacím jménem a heslem a galerie se zpřístupní na '+G.days+' dní.',arguments.callee,this,arguments))return;
   var b=$('aSend');b.disabled=true;api('t_sendcreds',{id:G.id}).then(function(r){b.disabled=false;if(r.ok){show(r.g);toast('Odesláno. Klient dostal e-mail na '+G.mail+'.')}else toast(r.error==='smtp'?'E-mail se nepodařilo odeslat, zkuste to prosím znovu.':'Odeslání se nepovedlo.')}).catch(function(e){b.disabled=false;err(e)})};
 $('cmX').onclick=function(){$('cm').classList.remove('on')};
 $('cmCopy').onclick=function(){clip(msg(G));toast('Zpráva zkopírovaná – vložte ji do SMS, WhatsAppu nebo e-mailu.')};
 $('cmShare').onclick=function(){try{navigator.share({text:msg(G)}).catch(function(){})}catch(e){}};
-$('cmMail').onclick=function(){if(!confirm('Poslat přihlašovací údaje znovu na '+G.mail+'?'))return;var b=$('cmMail');b.disabled=true;api('t_sendcreds',{id:G.id}).then(function(r){b.disabled=false;if(r.ok){show(r.g);toast('E-mail odešel na '+G.mail+'.')}else toast('E-mail se nepodařilo odeslat.')}).catch(function(e){b.disabled=false;err(e)})};
+$('cmMail').onclick=function(){if(!okOr('Poslat přihlašovací údaje znovu na '+G.mail+'?',arguments.callee,this,arguments))return;var b=$('cmMail');b.disabled=true;api('t_sendcreds',{id:G.id}).then(function(r){b.disabled=false;if(r.ok){show(r.g);toast('E-mail odešel na '+G.mail+'.')}else toast('E-mail se nepodařilo odeslat.')}).catch(function(e){b.disabled=false;err(e)})};
 /* ---- nahrávání ---- */
 var LOGO=new Image(),WM_READY=new Promise(function(res){LOGO.onload=res;LOGO.onerror=res;LOGO.src='../a/stack_w.svg'});
 function decode(file){
@@ -557,7 +571,7 @@ function upload(id,files,kind){
           return job.then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(){failed.push(f.name)})}))
       }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return api('t_add',{id:id,kind:kind,files:names,dims:DIM}).then(function(r){if(r.ok)last=r.g})}).then(batch)}
     return batch()}).then(function(){$('prog').classList.remove('on');
-      if(failed.length)alert('Tyto fotky se nepodařilo nahrát:\n'+failed.join('\n')+'\n\nZkuste je prosím nahrát znovu.');
+      if(failed.length)dlg({title:'Některé fotky se nepodařilo nahrát',msg:failed.join('\n')+'\n\nZkuste je prosím nahrát znovu.',info:true,ok:'OK',icon:'no'});
       return last}).catch(function(e){$('prog').classList.remove('on');err(e);return last})}
 function walk(entry){return new Promise(function(res){
   if(entry.isFile)return entry.file(function(f){res([f])},function(){res([])});
@@ -571,7 +585,7 @@ function dropper(el,inp,cb){el.onclick=function(){inp.click()};inp.onchange=func
   el.ondrop=function(e){e.preventDefault();el.classList.remove('over');dropped(e).then(cb)}}
 function folderBtn(btn,inp,cb){btn.onclick=function(){inp.click()};inp.onchange=function(){var f=[].slice.call(inp.files).filter(function(x){return !/^\./.test(x.name)});cb(f);inp.value=''}}
 dropper($('drop'),$('fin'),function(f){upload(G.id,f,'f').then(function(g){if(g)show(g)})});
-$('invList').onclick=function(e){var b=e.target.closest('[data-inv]');if(!b)return;if(!confirm('Odebrat fakturu '+b.dataset.inv+'?'))return;api('t_remove',{id:G.id,kind:'i',n:b.dataset.inv}).then(function(r){if(r.ok)show(r.g)}).catch(err)};
+$('invList').onclick=function(e){var b=e.target.closest('[data-inv]');if(!b)return;if(!okOr('Odebrat fakturu '+b.dataset.inv+'?',arguments.callee,this,arguments))return;api('t_remove',{id:G.id,kind:'i',n:b.dataset.inv}).then(function(r){if(r.ok)show(r.g)}).catch(err)};
 dropper($('idrop'),$('iin'),function(f){upload(G.id,f,'i').then(function(g){if(g){show(g);toast('Faktura nahraná.')}})});
 dropper($('adrop'),$('ain'),function(f){upload(G.id,f,'p').then(function(g){if(g)show(g)})});
 var NF=[];function setNF(f){NF=f.filter(function(x){return /^image\/(jpeg|png|webp)$/.test(x.type)||/\.(jpe?g|png|webp)$/i.test(x.name)});var skip=f.length-NF.length;
@@ -599,6 +613,20 @@ $('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.
     if(!r.ok)return bad(r.error==='user-taken'?'Toto přihlašovací jméno už používá jiná galerie. Zvolte prosím jiné.':'Galerii se nepodařilo založit. Zkontrolujte údaje.');
     var id=r.id;if(LINKCAL){api('t_cal_link',{id:LINKCAL,gal:id}).then(function(q){if(q.ok)CE=q.e}).catch(function(){});LINKCAL=null}return (NF.length?upload(id,NF,'p'):Promise.resolve()).then(function(){return det(id)}).then(function(){if(G&&G.n)toast('Galerie je založená. Až budete chtít, klikněte na „Odeslat klientovi k výběru“.')})}).catch(function(e){sb.disabled=false;err(e)})};
 
+
+/* ---- dialogy ve stylu AVM (místo okének prohlížeče) ---- */
+function dlg(o){return new Promise(function(res){var D=$('dlg'),I=$('dlgI'),Y=$('dlgY'),N=$('dlgN');
+  var t=String(o.msg||''),parts=t.split('\n\n');$('dlgT').textContent=o.title||parts[0];$('dlgM').textContent=o.title?t:parts.slice(1).join('\n\n');$('dlgM').hidden=!$('dlgM').textContent;
+  $('dlgK').textContent=o.kicker||'';$('dlgK').hidden=!o.kicker;var ic=$('dlgIc');ic.className='ic'+(o.icon==='ok'?' ok':o.icon==='no'||o.danger?' no':'');ic.textContent=o.icon==='ok'?'✓':o.icon==='no'?'!':o.input?'✉':o.danger?'🗑':'?';
+  I.hidden=!o.input;I.value=o.value||'';I.type=o.type||'text';Y.textContent=o.ok||'Pokračovat';Y.className='b1'+(o.danger?' red':'');N.textContent=o.cancel||'Zrušit';N.hidden=!!o.info;
+  function done(v){D.classList.remove('on');Y.onclick=N.onclick=D.onclick=null;document.removeEventListener('keydown',kd,true);res(v)}
+  function kd(e){if(e.key==='Escape'){e.preventDefault();done(o.input?null:false)}else if(e.key==='Enter'&&!(e.target&&e.target.tagName==='TEXTAREA')){e.preventDefault();Y.click()}}
+  Y.onclick=function(){done(o.input?I.value.trim():true)};N.onclick=function(){done(o.input?null:false)};D.onclick=function(e){if(e.target===D)N.click()};
+  document.addEventListener('keydown',kd,true);D.classList.add('on');setTimeout(function(){(o.input?I:Y).focus();if(o.input)I.select()},30)})}
+function info(msg,icon){return dlg({msg:msg,info:true,ok:'OK',icon:icon||'ok'})}
+var PASS=false;
+function okOr(msg,fn,self,args){if(PASS){PASS=false;return true}var dz=/^(Smazat|Odebrat)/.test(msg);
+  dlg({msg:msg,danger:dz,ok:dz?(/^Odebrat/.test(msg)?'Odebrat':'Smazat'):/^Odeslat|^Poslat/.test(msg)?'Odeslat':/^Vygenerovat/.test(msg)?'Vygenerovat':/zamítnout/.test(msg)?'Zamítnout':'Pokračovat'}).then(function(ok){if(ok){PASS=true;try{fn.apply(self,args)}finally{PASS=false}}});return false}
 /* ---- kalendář ---- */
 var CE=[],CM=new Date(),CX=null,LINKCAL=null,CAPL=null;CM.setDate(1);
 var PAYN=['Nezaplaceno','Záloha zaplacena','Uhrazeno'],MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'],WDN=['Po','Út','St','Čt','Pá','So','Ne'];
@@ -666,7 +694,7 @@ $('kf').onsubmit=function(e){e.preventDefault();var f=$('kf'),m=$('kmsg');
   api('t_cal_save',{e:d}).then(function(r){sb.disabled=false;if(!r.ok){m.textContent='Uložení se nepovedlo.';m.classList.add('on');return}
     CE=r.e;CAPL=r.apple||CAPL;$('km').classList.remove('on');var dd=new Date(d.date+'T12:00');CM=new Date(dd.getFullYear(),dd.getMonth(),1);calDraw();if(L.length)rows();
     toast(r.apple&&r.apple.on&&r.apple.err?'Uloženo, ale do Apple kalendáře se to nepropsalo – zkusím to při další úpravě.':(r.apple&&r.apple.on?'Uloženo a propsáno do sdíleného Apple kalendáře.':'Uloženo.'))}).catch(function(x){sb.disabled=false;err(x)})};
-$('kDel').onclick=function(){if(!CX||!confirm('Smazat „'+CX.name+'“ ('+ddate(CX.date)+')?'+(CAPL&&CAPL.on?' Smaže se i ze sdíleného Apple kalendáře.':'')+'\n\nPokud se akce jen nekoná, můžete místo smazání zvolit stav „Zrušené“.'))return;
+$('kDel').onclick=function(){if(!CX||!okOr('Smazat „'+CX.name+'“ ('+ddate(CX.date)+')?'+(CAPL&&CAPL.on?' Smaže se i ze sdíleného Apple kalendáře.':'')+'\n\nPokud se akce jen nekoná, můžete místo smazání zvolit stav „Zrušené“.',arguments.callee,this,arguments))return;
   api('t_cal_del',{id:CX.id}).then(function(r){if(!r.ok)return;CE=r.e;$('km').classList.remove('on');calDraw();if(L.length)rows();toast('Smazáno.')}).catch(err)};
 $('kOpen').onclick=function(){$('km').classList.remove('on');det(CX.gal)};
 $('kGal').onclick=function(){var x=CX;$('km').classList.remove('on');$('newBtn').onclick();LINKCAL=x.id;var f=$('nf');f.name.value=x.name;f.date.value=x.date;f.mail.value=x.mail||'';if(x.kind)f.kind.value=x.kind;autoUser()};
