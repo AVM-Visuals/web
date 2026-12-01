@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moje fotky – AVM Atelier</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Montserrat;font-weight:300 700;font-display:swap;src:url(../fonts/montserrat-normal-300-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Montserrat;font-weight:300 700;font-display:swap;src:url(../fonts/montserrat-normal-300-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Great Vibes';font-display:swap;src:url(../fonts/greatvibes-normal-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F}
+@font-face{font-family:'Great Vibes';font-display:swap;src:url(../fonts/greatvibes-normal-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Teko;font-weight:600;font-display:swap;src:url(../fonts/teko-normal-400-latin.woff2) format('woff2')}
+:root{--bg:#F2ECE3;--surface:#FBF8F3;--text:#1E1A17;--text2:#4F453C;--muted:#857A6F;--line:rgba(30,26,23,.14);--gold:#B78E2E;--gold2:#D8B24A}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:400 15px/1.6 Montserrat,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(../a/icons_light_site.svg) 0 0/288px}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:0 clamp(14px,4vw,56px);height:72px;background:rgba(244,239,231,.97);border-bottom:1px solid #C9A23E}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none}
+.logo img{height:22px}.logo i{width:1.5px;height:36px;background:linear-gradient(transparent,var(--gold),transparent)}
+.logo b{font:300 14px Montserrat,sans-serif;letter-spacing:.42em}
+.who{margin-left:auto;text-align:right;min-width:0}
+.who .n{font:400 30px/1 'Great Vibes',cursive}
+.who .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.out{flex:none;font-size:13px;font-weight:500;color:var(--text2);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none}
+.out:hover{border-color:var(--gold);color:var(--gold)}
+.wrap{max-width:1360px;margin:0 auto;padding:22px clamp(14px,4vw,56px) 140px}
+.intro{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:18px}
+.tabs{display:flex;gap:8px}
+.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:500;color:var(--text2)}
+.tabs button.on{background:var(--text);border-color:var(--text);color:#fff}
+.hint{font-size:13.5px;color:var(--text2);margin-left:auto}
+.hint b{color:var(--gold);font-weight:600}
+.grid{columns:4 230px;column-gap:14px}
+.ph{position:relative;break-inside:avoid;margin-bottom:14px;border-radius:10px;overflow:hidden;background:#e4dccf;cursor:zoom-in;box-shadow:0 2px 10px rgba(60,45,25,.08);outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
+.ph.sel{outline-color:var(--gold2)}
+.ph img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.wm span{font:600 clamp(26px,4vw,40px)/1 Teko,Montserrat,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.42);text-shadow:0 1px 6px rgba(0,0,0,.25);transform:rotate(-24deg);text-align:center}
+.wm small{display:block;font:300 11px Montserrat,sans-serif;letter-spacing:.5em;margin-top:2px}
+.heart{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,18,16,.45);color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px);transition:transform .15s,background .2s}
+.heart svg{width:21px;height:21px}
+.heart:hover{transform:scale(1.08)}
+.ph.sel .heart{background:var(--gold2);color:#1e1a17}
+.ph.sel .heart svg path{fill:currentColor}
+.num{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:500;color:#fff;background:rgba(20,18,16,.45);border-radius:6px;padding:2px 7px}
+.nbtn{position:absolute;left:8px;top:8px;height:40px;min-width:40px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;background:rgba(20,18,16,.45);color:#fff;font:600 12.5px Montserrat,sans-serif;padding:0 12px;backdrop-filter:blur(4px);transition:background .2s}
+.nbtn span{display:none}.ph:hover .nbtn span{display:inline}
+.nbtn:hover{background:rgba(20,18,16,.65)}
+.nbtn svg{width:16px;height:16px;flex:none}
+.ph.has-note .nbtn{background:var(--gold2);color:#1e1a17}
+.lb .nb{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:999px;padding:9px 16px;font:600 13.5px Montserrat,sans-serif;display:inline-flex;gap:7px;align-items:center}
+.lb .nb svg{width:16px;height:16px}
+.lb .nb.has{background:#fff;color:#1e1a17;border-color:#fff}
+.np .card{text-align:left;width:min(480px,100%)}
+.np .row{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.np .row img{width:64px;height:80px;object-fit:cover;border-radius:8px;flex:none}
+.np .npt{font:600 18px Montserrat,sans-serif;margin:0 0 2px}
+.np .fn{font-size:12.5px;color:var(--muted)}
+.np textarea{display:block;width:100%;min-height:110px;resize:vertical;font:400 15px/1.5 Montserrat,sans-serif;color:var(--text);background:#fff;border:1px solid rgba(30,26,23,.2);border-radius:12px;padding:12px 14px;outline:none}
+.np textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18)}
+.np textarea::placeholder{color:#a89c8e;font-style:italic}
+.np .hintn{font-size:12.5px;color:var(--muted);margin:8px 0 18px}
+.np .btns{justify-content:flex-start}
+.lock{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold2);border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:14.5px;color:var(--text2)}
+.lock b{color:var(--text)}.lock .ic{font-size:20px;line-height:1.2}
+.lock button{margin-left:auto;flex:none;border:0;border-radius:999px;background:var(--gold);color:#fff;font-weight:600;padding:9px 16px;font-size:13.5px;cursor:pointer}
+.lock .demolink{margin-left:auto;flex:none;align-self:center;font-size:12.5px;font-weight:600;color:#e7c983;background:#16130f;border-radius:999px;padding:7px 13px;text-decoration:none;white-space:nowrap}
+.lock.ok{border-left-color:#2f6b3a}.lock.no{border-left-color:#b0532c}
+.ph.locked .heart{background:var(--gold2);color:#1e1a17;cursor:default}
+.ph.add .heart svg{display:none}.ph.add .heart::before{content:"+";font:500 26px/1 Montserrat,sans-serif}
+.ph.req{outline:3px dashed var(--gold2);outline-offset:-3px}
+.ph.req .heart{background:#fff;color:var(--gold)}.ph.req .heart::before{content:"✓";font-size:19px;font-weight:700}
+.ph .rtag{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:none;font-size:11.5px;font-weight:600;background:var(--gold2);color:#1e1a17;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ph.req .rtag{display:block}
+.ph.locked:not(.has-note) .nbtn,.ph.add:not(.req) .nbtn{display:none}
+#rq textarea{display:block;width:100%;min-height:80px;resize:vertical;font:400 15px/1.5 Montserrat,sans-serif;border:1px solid rgba(30,26,23,.2);border-radius:12px;padding:12px 14px;outline:none}
+#rq textarea:focus{border-color:var(--gold)}
+.empty{display:none;text-align:center;color:var(--muted);padding:60px 0}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#16130f;color:#f1ece2;border-top:2px solid var(--gold2)}
+.bar .in{max-width:1360px;margin:0 auto;display:flex;align-items:center;gap:14px 26px;padding:14px clamp(14px,4vw,56px);flex-wrap:wrap}
+.bar .k{font-size:12px;color:#a99f92;text-transform:uppercase;letter-spacing:.08em}
+.bar .v{font-size:15px}.bar .v b{font-size:22px;color:var(--gold2);font-weight:600}
+.bar .calc{color:#cfc6b8;font-size:14px}
+.go{margin-left:auto;border:0;border-radius:999px;background:var(--gold2);color:#16130f;font-weight:600;font-size:15px;padding:13px 24px;transition:filter .2s}
+.go:hover{filter:brightness(1.07)}
+.go[disabled]{opacity:.4;cursor:not-allowed}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:#0e0c0a;display:none;grid-template-rows:auto 1fr auto;color:#f1ece2}
+.lb.on{display:grid}
+.lb .t{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:13px;color:#cfc6b8}
+.lb .t .nb{margin-left:auto}.lb .x{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;font-size:22px}
+.lb .st{position:relative;display:grid;place-items:center;min-height:0;padding:0 64px}
+.lb .st .ph{cursor:default;margin:0;max-height:100%;box-shadow:none;outline:0;background:none;display:inline-block}
+.lb .st .ph img{object-fit:contain;max-height:calc(100vh - 210px);width:auto;max-width:100%}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:24px}
+.lb .pv{left:10px}.lb .nx{right:10px}
+.lb .b{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;padding:14px 16px 18px}
+.lb .pick{border:1px solid var(--gold2);background:none;color:var(--gold2);border-radius:999px;padding:10px 20px;font-weight:600}
+.lb .pick.on{background:var(--gold2);color:#16130f}
+
+/* modal + screens */
+.md{position:fixed;inset:0;z-index:60;background:rgba(14,12,10,.6);display:none;place-items:center;padding:18px}
+.md.on{display:grid}
+.card{width:min(520px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:34px 30px 28px;text-align:center;box-shadow:0 18px 50px rgba(60,45,25,.18)}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.card h2{font:400 clamp(42px,8vw,54px)/1.15 'Great Vibes',cursive;margin:4px 0 2px;color:var(--text)}
+.rule{display:block;height:3px;width:110px;margin:4px auto 16px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold) 15%,#f3dc8c 50%,var(--gold) 85%,transparent)}
+.card p{color:var(--text2);margin-bottom:12px}
+.sum{text-align:left;border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin:16px 0 20px;background:#fff}
+.sum div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.sum div:last-child{border:0;font-weight:600}
+.sum div:last-child span:last-child{color:var(--gold)}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.b1{border:0;border-radius:999px;background:var(--gold);color:#fff;font-weight:600;padding:13px 24px}
+.b2{border:1px solid var(--line);border-radius:999px;background:none;color:var(--text2);font-weight:500;padding:12px 22px}
+.b2:hover{border-color:var(--gold);color:var(--gold)}
+.screen{display:none;max-width:1100px;margin:0 auto;padding:36px clamp(14px,4vw,56px) 70px}
+.screen .card{width:100%;max-width:1100px;margin:0 auto}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:22px 0 24px}
+.dl .ph{cursor:default;margin:0;aspect-ratio:3/4}
+.dl .ph img{width:100%;height:100%;object-fit:cover}
+.dl .ph .num{left:6px;bottom:6px}
+.dl .get{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold2);color:#16130f;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s}
+.dl .get:hover{transform:scale(1.08)}
+.dl .get svg{width:18px;height:18px}
+@media (max-width:640px){.dl{grid-template-columns:1fr 1fr;gap:8px}}
+.dlh{font-size:13px;color:var(--muted);margin:-10px 0 18px}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.demo{display:inline-block;background:#16130f;color:#e7c983;font-size:12px;padding:5px 13px;border-radius:999px;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:70;background:#16130f;color:#f1ece2;border:1px solid var(--gold2);border-radius:12px;padding:10px 16px;font-size:14px;display:none;max-width:90vw;text-align:center}
+.toast.on{display:block}
+/* busted */
+body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
+#nofoto{cursor:pointer;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.82) 75%);opacity:0;pointer-events:none;transition:opacity .25s;color:#fff}
+#nofoto.on{opacity:1;pointer-events:auto}
+#nofoto .h{font-size:clamp(90px,22vmin,190px);line-height:1;animation:none}
+#nofoto .bu{margin:6px 0 10px;font:600 clamp(64px,16vmin,140px)/.9 Teko,sans-serif;text-transform:uppercase;color:#E5C66A;-webkit-text-stroke:3px #111;paint-order:stroke fill;text-shadow:0 5px 0 #111,0 10px 30px rgba(0,0,0,.7)}
+#nofoto .cl{margin-top:14px;font-size:12.5px;color:rgba(255,255,255,.6)}
+#nofoto .tx{max-width:440px;font-size:15px;line-height:1.5;color:#f1ece2;background:rgba(12,12,12,.85);border:1px solid #E5C66A;border-radius:12px;padding:12px 16px}
+@media (max-width:640px){
+  .lock{flex-wrap:wrap}.lock .ic{display:none}.lock button,.lock .demolink{margin-left:0}.tabs{gap:6px}.tabs button{padding:7px 11px;font-size:13px;white-space:nowrap}.ph .rtag{top:auto;bottom:40px;font-size:10.5px}
+  header{height:64px}.logo b,.logo i{display:none}.who .n{font-size:26px}.out{padding:5px 11px}
+  .grid{columns:2;column-gap:8px}.nbtn{height:36px;min-width:36px;padding:0;left:6px;top:6px}.ph:hover .nbtn span{display:none}.ph{margin-bottom:8px;border-radius:8px}.heart{width:36px;height:36px;right:6px;top:6px}
+  .hint{margin-left:0;width:100%}
+  .bar .in{gap:4px 18px;padding-top:10px;padding-bottom:12px}.bar .k{font-size:10.5px}.bar .v b{font-size:19px}.bar .calc{order:3;width:auto;font-size:12px;align-self:flex-end;padding-bottom:3px}.go{order:4;width:100%;margin:8px 0 0;padding:12px 18px;font-size:14.5px}
+  .wrap{padding-bottom:170px}
+  .lb .st{padding:0 6px}.lb .nav{width:40px;height:40px;background:rgba(0,0,0,.5)}
+}
+</style></head>
+<body>
+<header>
+  <a class="logo" href="../#atelier" aria-label="AVM Atelier"><img src="../a/mark_k.svg" alt="AVM"><i></i><b>ATELIER</b></a>
+  <div class="who"><div class="n" id="gName"></div><div class="s" id="gSub"></div></div>
+  <a class="out" href="index.html" id="logout">Odhlásit</a>
+</header>
+
+<div id="pick">
+<div class="wrap">
+  <div class="loading" id="loading">Načítám fotky…</div>
+  <div class="intro">
+    <div class="tabs"><button class="on" data-f="all">Všechny (<span id="cA">0</span>)</button><button data-f="sel">Vybrané (<span id="cS">0</span>)</button><button data-f="un" id="tUn" hidden>Nevybrané (<span id="cU">0</span>)</button></div>
+    <div class="hint" id="hintPick">Srdíčkem vyberte fotky, které Vám zašleme <b>k finální úpravě</b>. Tužkou napíšete, co na fotce upravit. <span id="priceHint"></span></div>
+  </div>
+  <div class="lock" id="lock" hidden></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">Zatím jste nevybrali žádnou fotku. Vyberte ji srdíčkem.</div>
+</div>
+<div class="bar" id="barPick"><div class="in">
+  <div><div class="k">Vybráno</div><div class="v"><b id="bN">0</b> fotek</div></div>
+  <div class="calc" id="bC">10 fotek v ceně focení</div>
+  <div><div class="k">Doplatek</div><div class="v"><b id="bP">0 Kč</b></div></div>
+  <button class="go" id="send" disabled>Zaslat k finální úpravě</button>
+</div></div>
+<div class="bar" id="barLock" hidden><div class="in">
+  <div><div class="k">Odesláno k úpravě</div><div class="v"><b id="lN">0</b> fotek</div></div>
+  <div><div class="k">Doplnit</div><div class="v"><b id="lR">0</b> fotek</div></div>
+  <div class="calc" id="lC"></div>
+  <button class="go" id="reqBtn" disabled>Požádat o doplnění</button>
+</div></div>
+</div>
+
+<section class="screen" id="thanks"><div class="card">
+  <div class="kicker">Výběr odeslán</div><h2>Děkujeme!</h2><i class="rule"></i>
+  <p id="tTxt"></p>
+  <p>Jakmile budou fotky hotové, pošleme Vám e-mail. Najdete je tady v galerii, odkud si je stáhnete v plném rozlišení.</p>
+  <div class="btns" style="margin-top:18px"><button class="b2" id="back1">Zpět do galerie</button></div>
+</div></section>
+
+<section class="screen" id="done"><div class="card">
+  <div class="kicker">Hotovo</div><h2>Vaše upravené fotky</h2><i class="rule"></i>
+  <p id="dTxt"></p>
+  <div class="dl" id="dl"></div>
+  <p class="dlh">Jednotlivou fotku stáhnete zlatým tlačítkem se šipkou, všechny najednou tlačítkem níže.</p>
+  <div class="btns"><button class="b1" id="zip">⬇ Stáhnout vše (ZIP)</button><button class="b2" id="back2">Zpět do galerie</button></div>
+</div></section>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <div class="t"><span id="lbN"></span><button class="nb" id="lbNb"></button><button class="x" id="lbX" aria-label="Zavřít">×</button></div>
+  <div class="st"><button class="nav pv" id="lbP" aria-label="Předchozí">‹</button><div class="ph" id="lbPh"><img alt=""></div><button class="nav nx" id="lbN2" aria-label="Další">›</button></div>
+  <div class="b"><button class="pick" id="lbPick">♡ Vybrat</button></div>
+</div>
+
+<div class="md np" id="np"><div class="card">
+  <div class="row"><img id="npImg" alt=""><div><h3 class="npt">Poznámka k úpravě</h3><div class="fn" id="npFn"></div></div></div>
+  <textarea id="npT" maxlength="300"></textarea>
+  <p class="hintn">Nepovinné. Napište, co máme na této fotce upravit – fotku tím zároveň vyberete.</p>
+  <div class="btns"><button class="b1" id="npOk">Uložit poznámku</button><button class="b2" id="npNo">Zrušit</button><button class="b2" id="npDel" style="margin-left:auto">Smazat</button></div>
+</div></div>
+<div class="md" id="rq"><div class="card">
+  <div class="kicker">Doplnění k úpravě</div><h2>Požádat o doplnění</h2><i class="rule"></i>
+  <p>Žádost pošleme týmu AVM Atelier. Jakmile ji potvrdíme, přidáme fotky k úpravě.</p>
+  <div class="sum" id="rqSum"></div>
+  <textarea id="rqMsg" maxlength="400" placeholder="Zpráva pro nás (nepovinné)"></textarea>
+  <div class="btns" style="margin-top:16px"><button class="b1" id="rqOk">Odeslat žádost</button><button class="b2" id="rqNo">Zpět</button></div>
+</div></div>
+<div class="md" id="md"><div class="card">
+  <div class="kicker">Kontrola výběru</div><h2>Zaslat k úpravě?</h2><i class="rule"></i>
+  <p>Po odeslání už výběr nepůjde změnit. Pokud budete chtít něco upravit, napište nám.</p>
+  <div class="sum" id="sum"></div>
+  <div class="btns"><button class="b1" id="ok">Odeslat výběr</button><button class="b2" id="no">Ještě upravím</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="zip.js"></script>
+<script>
+(function(){
+var TK=null;try{TK=sessionStorage.getItem('avm-c')}catch(e){}
+if(!TK){location.replace('index.html');return}
+function $(id){return document.getElementById(id)}
+function api(a,b){return fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TK},body:JSON.stringify(Object.assign({a:a},b||{}))}).then(function(r){
+  if(r.status===401){try{sessionStorage.removeItem('avm-c')}catch(e){}location.replace('index.html');throw new Error('auth')}return r.json()})}
+$('logout').onclick=function(){try{sessionStorage.removeItem('avm-c')}catch(e){}};
+var FREE=0,PRICE=0,N=0,P=[],G=null;
+var ph=[],st={sel:{},note:{},sent:false,req:{},reqState:null,done:false};
+var grid=$('grid'),filt='all',cur=0;
+var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+var HEART='<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function name(i){return P[i].n.replace(/\.[a-z0-9]+$/i,'')}
+function fmt(n){return n.toLocaleString('cs-CZ')+' Kč'}
+function dstr(t){var d=new Date(t);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()}
+function keys(o){return Object.keys(o).filter(function(k){return o[k]})}
+function fotek(n){return n===1?'fotka':(n>=2&&n<=4?'fotky':'fotek')}
+/* stav se drží podle názvu souboru, v rozhraní podle pořadí */
+function S(i){return P[i].n}
+function cnt(){return keys(st.sel).length}
+function rcnt(){return keys(st.req).length}
+var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){api('c_save',{sel:st.sel,notes:st.note,req:st.req}).catch(function(){})},700)}
+
+function load(g){
+  G=g;FREE=g.free;PRICE=g.price;P=g.photos;N=P.length;
+  st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done};
+  $('gName').textContent=g.name;
+  $('gSub').textContent=g.kind+' · '+N+' '+fotek(N)+' · galerie bude smazána '+dstr(g.expires);
+  $('priceHint').textContent=PRICE?('V ceně je '+FREE+' '+fotek(FREE)+', každá další '+fmt(PRICE)+'.'):'';
+  $('cA').textContent=N;$('loading').style.display='none';
+  grid.innerHTML='';ph=[];
+  P.forEach(function(p,i){
+    var d=document.createElement('div');d.className='ph';d.dataset.i=i;
+    d.innerHTML='<img src="'+esc(p.t)+'" alt="'+esc(p.n)+'" loading="lazy" width="600" height="400"><button class="nbtn" aria-label="Poznámka k úpravě">'+PEN+'<span>Poznámka k úpravě</span></button><button class="heart" aria-label="Vybrat">'+HEART+'</button><div class="num">'+esc(name(i))+'</div><span class="rtag">Žádost o doplnění</span>';
+    var im=d.querySelector('img');im.onload=function(){im.removeAttribute('width');im.removeAttribute('height')};
+    grid.appendChild(d);ph.push(d)});
+  refresh();
+}
+function refresh(){
+  var n=cnt(),extra=Math.max(0,n-FREE),L=!!st.sent,r=rcnt();
+  ph.forEach(function(d,i){var k=S(i),s=!!st.sel[k],q=!!st.req[k];
+    d.classList.toggle('sel',s);d.classList.toggle('locked',L&&s);d.classList.toggle('add',L&&!s);d.classList.toggle('req',L&&q);
+    d.classList.toggle('has-note',!!(st.note[k]&&(s||q)));
+    d.style.display=((filt==='sel'&&!s)||(filt==='un'&&s))?'none':''});
+  $('empty').style.display=((filt==='sel'&&!n)||(filt==='un'&&n===N))?'block':'none';
+  $('empty').textContent=filt==='un'?'Vybrali jste všechny fotky.':'Zatím jste nevybrali žádnou fotku. Vyberte ji srdíčkem.';
+  $('cS').textContent=n;$('cU').textContent=N-n;$('tUn').hidden=!L;
+  $('hintPick').hidden=L;$('lock').hidden=!L;$('barPick').hidden=L;$('barLock').hidden=!L;
+  if(!L){$('bN').textContent=n;
+    $('bC').textContent=!PRICE?'':(n<=FREE?(n<FREE?'V ceně focení je '+FREE+' '+fotek(FREE)+' – můžete vybrat ještě '+(FREE-n):FREE+' '+fotek(FREE)+' v ceně focení'):FREE+' v ceně + '+extra+' × '+fmt(PRICE));
+    $('bP').textContent=fmt(extra*PRICE);$('send').disabled=!n;return}
+  var add=(Math.max(0,n+r-FREE)-extra)*PRICE,lk=$('lock'),pend=st.reqState==='pending';
+  lk.className='lock'+(st.reqState==='approved'?' ok':st.reqState==='rejected'?' no':'');
+  if(st.done)lk.innerHTML='<span class="ic">✓</span><div><b>Vaše fotky jsou hotové.</b> Tady v galerii si můžete dál prohlížet všechny fotky z focení.</div><button id="goDone">Hotové fotky →</button>';
+  else if(pend)lk.innerHTML='<span class="ic">⏳</span><div><b>Žádost o doplnění '+r+' '+fotek(r)+' čeká na schválení.</b> Jakmile ji potvrdíme, přidáme fotky k úpravě. Vybraných '+n+' '+fotek(n)+' už upravujeme.</div>';
+  else lk.innerHTML=(st.reqState==='approved'?'<span class="ic">✓</span><div><b>Doplnění jsme schválili</b> a fotky přidali k úpravě. ':st.reqState==='rejected'?'<span class="ic">✕</span><div><b>Žádost o doplnění jsme tentokrát nepotvrdili.</b> Napište nám prosím na atelier@avm-visuals.cz. ':'<span class="ic">✓</span><div><b>Výběr '+n+' '+fotek(n)+' je odeslaný a upravujeme ho.</b> ')+'Vybrané fotky najdete v záložce Vybrané. Chcete-li k úpravě doplnit další, označte je plusem a požádejte nás o doplnění.</div>';
+  var gd=$('goDone');if(gd)gd.onclick=function(){show('done')};
+  $('lN').textContent=n;$('lR').textContent=r;
+  $('lC').textContent=st.done?'Fotky jsou hotové':pend?'Žádost čeká na schválení':r?(add?'Doplatek za doplnění '+fmt(add):'Vše v ceně focení'):'Plusem označte fotky k doplnění';
+  $('reqBtn').disabled=st.done||pend||!r;$('reqBtn').textContent=pend?'Čeká na schválení':'Požádat o doplnění';
+}
+function toggle(i){var k=S(i);
+  if(st.sent){if(st.sel[k])return toast('Tato fotka už je odeslaná k úpravě.');if(st.done)return toast('Fotky jsou už hotové. Další úpravu si domluvte e-mailem na atelier@avm-visuals.cz.');if(st.reqState==='pending')return toast('Počkejte prosím na schválení předchozí žádosti.');
+    st.req[k]=!st.req[k];if(!st.req[k]){delete st.req[k];delete st.note[k]}if(st.reqState&&st.reqState!=='pending')st.reqState=null;save();refresh();if(lb.classList.contains('on'))lbShow();return}
+  st.sel[k]=!st.sel[k];if(!st.sel[k])delete st.sel[k];save();refresh();if(lb.classList.contains('on'))lbShow()}
+grid.addEventListener('click',function(e){var d=e.target.closest('.ph');if(!d)return;var i=+d.dataset.i;if(e.target.closest('.heart')){toggle(i);return}if(e.target.closest('.nbtn')){openNote(i);return}open(i)});
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');filt=b.dataset.f;refresh()}});
+/* lightbox */
+var lb=$('lb');
+function vis(){return ph.map(function(d,i){return i}).filter(function(i){var s=st.sel[S(i)];return filt==='all'||(filt==='sel'?s:!s)})}
+function open(i){cur=i;lb.classList.add('on');document.body.style.overflow='hidden';lbShow()}
+function close(){lb.classList.remove('on');document.body.style.overflow=''}
+function lbShow(){var k=S(cur),s=!!st.sel[k];$('lbPh').querySelector('img').src=P[cur].p;$('lbN').textContent=name(cur)+' · '+(cur+1)+' / '+N;
+  var q=!!st.req[k],L=!!st.sent;
+  $('lbPick').classList.toggle('on',s||q);$('lbPick').textContent=L?(s?'♥ Odesláno k úpravě':q?'✓ Žádost o doplnění':'+ Doplnit k úpravě'):(s?'♥ Vybráno':'♡ Vybrat');
+  $('lbNb').hidden=L&&!q&&!(s&&st.note[k]);
+  var hn=!!(st.note[k]&&(s||q));$('lbNb').classList.toggle('has',hn);$('lbNb').innerHTML=PEN+(hn?'Poznámka ✓':'Poznámka k úpravě');
+  [cur+1,cur-1].forEach(function(j){if(P[j]){var im=new Image();im.src=P[j].p}})}
+function step(k){var v=vis(),p=v.indexOf(cur);if(!v.length)return;if(p<0)p=0;cur=v[(p+k+v.length)%v.length];lbShow()}
+$('lbX').onclick=close;$('lbP').onclick=function(){step(-1)};$('lbN2').onclick=function(){step(1)};$('lbPick').onclick=function(){toggle(cur)};
+addEventListener('keydown',function(e){if(!lb.classList.contains('on')||$('np').classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+var tx0;lb.addEventListener('touchstart',function(e){tx0=e.touches[0].clientX},{passive:true});
+lb.addEventListener('touchend',function(e){if(tx0==null)return;var dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>50)step(dx<0?1:-1);tx0=null},{passive:true});
+/* poznámka k úpravě */
+var ni=0;
+function openNote(i){var k=S(i);if(st.sent&&st.sel[k]){return toast('Poznámka: '+(st.note[k]||'bez poznámky'))}if(st.sent&&(st.done||st.reqState==='pending'))return;ni=i;$('npImg').src=P[i].t;$('npFn').textContent=name(i);
+  var t=$('npT');t.value=st.note[k]||'';t.placeholder='';$('npDel').hidden=!st.note[k];$('np').classList.add('on');setTimeout(function(){t.focus()},50)}
+function closeNote(){$('np').classList.remove('on')}
+$('npNo').onclick=closeNote;
+$('npOk').onclick=function(){var k=S(ni),v=$('npT').value.trim();if(v){st.note[k]=v;if(st.sent){if(!st.req[k]){st.req[k]=true;toast('Fotka je označená k doplnění a poznámka uložená.')}}else if(!st.sel[k]){st.sel[k]=true;toast('Fotka je vybraná a poznámka uložená.')}}else delete st.note[k];save();refresh();if(lb.classList.contains('on'))lbShow();closeNote()};
+$('npDel').onclick=function(){delete st.note[S(ni)];save();refresh();if(lb.classList.contains('on'))lbShow();closeNote()};
+$('lbNb').onclick=function(){openNote(cur)};
+$('np').addEventListener('click',function(e){if(e.target.id==='np')closeNote()});
+/* žádost o doplnění */
+$('reqBtn').onclick=function(){var n=cnt(),r=rcnt(),add=(Math.max(0,n+r-FREE)-Math.max(0,n-FREE))*PRICE,nt=keys(st.req).filter(function(k){return st.note[k]}).length;
+  $('rqSum').innerHTML='<div><span>Už odesláno k úpravě</span><span>'+n+'</span></div><div><span>Doplnit k úpravě</span><span>'+r+'</span></div><div><span>Poznámky k doplněným</span><span>'+nt+'</span></div><div><span>Doplatek za doplnění</span><span>'+fmt(add)+'</span></div>';
+  $('rqMsg').value='';$('rq').classList.add('on')};
+$('rqNo').onclick=function(){$('rq').classList.remove('on')};
+$('rqOk').onclick=function(){var b=$('rqOk');b.disabled=true;clearTimeout(saveT);
+  api('c_request',{req:st.req,notes:st.note,msg:$('rqMsg').value.trim()}).then(function(r){b.disabled=false;
+    if(!r.ok)return toast('Žádost se nepodařilo odeslat. Zkuste to prosím znovu.');
+    $('rq').classList.remove('on');load(r.g);filt='all';document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.f==='all')});refresh();scrollTo(0,0);toast('Žádost odeslána. Dáme Vám vědět e-mailem.')
+  }).catch(function(){b.disabled=false;toast('Žádost se nepodařilo odeslat. Zkontrolujte připojení.')})};
+/* odeslání výběru */
+$('send').onclick=function(){var n=cnt(),extra=Math.max(0,n-FREE),notes=Object.keys(st.note).filter(function(k){return st.sel[k]&&st.note[k]}).length;
+  $('sum').innerHTML='<div><span>Vybrané fotky</span><span>'+n+'</span></div>'+(PRICE?'<div><span>V ceně focení</span><span>'+Math.min(n,FREE)+'</span></div><div><span>Fotky navíc ('+extra+' × '+fmt(PRICE)+')</span><span>'+fmt(extra*PRICE)+'</span></div>':'')+'<div><span>Poznámky k úpravě</span><span>'+notes+'</span></div><div><span>Doplatek</span><span>'+fmt(extra*PRICE)+'</span></div>';
+  $('md').classList.add('on')};
+$('no').onclick=function(){$('md').classList.remove('on')};
+$('ok').onclick=function(){var b=$('ok');b.disabled=true;clearTimeout(saveT);
+  api('c_submit',{sel:st.sel,notes:st.note}).then(function(r){b.disabled=false;
+    if(!r.ok)return toast('Výběr se nepodařilo odeslat. Zkuste to prosím znovu.');
+    $('md').classList.remove('on');load(r.g);show('thanks')
+  }).catch(function(){b.disabled=false;toast('Výběr se nepodařilo odeslat. Zkontrolujte připojení.')})};
+function show(v){$('pick').style.display=v==='pick'?'':'none';['thanks','done'].forEach(function(x){$(x).style.display=x===v?'block':'none'});scrollTo(0,0);
+  var n=cnt(),extra=Math.max(0,n-FREE);
+  if(v==='thanks')$('tTxt').innerHTML='Vybrali jste <b>'+n+'</b> '+fotek(n)+(extra?', doplatek za fotky navíc je <b>'+fmt(extra*PRICE)+'</b>. Platební údaje Vám pošleme e-mailem.':(PRICE?'. Vše je v ceně focení.':'.'));
+  if(v==='done'){var F=G.finals||[];$('dTxt').textContent=F.length+' '+fotek(F.length)+' v plném rozlišení, bez vodoznaku. Stáhněte si je prosím do '+dstr(G.expires)+', poté galerii smažeme.';
+    var dl=$('dl');dl.innerHTML='';F.forEach(function(f){var d=document.createElement('div');d.className='ph';d.innerHTML='<img src="'+esc(f.v)+'" alt="" loading="lazy"><div class="num">'+esc(f.n.replace(/\.[a-z0-9]+$/i,''))+'</div><a class="get" href="'+esc(f.u)+'" title="Stáhnout '+esc(f.n)+'" aria-label="Stáhnout '+esc(f.n)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg></a>';dl.appendChild(d)})}
+}
+$('back1').onclick=$('back2').onclick=function(){show('pick');refresh()};
+$('zip').onclick=function(){var F=G.finals||[],b=$('zip');if(!F.length)return;b.disabled=true;var t0=b.textContent;
+  window.avmZip(F.map(function(f){return{name:f.n,url:f.v}}),function(i,n){b.textContent='Připravuji '+i+' / '+n+'…'}).then(function(blob){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(G.name||'fotky').replace(/[^\wÀ-ž -]+/g,'').trim()+' – AVM Atelier.zip';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},60000);b.disabled=false;b.textContent=t0
+  }).catch(function(){b.disabled=false;b.textContent=t0;toast('Stažení se nepovedlo. Zkuste to prosím znovu, nebo stáhněte fotky jednotlivě.')})};
+var tt;function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},3600)}
+api('c_get').then(function(r){if(!r.ok)throw 0;load(r.g);if(r.g.done&&/#hotove/.test(location.hash))show('done')}).catch(function(e){if(e&&e.message==='auth')return;$('loading').textContent='Galerii se nepodařilo načíst. Obnovte prosím stránku.'});
+/* ochrana náhledů */
+var el=document.createElement('div');el.id='nofoto';el.innerHTML='<div class="h">🫵</div><div class="bu">Busted!</div><div class="tx">Tohle je jen náhled s vodoznakem 😄 Hotové fotky v plné kráse a bez vodoznaku dostanete po úpravě, slibujeme!</div><div class="cl">Klepnutím zavřete</div>';document.body.appendChild(el);
+var bt;function bust(){el.classList.add('on');document.body.classList.add('nf-blur');clearTimeout(bt);bt=setTimeout(hide,4000)}
+function hide(){clearTimeout(bt);el.classList.remove('on');document.body.classList.remove('nf-blur')}
+el.addEventListener('click',hide);
+function med(t){return t&&t.closest&&!t.closest('#done')&&t.closest('.ph')}
+document.addEventListener('contextmenu',function(e){if(med(e.target)){e.preventDefault();bust()}},true);
+document.addEventListener('dragstart',function(e){if(med(e.target)){e.preventDefault();bust()}},true);
+var lp;document.addEventListener('touchstart',function(e){if(!med(e.target)||e.target.closest('.heart')||e.target.closest('.nbtn'))return;clearTimeout(lp);lp=setTimeout(bust,650)},{passive:true});
+['touchmove','touchend'].forEach(function(t){document.addEventListener(t,function(){clearTimeout(lp)},{passive:true})});
+addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();if(k==='printscreen'||(e.metaKey&&e.shiftKey&&/^[345s]$/.test(k)))bust()},true);
+})();
+</script>
+</body></html>

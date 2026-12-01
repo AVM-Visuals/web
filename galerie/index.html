@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moje fotky – AVM Atelier</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Montserrat;font-weight:300 700;font-display:swap;src:url(../fonts/montserrat-normal-300-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Montserrat;font-weight:300 700;font-display:swap;src:url(../fonts/montserrat-normal-300-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Great Vibes';font-display:swap;src:url(../fonts/greatvibes-normal-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F}
+@font-face{font-family:'Great Vibes';font-display:swap;src:url(../fonts/greatvibes-normal-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#F2ECE3;--surface:#FBF8F3;--text:#1E1A17;--text2:#4F453C;--muted:#857A6F;--line:rgba(30,26,23,.14);--gold:#B78E2E}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font:400 16px/1.65 Montserrat,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(../a/icons_light_site.svg) 0 0/288px;opacity:1}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,4vw,56px);height:76px;background:rgba(244,239,231,.97);border-bottom:1px solid #C9A23E}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo img{height:23px}.logo i{width:1.5px;height:38px;background:linear-gradient(transparent,var(--gold),transparent)}
+.logo b{font:300 15px Montserrat,sans-serif;letter-spacing:.42em;white-space:nowrap}
+.back{font-size:13.5px;font-weight:500;color:var(--text2);text-decoration:none;white-space:nowrap}
+.back:hover{color:var(--gold)}
+main{flex:1;display:grid;place-items:center;padding:48px 18px 64px}
+.card{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:40px 34px 32px;text-align:center;box-shadow:0 18px 50px rgba(60,45,25,.10)}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 clamp(46px,9vw,60px)/1.15 'Great Vibes','Snell Roundhand',cursive;margin:6px 0 2px}
+.rule{display:block;height:3px;width:110px;margin:4px auto 18px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold) 15%,#f3dc8c 50%,var(--gold) 85%,transparent)}
+.lead{color:var(--text2);font-size:15px;line-height:1.6;margin-bottom:24px}
+form{display:grid;gap:14px;text-align:left}
+label{font-size:13px;font-weight:600;color:var(--text2)}
+input{display:block;width:100%;margin-top:6px;font:400 16px Montserrat,sans-serif;color:var(--text);background:#fff;border:1px solid rgba(30,26,23,.2);border-radius:10px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18)}
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:8px}
+.eye:hover{color:var(--gold)}.eye svg{width:20px;height:20px}
+button.go{margin-top:8px;width:100%;font:600 15px Montserrat,sans-serif;letter-spacing:.02em;color:#fff;background:var(--gold);border:0;border-radius:999px;padding:14px 20px;cursor:pointer;transition:filter .2s}
+button.go:hover{filter:brightness(1.07)}
+.msg{display:none;font-size:14px;line-height:1.5;color:#8a3b1c;background:#fbeee6;border:1px solid #efcfbd;border-radius:10px;padding:10px 12px}
+.msg.on{display:block}
+.foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.6}
+.foot a{color:var(--gold);text-decoration:none;font-weight:500}
+.demo{margin-top:16px;font-size:13px;color:var(--text2);background:rgba(183,142,46,.08);border:1px dashed rgba(183,142,46,.5);border-radius:10px;padding:10px 12px;line-height:1.55}
+.demo code{font:600 13px Montserrat,sans-serif;color:var(--text)}
+.demo button{margin-top:6px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:999px;padding:5px 14px;font:600 12.5px Montserrat,sans-serif;cursor:pointer}
+.demo button:hover{background:var(--gold);color:#fff}
+.keep{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;user-select:none}
+.keep input{width:18px;height:18px;margin:0;accent-color:var(--gold);flex:none}
+.team{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--muted)!important;font-weight:500}
+.foot a:hover{text-decoration:underline}
+@media (max-width:440px){header{height:64px}.logo img{height:18px}.logo i{height:30px}.logo b{font-size:13px}.card{padding:32px 22px 26px}.back span{display:none}}
+</style></head>
+<body>
+<header>
+  <a class="logo" href="../#atelier" aria-label="AVM Atelier – zpět na web"><img src="../a/mark_k.svg" alt="AVM"><i></i><b>ATELIER</b></a>
+  <a class="back" href="../#atelier">← <span>Zpět na web</span></a>
+</header>
+<main>
+  <div class="card">
+    <div class="kicker">Klientská galerie</div>
+    <h1>Moje fotky</h1>
+    <i class="rule"></i>
+    <p class="lead">Přihlaste se údaji, které jste od nás dostali e&#8209;mailem po focení. Fotky si prohlédnete a vyberete ty, které Vám upravíme.</p>
+    <form id="login" novalidate>
+      <label>Přihlašovací jméno<input name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="pw">Heslo<input name="pass" type="password" autocomplete="current-password" required><button class="eye" type="button" aria-label="Zobrazit heslo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+      <div class="msg" role="alert"></div>
+      <button class="go" type="submit">Otevřít galerii</button>
+    </form>
+    <p class="foot">Nemůžete se přihlásit? Napište na <a style="white-space:nowrap" href="mailto:atelier@avm-visuals.cz">atelier@avm-visuals.cz</a><br><a class="team" href="admin.html">Přihlášení pro tým AVM →</a></p>
+  </div>
+</main>
+<script>
+(function(){
+  try{localStorage.removeItem('avm-client-keep');if(sessionStorage.getItem('avm-c')){location.replace('galerie.html');return}}catch(_){}
+  var f=document.getElementById('login'),m=f.querySelector('.msg'),p=f.pass,go=f.querySelector('.go');
+  f.querySelector('.eye').onclick=function(){p.type=p.type==='password'?'text':'password';p.focus()};
+  function err(t){m.textContent=t;m.classList.add('on')}
+  f.onsubmit=function(e){e.preventDefault();m.classList.remove('on');
+    var u=f.user.value.trim();if(!u||!p.value)return err('Vyplňte prosím přihlašovací jméno i heslo.');
+    go.disabled=true;
+    fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'c_login',user:u,pass:p.value.trim()})})
+      .then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){go.disabled=false;
+        if(x[1].ok){try{sessionStorage.setItem('avm-c',x[1].token)}catch(_){}location.href='galerie.html';return}
+        err(x[0]===429?'Příliš mnoho pokusů. Zkuste to prosím za chvíli.':x[0]===401?'Nesprávné jméno nebo heslo, případně galerie už vypršela.':'Přihlášení se nepovedlo. Zkuste to prosím znovu.')})
+      .catch(function(){go.disabled=false;err('Přihlášení se nepovedlo. Zkontrolujte připojení k internetu.')});
+  };
+})();
+</script>
+</body></html>

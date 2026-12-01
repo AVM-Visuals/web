@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Správa galerií – AVM Atelier</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Montserrat;font-weight:300 700;font-display:swap;src:url(../fonts/montserrat-normal-300-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Montserrat;font-weight:300 700;font-display:swap;src:url(../fonts/montserrat-normal-300-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Great Vibes';font-display:swap;src:url(../fonts/greatvibes-normal-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F}
+@font-face{font-family:'Great Vibes';font-display:swap;src:url(../fonts/greatvibes-normal-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#F2ECE3;--surface:#FBF8F3;--text:#1E1A17;--text2:#4F453C;--muted:#857A6F;--line:rgba(30,26,23,.14);--gold:#B78E2E;--gold2:#D8B24A}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:400 15px/1.6 Montserrat,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(../a/icons_light_site.svg) 0 0/288px}
+button,input,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:0 clamp(14px,4vw,56px);height:72px;background:rgba(244,239,231,.97);border-bottom:1px solid #C9A23E}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none}
+.logo img{height:22px}.logo i{width:1.5px;height:36px;background:linear-gradient(transparent,var(--gold),transparent)}
+.logo b{font:300 14px Montserrat,sans-serif;letter-spacing:.42em}
+.htitle{font:400 28px/1 'Great Vibes',cursive;margin-left:8px;white-space:nowrap}
+.me{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--text2);white-space:nowrap}
+.pill{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:500;color:var(--text2);text-decoration:none}
+.pill:hover{border-color:var(--gold);color:var(--gold)}
+.wrap{max-width:1280px;margin:0 auto;padding:26px clamp(14px,4vw,56px) 70px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 34px rgba(60,45,25,.08)}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.15}
+.rule{display:block;height:3px;width:110px;margin:4px auto 16px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold) 15%,#f3dc8c 50%,var(--gold) 85%,transparent)}
+.b1{border:0;border-radius:999px;background:var(--gold);color:#fff;font-weight:600;padding:11px 20px;font-size:14px;white-space:nowrap}
+.b1:hover{filter:brightness(1.07)}
+.b2{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text2);font-weight:500;padding:10px 18px;font-size:14px;white-space:nowrap}
+.b2:hover{border-color:var(--gold);color:var(--gold)}
+.b3{border:1px solid #d9b5a6;border-radius:999px;background:none;color:#8a3b1c;font-weight:500;padding:10px 18px;font-size:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--text2)}
+input,select{display:block;width:100%;margin-top:6px;font-size:15px;color:var(--text);background:#fff;border:1px solid rgba(30,26,23,.2);border-radius:10px;padding:11px 13px;outline:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18)}
+.keep{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;user-select:none}
+.keep input{width:18px;height:18px;margin:0;accent-color:var(--gold);flex:none}
+.view{display:none}.view.on{display:block}
+/* login */
+#vLogin,#vSet{min-height:calc(100vh - 72px);display:none;place-items:center;padding:48px 18px}
+#vLogin.on,#vSet.on{display:grid}
+.lcard{width:min(440px,100%);padding:40px 34px 30px;text-align:center}
+.lcard h1{font-size:clamp(46px,9vw,58px);margin:6px 0 2px}
+.lcard form{display:grid;gap:14px;text-align:left;margin-top:8px}
+.lcard .b1{width:100%;padding:14px;font-size:15px;margin-top:4px}
+.msg{display:none;font-size:14px;color:#8a3b1c;background:#fbeee6;border:1px solid #efcfbd;border-radius:10px;padding:10px 12px}.msg.on{display:block}
+.demo{margin-top:16px;font-size:13px;color:var(--text2);background:rgba(183,142,46,.08);border:1px dashed rgba(183,142,46,.5);border-radius:10px;padding:10px 12px;line-height:1.55;text-align:center}
+.demo code{font:600 13px Montserrat,sans-serif;color:var(--text)}
+.demo button{margin-top:6px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:999px;padding:5px 14px;font-weight:600;font-size:12.5px}
+.demo button:hover{background:var(--gold);color:#fff}
+.foot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.foot a{color:var(--gold);text-decoration:none;font-weight:500}
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{padding:16px 18px}.stat .k{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-size:28px;font-weight:600;margin-top:2px}.stat .v.g{color:var(--gold)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.tabs button.t{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:500;color:var(--text2)}
+.tabs button.t.on{background:var(--text);border-color:var(--text);color:#fff}
+.tabs .b1{margin-left:auto}
+.tbl{padding:6px 8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer;transition:background .15s}tbody tr:hover{background:rgba(183,142,46,.06)}
+td small{display:block;font-size:12px;color:var(--muted)}
+.st{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.s0{background:#e7e2da;color:#6e6256}.s1{background:#f1e7cf;color:#7a5c17}.s2{background:var(--gold);color:#fff}.s3{background:#e2efe2;color:#2f6b3a}
+.team{padding:8px 8px}
+.tm{display:flex;align-items:center;gap:14px;padding:14px 14px;border-bottom:1px solid var(--line)}.tm:last-child{border:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#efe6d3;color:var(--gold);font-weight:700}
+.tm .r{margin-left:auto;font-size:13px;color:var(--muted)}
+/* detail */
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--text2);text-decoration:none;font-size:14px;font-weight:500;margin-bottom:14px;background:none;border:0}
+.back:hover{color:var(--gold)}
+.dgrid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.side{padding:22px 22px}
+.side h2{font-size:40px;margin-bottom:2px}
+.kv{display:grid;gap:10px;margin:14px 0 18px;font-size:14px}
+.kv div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-weight:600;text-align:right}
+.copy{border:0;background:none;color:var(--gold);font-weight:600;font-size:12.5px;padding:0 0 0 6px}
+.steps{list-style:none;display:grid;gap:8px;margin:6px 0 18px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted)}
+.steps li i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px}
+.steps li.ok{color:var(--text)}.steps li.ok i{background:var(--gold);border-color:var(--gold);color:#fff}
+.steps li.now{color:var(--text);font-weight:600}.steps li.now i{border-color:var(--gold)}
+.side .acts{display:grid;gap:8px}
+.main{padding:22px 22px}
+.mhead{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:14px}
+.mhead h3{font-size:16px;font-weight:600}
+.mhead .sum{margin-left:auto;font-size:14px;color:var(--text2)}.mhead .sum b{color:var(--gold)}
+.sel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{position:relative;border-radius:10px;overflow:hidden;background:#e4dccf;aspect-ratio:3/4}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .num{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:500;color:#fff;background:rgba(20,18,16,.5);border-radius:6px;padding:2px 7px}
+.ph .nt{position:absolute;left:6px;right:6px;top:6px;font-size:11.5px;line-height:1.35;color:#1e1a17;background:rgba(255,255,255,.94);border-radius:8px;padding:5px 8px}
+.ph .nt b{color:var(--gold)}
+.rqb{border:2px dashed var(--gold2);border-radius:14px;padding:16px 16px;margin-bottom:20px;background:rgba(216,178,74,.07)}
+.rqm{font-size:14px;color:var(--text2);margin:-6px 0 12px;font-style:italic}
+.drop{margin-top:18px;border:2px dashed rgba(183,142,46,.45);border-radius:14px;padding:24px;text-align:center;color:var(--text2);background:rgba(255,255,255,.4);cursor:pointer;transition:background .2s}
+.drop:hover,.drop.over{background:rgba(183,142,46,.08)}
+.drop b{color:var(--gold)}
+.drop small{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+/* new gallery */
+.ncard{padding:26px 28px;max-width:760px;margin:0 auto}
+.ncard h2{font-size:46px;text-align:center}
+.nform{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.pw{display:flex;gap:8px;align-items:end}.pw label{flex:1}
+.hint{font-size:12.5px;color:var(--muted);font-weight:400;margin-top:4px}
+.md{position:fixed;inset:0;z-index:60;background:rgba(14,12,10,.55);display:none;place-items:center;padding:16px}.md.on{display:grid}
+.cmc{width:min(520px,100%);padding:30px 26px 22px;text-align:center}.cmc h2{font-size:46px}
+.cmp{color:var(--text2);font-size:14px;margin-bottom:12px}
+#cmT{white-space:pre-wrap;text-align:left;font:500 14px/1.6 Montserrat,sans-serif;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;color:var(--text)}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;background:#16130f;color:#f1ece2;border:1px solid var(--gold2);border-radius:12px;padding:11px 18px;font-size:14px;display:none;max-width:92vw;text-align:center}
+.toast.on{display:block}
+.dtag{display:inline-block;background:#16130f;color:#e7c983;font-size:12px;padding:5px 13px;border-radius:999px;margin-bottom:14px}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){header{height:64px}.logo b,.logo i{display:none}.htitle{font-size:24px}.me .nm{display:none}
+  .row2,.row3{grid-template-columns:1fr}.pw{flex-wrap:wrap}.pw label:first-child{flex-basis:100%}.stat .v{font-size:22px}.ncard,.side,.main{padding:20px 16px}.lcard{padding:32px 22px 26px}
+  .tabs .b1{margin-left:0;width:100%}
+  .tbl{padding:4px 4px}table{min-width:0}thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--line)}tbody tr:last-child{border:0}
+  td{border:0;padding:12px 12px}td:nth-child(2),td:nth-child(5){display:none}
+  td:nth-child(4){grid-column:1/-1;padding-top:0;font-size:13px;display:flex;gap:6px;align-items:baseline}td:nth-child(4) small{display:inline}
+  .htitle{font-size:22px;margin-left:0}}
+@font-face{font-family:Teko;font-weight:600;font-display:swap;src:url(../fonts/teko-normal-400-latin.woff2) format('woff2')}
+.ph .rm{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(20,18,16,.55);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}
+.ph:hover .rm{opacity:1}
+@media (hover:none){.ph .rm{opacity:.85}}
+.sec{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.sec h3{font-size:16px;font-weight:600}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.all .ph{aspect-ratio:1}
+.prog{position:fixed;inset:0;z-index:80;background:rgba(14,12,10,.6);display:none;place-items:center;padding:18px}
+.prog.on{display:grid}
+.prog .card{width:min(440px,100%);padding:28px 26px;text-align:center}
+.bar2{height:10px;border-radius:999px;background:#eee4d2;overflow:hidden;margin:16px 0 8px}
+.bar2 i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.link{border:0;background:none;color:var(--gold);font-weight:600;font-size:13px;cursor:pointer;padding:0}
+.empty2{color:var(--muted);font-size:14px;margin:8px 0}
+.ok2{display:none;font-size:14px;color:#2f6b3a;background:#e8f3e8;border:1px solid #c6e0c6;border-radius:10px;padding:10px 12px}.ok2.on{display:block}
+</style></head>
+<body>
+<header>
+  <a class="logo" href="../#atelier" aria-label="AVM Atelier"><img src="../a/mark_k.svg" alt="AVM"><i></i><b>ATELIER</b></a>
+  <span class="htitle">Správa galerií</span>
+  <div class="me" id="me" hidden><span class="nm">Přihlášen: <b id="meName"></b></span><button class="pill" id="logout">Odhlásit</button></div>
+  <a class="pill" id="toClient" href="index.html" style="margin-left:auto">Pro klienty</a>
+</header>
+
+<!-- PŘIHLÁŠENÍ -->
+<section class="view" id="vLogin"><div class="card lcard">
+  <div class="kicker">Tým AVM Atelier</div><h1>Správa galerií</h1><i class="rule"></i>
+  <form id="lf" novalidate>
+    <label>E-mail<input name="mail" type="email" autocomplete="username" autocapitalize="none"></label>
+    <label>Heslo<input name="pass" type="password" autocomplete="current-password"></label>
+    <label class="keep"><input type="checkbox" name="keep" checked>Zůstat přihlášen na tomto zařízení</label>
+    <div class="msg" id="lmsg" role="alert"></div>
+    <div class="ok2" id="lok"></div>
+    <button class="b1" type="submit">Přihlásit se</button>
+  </form>
+  <p class="foot">První přihlášení nebo zapomenuté heslo? Vyplňte e-mail a <button class="link" id="forgot" type="button">pošlete si odkaz na nastavení hesla</button>.<br><a href="index.html">← Přihlášení pro klienty</a></p>
+</div></section>
+
+<!-- NASTAVENÍ HESLA -->
+<section class="view" id="vSet"><div class="card lcard">
+  <div class="kicker">Tým AVM Atelier</div><h1>Nové heslo</h1><i class="rule"></i>
+  <form id="sf" novalidate>
+    <label>Nové heslo (aspoň 8 znaků)<input name="p1" type="password" autocomplete="new-password"></label>
+    <label>Heslo znovu<input name="p2" type="password" autocomplete="new-password"></label>
+    <div class="msg" id="smsg" role="alert"></div>
+    <button class="b1" type="submit">Uložit heslo a přihlásit se</button>
+  </form>
+</div></section>
+
+<!-- PŘEHLED -->
+<section class="view" id="vDash"><div class="wrap">
+  <div class="stats">
+    <div class="card stat"><div class="k">Aktivní galerie</div><div class="v" id="sA">0</div></div>
+    <div class="card stat"><div class="k">Čeká na výběr</div><div class="v" id="sW">0</div></div>
+    <div class="card stat"><div class="k">K finální úpravě</div><div class="v g" id="sE">0</div></div>
+    <div class="card stat"><div class="k">K fakturaci</div><div class="v" id="sP">0 Kč</div></div>
+  </div>
+  <div class="tabs"><button class="t on" data-t="g">Galerie</button><button class="t" data-t="m">Tým</button><button class="b1" id="newBtn">+ Nová galerie</button></div>
+  <div class="card tbl" id="tG"><table><thead><tr><th>Klient</th><th>Fotek</th><th>Stav</th><th>Doplatek</th><th>Smazání</th></tr></thead><tbody id="rows"></tbody></table><p class="empty2" id="noRows" style="padding:14px" hidden>Zatím tu není žádná galerie. Založte první tlačítkem „+ Nová galerie“.</p></div>
+  <div class="card team" id="tM" hidden></div>
+</div></section>
+
+<!-- DETAIL -->
+<section class="view" id="vDet"><div class="wrap">
+  <button class="back" data-go="dash">← Všechny galerie</button>
+  <div class="dgrid">
+    <div class="card side">
+      <div class="kicker" id="dKind"></div><h2 id="dName"></h2>
+      <div class="kv">
+        <div><span>Přihlašovací jméno</span><b><span id="dUser"></span><button class="copy" data-c="user">Kopírovat</button></b></div>
+        <div><span>Heslo</span><b><span id="dPass"></span><button class="copy" data-c="pass">Kopírovat</button><button class="copy" id="dGen" title="Vygenerovat nové heslo">↻ Nové</button></b></div>
+        <div><span>E-mail klienta</span><b id="dMail"></b></div>
+        <div><span>V ceně / navíc</span><b id="dPrice"></b></div>
+        <div><span>Galerie se smaže</span><b id="dExp"></b></div>
+      </div>
+      <ul class="steps" id="dSteps"></ul>
+      <div class="acts">
+        <button class="b1" id="aCred">Přihlašovací údaje pro klienta</button>
+        <button class="b2" id="aExt">Prodloužit o 7 dní</button>
+        <button class="b3" id="aDel">Smazat galerii</button>
+      </div>
+    </div>
+    <div class="card main">
+      <div class="mhead"><h3 id="mTitle">Vybrané fotky</h3><div class="sum" id="mSum"></div></div>
+      <div class="mhead" style="margin-top:-6px"><button class="b2" id="aLr">Zkopírovat názvy pro Lightroom</button></div>
+      <div class="rqb" id="rqb" hidden>
+        <div class="mhead"><h3>Žádost o doplnění</h3><div class="sum" id="rqS"></div></div>
+        <p class="rqm" id="rqM"></p>
+        <div class="sel" id="rqP"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="b3" id="rqNo">Zamítnout</button><button class="b1" id="rqOk">Schválit a přidat k úpravě</button></div>
+      </div>
+      <div class="sel" id="dSel"></div>
+      <div class="sec" id="finSec" hidden>
+        <div class="mhead"><h3 id="finTitle">Hotové fotky</h3></div>
+        <div class="sel" id="finGrid"></div>
+        <div class="drop" id="drop"><b>Nahrát hotové fotky</b> – přetáhněte je sem nebo klikněte<small>Nahrávají se v plném rozlišení a s původními názvy. Klient je uvidí bez vodoznaku.</small><input type="file" id="fin" multiple accept="image/*" hidden></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="b1" id="aDone">Odeslat klientovi hotové fotky</button></div>
+      </div>
+      <div class="sec">
+        <div class="mhead"><h3 id="allTitle">Všechny fotky z focení</h3><button class="link" id="allToggle">Zobrazit</button></div>
+        <div class="all" id="allGrid" hidden></div>
+        <div class="drop" id="adrop"><b>Přidat fotky z focení</b> – přetáhněte je sem nebo klikněte<small>Vodoznak AVM ATELIER a zmenšení pro prohlížení se vytvoří automaticky. Originály zůstanou u Vás.</small><input type="file" id="ain" multiple accept="image/jpeg,image/png,image/webp" hidden></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- NOVÁ GALERIE -->
+<section class="view" id="vNew"><div class="wrap">
+  <button class="back" data-go="dash">← Všechny galerie</button>
+  <div class="card ncard">
+    <div class="kicker" style="text-align:center">Nová galerie</div><h2>Pro nového klienta</h2><i class="rule"></i>
+    <form class="nform" id="nf" novalidate>
+      <div class="row2"><label>Jméno klienta<input name="name" placeholder="např. Rodina Dvořákova"></label><label>E-mail klienta <span style="font-weight:400;color:var(--muted)">(nepovinné)</span><input name="mail" type="email" placeholder="klient@email.cz"></label></div>
+      <label>Typ focení<input name="kind" list="kinds" value="Vánoční focení 2026"><datalist id="kinds"><option>Vánoční focení 2026</option><option>Rodinné focení</option><option>Portrét</option><option>Newborn</option><option>Těhotenské focení</option><option>Firemní focení</option></datalist></label>
+      <div class="pw"><label>Přihlašovací jméno<input name="user" placeholder="vymyslete, např. novakovi" autocapitalize="none" spellcheck="false"></label><label>Heslo<input name="pass" autocapitalize="none" spellcheck="false"></label><button class="b2" type="button" id="gen">↻ Vygenerovat</button></div>
+      <div class="row3"><label>Fotek v ceně<input name="free" type="number" value="10" min="0"></label><label>Každá další (Kč)<input name="price" type="number" value="170" min="0"></label><label>Smazat po (dnech)<input name="days" type="number" value="30" min="1"></label></div>
+      <div class="drop" id="ndrop"><b>Nahrát fotky z focení</b> – přetáhněte je sem nebo klikněte<small>Vodoznak AVM ATELIER a zmenšení pro prohlížení se vytvoří automaticky. Originály zůstanou u Vás.</small><input type="file" id="nin" multiple accept="image/jpeg,image/png,image/webp" hidden></div>
+      <div class="msg" id="nmsg"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="b2" type="button" data-go="dash">Zrušit</button><button class="b1" type="submit">Vytvořit galerii</button></div>
+    </form>
+  </div>
+</div></section>
+
+<div class="md" id="cm"><div class="card cmc">
+  <div class="kicker" id="cmK">Přihlašovací údaje</div><h2 id="cmH">Pro klienta</h2><i class="rule"></i>
+  <p class="cmp">Pošlete je klientovi e-mailem nebo zkopírujte do zprávy v telefonu.</p>
+  <pre id="cmT"></pre>
+  <div class="btns"><button class="b1" id="cmCopy">Zkopírovat zprávu</button><button class="b2" id="cmShare" hidden>Sdílet z telefonu</button><button class="b2" id="cmMail">Poslat e-mailem</button></div>
+  <button class="back" id="cmX" style="margin:16px auto 0">Zavřít</button>
+</div></div>
+<div class="prog" id="prog"><div class="card"><div class="kicker">Nahrávání</div><h3 id="pgT" style="margin-top:6px;font-size:18px">Připravuji fotky…</h3><div class="bar2"><i id="pgB"></i></div><p id="pgS" style="font-size:13px;color:var(--muted)">Nechte prosím stránku otevřenou.</p></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var TK=null,KEEP=false;try{TK=localStorage.getItem('avm-t');KEEP=!!TK;if(!TK)TK=sessionStorage.getItem('avm-t')}catch(e){}
+function $(i){return document.getElementById(i)}
+function fmt(n){return(n||0).toLocaleString('cs-CZ')+' Kč'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dstr(t){var d=new Date(t);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()}
+function fotek(n){return n===1?'fotka':(n>=2&&n<=4?'fotky':'fotek')}
+function base(n){return n.replace(/\.[a-z0-9]+$/i,'')}
+function clip(t){try{var r=navigator.clipboard&&navigator.clipboard.writeText(t);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+var tt;function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},3800)}
+function pw(){var c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='',r=new Uint32Array(9);crypto.getRandomValues(r);for(var i=0;i<9;i++){if(i===3||i===6)s+='-';s+=c[r[i]%c.length]}return s}
+function setTok(t,keep){TK=t;try{localStorage.removeItem('avm-t');sessionStorage.removeItem('avm-t');if(t)(keep?localStorage:sessionStorage).setItem('avm-t',t)}catch(e){}}
+function api(a,b){return fetch('/api/galerie',{method:'POST',headers:Object.assign({'content-type':'application/json'},TK?{authorization:'Bearer '+TK}:{}),body:JSON.stringify(Object.assign({a:a},b||{}))}).then(function(r){
+  if(r.status===401&&a.indexOf('t_')===0&&['t_login','t_setpw'].indexOf(a)<0){setTok(null);go('vLogin');throw new Error('auth')}
+  return r.json().then(function(j){j._s=r.status;return j})})}
+function err(e){if(e&&e.message==='auth')return;toast('Něco se nepovedlo. Zkontrolujte připojení a zkuste to znovu.')}
+var ST=['Připravuje se','Čeká na výběr','K finální úpravě','Hotové fotky odeslány'],L=[],G=null;
+function go(v){['vLogin','vSet','vDash','vDet','vNew'].forEach(function(x){$(x).classList.toggle('on',x===v)});var inn=v!=='vLogin'&&v!=='vSet';$('me').hidden=!inn;$('toClient').hidden=inn;scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){dash()}});
+/* ---- přehled ---- */
+function dash(){history.replaceState(null,'',location.pathname);go('vDash');return api('t_list').then(function(r){if(!r.ok)throw 0;L=r.g;rows()}).catch(err)}
+function rows(){var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'"><td><b>'+esc(g.name)+'</b><small>'+esc(g.kind)+' · '+esc(g.user)+'</small></td><td>'+g.n+'</td><td><span class="st s'+g.st+'">'+ST[g.st]+(g.st>=2?' · '+g.sel:'')+'</span>'+(g.req?' <span class="st s1">Žádost o doplnění · '+g.req+'</span>':'')+'</td><td>'+(g.st>=2?'<b>'+fmt(g.extra)+'</b>':'–')+'</td><td>'+dstr(g.expires)+'</td></tr>'});
+  $('rows').innerHTML=h;$('noRows').hidden=!!L.length;$('sA').textContent=L.length;
+  $('sW').textContent=L.filter(function(g){return g.st===1}).length;$('sE').textContent=L.filter(function(g){return g.st===2||g.req}).length;
+  $('sP').textContent=fmt(L.filter(function(g){return g.st>=2}).reduce(function(a,g){return a+g.extra},0))}
+$('rows').onclick=function(e){var r=e.target.closest('tr');if(r)det(r.dataset.id)};
+document.querySelectorAll('.tabs .t').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs .t').forEach(function(x){x.classList.remove('on')});b.classList.add('on');$('tG').hidden=b.dataset.t!=='g';$('tM').hidden=b.dataset.t!=='m';if(b.dataset.t==='m')team()}});
+function team(){api('t_team').then(function(r){if(!r.ok)return;$('tM').innerHTML=r.team.map(function(m){return '<div class="tm"><div class="av">'+esc(m.name[0])+'</div><div><b>'+esc(m.name)+'</b><small style="display:block;color:var(--muted);font-size:12.5px">'+esc(m.email)+'</small></div><div class="r">'+esc(m.role)+(m.active?'':' · ještě nemá heslo')+'</div><button class="b2 tpw" data-e="'+esc(m.email)+'" style="margin-left:12px;padding:7px 14px;font-size:13px">Poslat odkaz na heslo</button></div>'}).join('')+'<p class="empty2" style="padding:10px 14px">Nového člena týmu přidá Claude na požádání.</p>';
+  $('tM').querySelectorAll('.tpw').forEach(function(b){b.onclick=function(){api('t_reset',{email:b.dataset.e}).then(function(){toast('Odkaz na nastavení hesla odešel na '+b.dataset.e+'.')}).catch(err)}})}).catch(err)}
+/* ---- detail ---- */
+function det(id){history.replaceState(null,'',location.pathname+'#g='+id);return api('t_get',{id:id}).then(function(r){if(!r.ok){toast('Galerie nenalezena.');return dash()}show(r.g);go('vDet')}).catch(err)}
+function tile(src,n,note,rm){return '<div class="ph"><img src="'+esc(src)+'" alt="" loading="lazy">'+(note?'<div class="nt"><b>Poznámka:</b> '+esc(note)+'</div>':'')+'<div class="num">'+esc(base(n))+'</div>'+(rm?'<button class="rm" data-rm="'+rm+'" data-n="'+esc(n)+'" title="Odebrat">×</button>':'')+'</div>'}
+function show(g){G=g;var byN={};g.photos.forEach(function(p){byN[p.n]=p});
+  $('dKind').textContent=g.kind;$('dName').textContent=g.name;$('dUser').textContent=g.user;$('dPass').textContent=g.pass;$('dMail').textContent=g.mail||'–';
+  $('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dExp').textContent=dstr(g.expires);
+  var S=['Fotky nahrány','Údaje předány klientovi','Klient odeslal výběr','Hotové fotky odeslány'],lvl=g.st===0&&g.n?0:g.st;if(!g.n)lvl=-1;
+  $('dSteps').innerHTML=S.map(function(t,k){var c=k<=lvl?'ok':(k===lvl+1?'now':'');return '<li class="'+c+'"><i>'+(k<=lvl?'✓':'')+'</i>'+t+'</li>'}).join('');
+  var sel=g.selList,ex=Math.max(0,sel.length-g.free);
+  if(sel.length&&g.st>=2){$('mTitle').textContent='Vybrané fotky ('+sel.length+')';$('mSum').innerHTML=g.price?g.free+' v ceně + '+ex+' × '+fmt(g.price)+' = <b>'+fmt(g.extra)+'</b>':''}
+  else{$('mTitle').textContent=!g.n?'Nahrajte fotky z focení':g.st===0?'Galerie je připravená':'Klient zatím nic neodeslal';$('mSum').textContent='';}
+  $('dSel').innerHTML=g.st>=2?sel.map(function(n){return tile(byN[n]?byN[n].t:'',n,g.notes[n])}).join(''):'<p class="empty2" style="grid-column:1/-1">'+(!g.n?'Fotky přidáte dole v části „Všechny fotky z focení“.':g.st===0?'Pošlete klientovi přihlašovací údaje tlačítkem vlevo.':'Jakmile klient odešle výběr, přijde e-mail na atelier@avm-visuals.cz a fotky se objeví tady.')+'</p>';
+  $('aLr').hidden=!(g.st>=2&&sel.length);
+  var R=g.reqList||[];$('rqb').hidden=!R.length;
+  if(R.length){var ex2=(Math.max(0,sel.length+R.length-g.free)-ex)*g.price;$('rqS').innerHTML=R.length+' '+fotek(R.length)+' · doplatek <b>'+fmt(ex2)+'</b>';$('rqM').textContent=g.reqMsg?'„'+g.reqMsg+'“':'';$('rqM').hidden=!g.reqMsg;
+    $('rqP').innerHTML=R.map(function(n){return tile(byN[n]?byN[n].t:'',n,g.notes[n])}).join('')}
+  $('finSec').hidden=g.st<2;$('finTitle').textContent='Hotové fotky ('+g.finals.length+')';
+  $('finGrid').innerHTML=g.finals.map(function(f){return tile(f.u.replace(/response-content-disposition=[^&]*&?/,''),f.n,'','f')}).join('');
+  $('aDone').textContent=g.done?'Poslat klientovi znovu upozornění':'Odeslat klientovi hotové fotky';$('aDone').disabled=!g.finals.length;
+  $('allTitle').textContent='Všechny fotky z focení ('+g.n+')';
+  $('allGrid').innerHTML=g.photos.map(function(p){return tile(p.t,p.n,'',g.st<2?'p':'')}).join('');
+  if(!g.n){$('allGrid').hidden=false;$('allToggle').hidden=true}else{$('allToggle').hidden=false;$('allToggle').textContent=$('allGrid').hidden?'Zobrazit':'Skrýt'}
+}
+$('allToggle').onclick=function(){$('allGrid').hidden=!$('allGrid').hidden;this.textContent=$('allGrid').hidden?'Zobrazit':'Skrýt'};
+$('vDet').addEventListener('click',function(e){var b=e.target.closest('.rm');if(!b)return;var n=b.dataset.n;
+  if(!confirm('Odebrat fotku '+n+(b.dataset.rm==='f'?' z hotových fotek?':' z galerie?')))return;
+  api('t_remove',{id:G.id,kind:b.dataset.rm,n:n}).then(function(r){if(r.ok)show(r.g)}).catch(err)});
+document.querySelectorAll('.copy[data-c]').forEach(function(b){b.onclick=function(){var t=G[b.dataset.c];clip(t);toast('Zkopírováno: '+t)}});
+$('dGen').onclick=function(){if(!confirm('Vygenerovat nové heslo pro „'+G.name+'“? Staré heslo přestane platit.'))return;var p=pw();
+  api('t_update',{id:G.id,newPass:p}).then(function(r){if(!r.ok)return err();show(r.g);clip(p);toast('Nové heslo '+p+' je zkopírované. Pošlete ho klientovi přes „Přihlašovací údaje pro klienta“.')}).catch(err)};
+$('aLr').onclick=function(){var t=G.selList.map(base).join(', ');clip(t);toast('Zkopírováno '+G.selList.length+' názvů – v Lightroomu je vložte do filtru Text (Název souboru, Obsahuje).')};
+$('aExt').onclick=function(){api('t_update',{id:G.id,extend:7}).then(function(r){if(r.ok){show(r.g);toast('Galerie prodloužena do '+dstr(r.g.expires)+'.')}}).catch(err)};
+$('aDel').onclick=function(){if(!confirm('Opravdu smazat galerii „'+G.name+'“? Všechny fotky se nenávratně odstraní.'))return;
+  api('t_delete',{id:G.id}).then(function(r){if(r.ok){toast('Galerie smazána.');dash()}}).catch(err)};
+function decide(ok){if(!ok&&!confirm('Opravdu zamítnout žádost o doplnění?'))return;api('t_decide',{id:G.id,approve:ok?1:0}).then(function(r){if(r.ok){show(r.g);toast(ok?'Schváleno – fotky přidány k úpravě.'+(G.mail?' Klient dostal e-mail.':''):'Žádost zamítnuta.'+(G.mail?' Klient dostal e-mail.':''))}}).catch(err)}
+$('rqOk').onclick=function(){decide(true)};$('rqNo').onclick=function(){decide(false)};
+$('aDone').onclick=function(){if(!confirm(G.mail?'Klient dostane e-mail, že si může stáhnout '+G.finals.length+' '+fotek(G.finals.length)+'. Pokračovat?':'Klient nemá e-mail – fotky se mu v galerii zpřístupní a dejte mu vědět sami. Pokračovat?'))return;
+  api('t_deliver',{id:G.id}).then(function(r){if(r.ok){show(r.g);toast(r.mailed?'Hotovo. Klient dostal e-mail.':'Hotovo. Fotky jsou v galerii ke stažení.')}else toast('Nejdřív nahrajte hotové fotky.')}).catch(err)};
+/* ---- přihlašovací údaje pro klienta ---- */
+function msg(g){return 'Dobrý den,\nVaše fotky z focení ('+g.kind+') jsou připravené k výběru.\n\nOdkaz: https://avm-visuals.cz/galerie/\nPřihlašovací jméno: '+g.user+'\nHeslo: '+g.pass+'\n\nGalerie bude dostupná do '+dstr(g.expires)+'.\nTým AVM Atelier'}
+function creds(fresh){$('cmK').textContent=fresh?'Galerie vytvořena':'Přihlašovací údaje';$('cmH').textContent=G.name;$('cmT').textContent=msg(G);
+  $('cmMail').hidden=!G.mail;$('cmShare').hidden=!navigator.share;$('cm').classList.add('on')}
+$('aCred').onclick=function(){creds(false)};
+$('cmX').onclick=function(){$('cm').classList.remove('on')};
+function shared(){if(!G.shared)api('t_update',{id:G.id,shared:1}).then(function(r){if(r.ok)show(r.g)}).catch(function(){})}
+$('cmCopy').onclick=function(){clip(msg(G));shared();toast('Zpráva zkopírovaná – vložte ji do SMS, WhatsAppu nebo e-mailu.')};
+$('cmShare').onclick=function(){try{navigator.share({text:msg(G)}).then(shared).catch(function(){})}catch(e){}};
+$('cmMail').onclick=function(){var b=$('cmMail');b.disabled=true;api('t_sendcreds',{id:G.id}).then(function(r){b.disabled=false;if(r.ok){show(r.g);toast('E-mail odešel na '+G.mail+'.')}else toast('E-mail se nepodařilo odeslat.')}).catch(function(e){b.disabled=false;err(e)})};
+/* ---- nahrávání ---- */
+var WM_READY=(document.fonts&&document.fonts.load)?document.fonts.load('600 80px Teko').catch(function(){}):Promise.resolve();
+function decode(file){
+  if(window.createImageBitmap)return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return createImageBitmap(file)}).catch(viaImg);
+  return viaImg();
+  function viaImg(){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error('decode'))};im.src=u})}
+}
+function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
+  if(wm){var m=Math.min(w,h),big=Math.round(m*.2),small=Math.max(8,Math.round(m*.034));x.save();x.translate(w/2,h/2);x.rotate(-24*Math.PI/180);x.textAlign='center';x.textBaseline='middle';
+    x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=Math.round(m*.012);x.fillStyle='rgba(255,255,255,.46)';
+    x.font='600 '+big+'px Teko, Montserrat, sans-serif';x.fillText('AVM',0,-small*.6);
+    x.font='300 '+small+'px Montserrat, sans-serif';var t='A T E L I E R';x.fillText(t,0,big*.42);x.restore()}
+  return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.84)})}
+function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
+function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
+function upload(id,files,kind){
+  files=[].slice.call(files).filter(function(f){return kind==='f'?/^image\//.test(f.type)||/\.(jpe?g|png|webp|tiff?|heic)$/i.test(f.name):/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)});
+  if(!files.length){toast(kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
+  var done=0,failed=[],last=null,N=files.length,label=kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
+  progress(label,0,N);
+  return WM_READY.then(function(){var i=0;
+    function batch(){if(i>=N)return Promise.resolve();var part=files.slice(i,i+6);i+=6;
+      return api('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
+        return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);return}
+          var job=kind==='f'?put(u.f,f,f.type||'image/jpeg'):decode(f).then(function(img){return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){if(img.close)img.close();return Promise.all([put(u.t,t),put(u.p,p)])})})});
+          return job.then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(){failed.push(f.name)})}))
+      }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return api('t_add',{id:id,kind:kind,files:names}).then(function(r){if(r.ok)last=r.g})}).then(batch)}
+    return batch()}).then(function(){$('prog').classList.remove('on');
+      if(failed.length)alert('Tyto fotky se nepodařilo nahrát:\n'+failed.join('\n')+'\n\nZkuste je prosím nahrát znovu.');
+      return last}).catch(function(e){$('prog').classList.remove('on');err(e);return last})}
+function dropper(el,inp,cb){el.onclick=function(){inp.click()};inp.onchange=function(){var f=inp.files;cb(f);inp.value=''};
+  el.ondragover=function(e){e.preventDefault();el.classList.add('over')};el.ondragleave=function(){el.classList.remove('over')};
+  el.ondrop=function(e){e.preventDefault();el.classList.remove('over');cb(e.dataTransfer.files)}}
+dropper($('drop'),$('fin'),function(f){upload(G.id,f,'f').then(function(g){if(g)show(g)})});
+dropper($('adrop'),$('ain'),function(f){upload(G.id,f,'p').then(function(g){if(g)show(g)})});
+var NF=[];dropper($('ndrop'),$('nin'),function(f){NF=[].slice.call(f);$('ndrop').querySelector('b').textContent='Vybráno '+NF.length+' '+fotek(NF.length)});
+/* ---- nová galerie ---- */
+$('newBtn').onclick=function(){$('nf').reset();NF=[];$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');go('vNew')};
+$('gen').onclick=function(){$('nf').pass.value=pw()};
+$('nf').user.oninput=function(){var v=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9._-]/g,'');if(v!==this.value)this.value=v};
+$('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.mail.value.trim(),sb=f.querySelector('[type=submit]');
+  function bad(t){m.textContent=t;m.classList.add('on')}
+  if(!f.name.value.trim())return bad('Vyplňte prosím jméno klienta.');
+  if(!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(f.user.value))return bad('Přihlašovací jméno: aspoň 3 znaky, jen malá písmena bez diakritiky, číslice, tečka nebo pomlčka.');
+  if(f.pass.value.trim().length<6)return bad('Heslo musí mít aspoň 6 znaků.');
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return bad('E-mail klienta nevypadá správně.');
+  sb.disabled=true;m.classList.remove('on');
+  api('t_create',{name:f.name.value.trim(),mail:em,kind:f.kind.value.trim(),user:f.user.value,pass:f.pass.value.trim(),free:f.free.value,price:f.price.value,days:f.days.value}).then(function(r){sb.disabled=false;
+    if(!r.ok)return bad(r.error==='user-taken'?'Toto přihlašovací jméno už používá jiná galerie. Zvolte prosím jiné.':'Galerii se nepodařilo založit. Zkontrolujte údaje.');
+    var id=r.id;return (NF.length?upload(id,NF,'p'):Promise.resolve()).then(function(){return det(id)}).then(function(){if(G&&G.n)creds(true)})}).catch(function(e){sb.disabled=false;err(e)})};
+/* ---- přihlášení ---- */
+var lf=$('lf'),lm=$('lmsg');
+lf.onsubmit=function(e){e.preventDefault();lm.classList.remove('on');$('lok').classList.remove('on');
+  api('t_login',{email:lf.mail.value.trim().toLowerCase(),pass:lf.pass.value,keep:lf.keep.checked?1:0}).then(function(r){
+    if(r.ok){setTok(r.token,lf.keep.checked);$('meName').textContent=r.name;try{localStorage.setItem('avm-t-name',r.name)}catch(e){}lf.pass.value='';route();return}
+    lm.textContent=r._s===429?'Příliš mnoho pokusů. Zkuste to prosím za 15 minut.':'Nesprávný e-mail nebo heslo. Pokud ještě heslo nemáte, pošlete si odkaz na jeho nastavení.';lm.classList.add('on')}).catch(err)};
+$('forgot').onclick=function(){var em=lf.mail.value.trim().toLowerCase();lm.classList.remove('on');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){lm.textContent='Nejdřív vyplňte svůj e-mail.';lm.classList.add('on');return}
+  api('t_reset',{email:em}).then(function(){$('lok').textContent='Pokud je '+em+' e-mail člena týmu, právě na něj odešel odkaz na nastavení hesla (platí 2 hodiny).';$('lok').classList.add('on')}).catch(err)};
+var SETTOK=null;
+$('sf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('smsg');m.classList.remove('on');
+  if(f.p1.value.length<8){m.textContent='Heslo musí mít aspoň 8 znaků.';m.classList.add('on');return}
+  if(f.p1.value!==f.p2.value){m.textContent='Hesla se neshodují.';m.classList.add('on');return}
+  api('t_setpw',{token:SETTOK,pass:f.p1.value}).then(function(r){
+    if(r.ok){setTok(r.token,true);$('meName').textContent=r.name;try{localStorage.setItem('avm-t-name',r.name)}catch(e){}history.replaceState(null,'',location.pathname);toast('Heslo je nastavené.');dash();return}
+    m.textContent=r.error==='weak'?'Heslo musí mít aspoň 8 znaků.':'Odkaz už neplatí nebo byl použitý. Pošlete si prosím nový.';m.classList.add('on')}).catch(err)};
+$('logout').onclick=function(){setTok(null);go('vLogin')};
+try{$('meName').textContent=localStorage.getItem('avm-t-name')||''}catch(e){}
+function route(){var h=location.hash;
+  if(/^#heslo=/.test(h)){SETTOK=decodeURIComponent(h.slice(7));go('vSet');return}
+  if(!TK){go('vLogin');return}
+  var m=h.match(/^#g=([a-z0-9]+)/);if(m)det(m[1]);else dash()}
+route();
+addEventListener('hashchange',function(){if(/^#heslo=/.test(location.hash))route()});
+})();
+</script>
+</body></html>

@@ -1,3 +1,4 @@
 User-agent: *
+Disallow: /galerie/
 Allow: /
 Sitemap: https://avm-visuals.cz/sitemap.xml
