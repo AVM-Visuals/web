@@ -274,6 +274,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 @media (min-width:901px) and (max-width:1180px){.side{grid-template-columns:minmax(0,1fr) 240px;grid-template-areas:"h a" "kv a" "st a"}.side .kv{grid-template-columns:1fr 1fr}}
 @media (min-width:1181px){.side{grid-template-columns:minmax(200px,240px) minmax(0,1fr) 250px}}
+
+/* platba a souhlas */
+.pcb{display:grid;gap:12px;margin:-4px 0 22px;padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.pcr{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}.pcl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-width:190px}
+.pch{display:flex;gap:6px;flex-wrap:wrap}.pch button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--text2)}
+.pch button.on.pr{background:#c9603a;border-color:#c9603a;color:#fff}.pch button.on.po{background:#e08a2c;border-color:#e08a2c;color:#fff}.pch button.on.pg{background:#4b9a5a;border-color:#4b9a5a;color:#fff}.pch button.on.pb{background:#3f7cc0;border-color:#3f7cc0;color:#fff}.pch button.on.px{background:#857A6F;border-color:#857A6F;color:#fff}
+.pch button.pr:not(.on):hover{border-color:#c9603a;color:#c9603a}.pch button.po:not(.on):hover{border-color:#e08a2c;color:#e08a2c}.pch button.pg:not(.on):hover{border-color:#4b9a5a;color:#4b9a5a}.pch button.pb:not(.on):hover{border-color:#3f7cc0;color:#3f7cc0}
+.pck{display:flex;gap:14px;font-size:13.5px}.pck label{display:flex;align-items:center;gap:6px;font-weight:500;cursor:pointer}.pck input{width:17px;height:17px;margin:0;accent-color:#4b9a5a}
+.gp{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap}.gp.none{background:#c9603a}.gp.dep{background:#e08a2c}.gp.paid{background:#4b9a5a}.gp.wait{background:#3f7cc0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tg{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700}.tg.ok{background:#dcecdc;color:#2f6b3a}.tg.no{background:#f6dcd2;color:#8a3b1c}.tg.nn{background:#eee7db;color:#857A6F}
+.tags .gp{font-size:12px;padding:4px 11px}
+.gc{font-size:12px;font-weight:600;margin-left:4px}
+@media (max-width:640px){.pcl{min-width:0;width:100%}}
+#allGrid.mon .ph{cursor:pointer}#allGrid.mon .ph .rm{display:none}#allGrid .ph.pk{outline:3px solid #b4532e;outline-offset:-3px}#allGrid .ph.pk::after{content:'✓';position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:#b4532e;color:#fff;display:grid;place-items:center;font-weight:700}
 </style></head>
 <body>
 <header>
@@ -339,7 +353,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button class="back" data-go="dash">← Všechny galerie</button>
   <div class="dgrid">
     <div class="card side">
-      <div class="sh"><div class="kicker" id="dKind"></div><h2 id="dName"></h2></div>
+      <div class="sh"><div class="kicker" id="dKind"></div><h2 id="dName"></h2><div class="tags" id="dTags"></div></div>
       <div class="kv">
         <div class="col"><span>Přihlašovací jméno</span><b><span id="dUser"></span><button class="copy" data-c="user">Kopírovat</button></b></div>
         <div><span>Heslo</span><b><span id="dPass"></span><button class="copy" data-c="pass">Kopírovat</button><button class="copy" id="dGen" title="Vygenerovat nové heslo">↻ Nové</button></b></div>
@@ -362,6 +376,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       </div>
     </div>
     <div class="card main">
+      <div class="pcb">
+        <div class="pcr"><span class="pcl">Platba</span><div class="pch" id="payCh"><button data-v="none" class="pr">Neuhrazeno</button><button data-v="dep" class="po">Záloha uhrazena</button><button data-v="paid" class="pg">Zaplaceno komplet</button><button data-v="wait" class="pb">Čeká na naše vyřízení</button></div></div>
+        <div class="pcr"><span class="pcl">Souhlas se zveřejněním</span><div class="pch" id="conCh"><button data-v="" class="px">❔ Neřešeno</button><button data-v="yes" class="pg">✅ Souhlas podepsán</button><button data-v="no" class="pr">⛔ Nesouhlasí</button></div>
+          <div class="pck" id="conWh"><label><input type="checkbox" id="conSoc"> Sociální sítě</label><label><input type="checkbox" id="conWeb"> Web</label></div></div>
+      </div>
       <div class="mhead"><h3 id="mTitle">Vybrané fotky</h3><div class="sum" id="mSum"></div></div>
       <div class="mhead" style="margin-top:-6px"><button class="b2" id="aLr">Zkopírovat názvy pro Lightroom</button></div>
       <div class="rqb" id="rqb" hidden>
@@ -378,12 +397,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="b1" id="aDone">Odeslat klientovi hotové fotky</button></div>
       </div>
       <div class="sec">
-        <div class="mhead"><h3 id="invTitle">Faktury</h3></div>
-        <ul class="inv" id="invList"></ul>
-        <div class="drop" id="idrop"><b>Nahrát fakturu</b> – přetáhněte ji sem nebo klikněte<small>PDF nebo obrázek. Faktury vidí jen tým AVM, klient ne.</small><input type="file" id="iin" multiple accept="application/pdf,image/*" hidden></div>
-      </div>
-      <div class="sec">
-        <div class="mhead"><h3 id="allTitle">Všechny fotky z focení</h3><button class="link" id="allToggle">Zobrazit</button><span style="flex:1"></span><span class="gsz" id="agz" title="Velikost náhledů"><button data-z="s" aria-label="Malé"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/></svg></button><button data-z="m" aria-label="Střední"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="7" height="7" rx="1.5"/><rect x="0" y="9" width="7" height="7" rx="1.5"/><rect x="9" y="0" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg></button><button data-z="l" aria-label="Velké"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="16" height="16" rx="2.5"/></svg></button></span><button class="b2" id="allPrev" style="padding:7px 14px;font-size:13px">👁 Jak to uvidí klient</button><button class="b3" id="delAll" hidden style="padding:7px 14px;font-size:13px">Smazat všechny fotky</button></div>
+        <div class="mhead"><h3 id="allTitle">Všechny fotky z focení</h3><button class="link" id="allToggle">Zobrazit</button><span style="flex:1"></span><span class="gsz" id="agz" title="Velikost náhledů"><button data-z="s" aria-label="Malé"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/></svg></button><button data-z="m" aria-label="Střední"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="7" height="7" rx="1.5"/><rect x="0" y="9" width="7" height="7" rx="1.5"/><rect x="9" y="0" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg></button><button data-z="l" aria-label="Velké"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="0" y="0" width="16" height="16" rx="2.5"/></svg></button></span><button class="b2" id="allPrev" style="padding:7px 14px;font-size:13px">👁 Jak to uvidí klient</button><button class="b2" id="multi" hidden style="padding:7px 14px;font-size:13px">Vybrat více ke smazání</button><button class="b3" id="delSel" hidden style="padding:7px 14px;font-size:13px">Smazat vybrané (0)</button><button class="b3" id="delAll" hidden style="padding:7px 14px;font-size:13px">Smazat všechny fotky</button></div>
         <p class="empty2" id="allHint" hidden>Před odesláním klientovi fotky projděte – kliknutím otevřete náhled, nevhodnou fotku smažete křížkem.</p>
         <div class="all" id="allGrid" hidden></div>
         <div class="drop" id="adrop"><b>Přidat fotky z focení</b> – přetáhněte je sem nebo klikněte<small>Vodoznak s logem AVM Visuals a zmenšení pro prohlížení se vytvoří automaticky. Originály zůstanou u Vás.</small><input type="file" id="ain" multiple accept="image/jpeg,image/png,image/webp" hidden></div>
@@ -434,7 +448,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <p class="kmeta" id="kMeta"></p>
   </form>
 </div></div>
-<div class="md" id="dlg" style="z-index:80"><div class="card dlgc"><div class="ic" id="dlgIc">?</div><div class="kicker" id="dlgK" style="margin-bottom:4px"></div><h3 id="dlgT"></h3><p id="dlgM"></p><input id="dlgI" hidden><div class="btns"><button class="b2" id="dlgN">Zrušit</button><button class="b1" id="dlgY">Pokračovat</button></div></div></div>
+<div class="md" id="dlg" style="z-index:200"><div class="card dlgc"><div class="ic" id="dlgIc">?</div><div class="kicker" id="dlgK" style="margin-bottom:4px"></div><h3 id="dlgT"></h3><p id="dlgM"></p><input id="dlgI" hidden><div class="btns"><button class="b2" id="dlgN">Zrušit</button><button class="b1" id="dlgY">Pokračovat</button></div></div></div>
 <div class="md" id="cm"><div class="card cmc">
   <div class="kicker" id="cmK">Přihlašovací údaje</div><h2 id="cmH">Pro klienta</h2><i class="rule"></i>
   <p class="cmp">Pošlete je klientovi e-mailem nebo zkopírujte do zprávy v telefonu.</p>
@@ -475,7 +489,11 @@ function usage(){return api('t_usage').then(function(r){if(!r.ok)return;USE=r;va
 function daysTo(d){var p=d.split('-'),t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(+p[0],p[1]-1,+p[2])-t)/864e5)}
 function dueCell(g){if(!g.deadline)return '–';if(g.st===3||g.purged)return ddate(g.deadline);var n=daysTo(g.deadline);
   return n<=5?'<span class="due">'+ddate(g.deadline)+'<small style="display:block">'+(n<0?(-n)+' dní po termínu':n===0?'dnes':'za '+n+(n===1?' den':n<=4?' dny':' dní'))+'</small></span>':ddate(g.deadline)}
-function rows(){var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'"><td>'+ddate(g.date)+'</td><td><b>'+esc(g.name)+'</b><small>'+esc(g.kind)+' · '+esc(g.user)+'</small>'+galPay(g.id)+'</td><td>'+g.n+'</td><td>'+stl(g)+'</td><td>'+(g.st>=2&&g.extra?'<b>'+fmt(g.extra)+'</b>':'–')+(g.inv?'<small>🧾 faktura'+(g.inv>1?' ('+g.inv+')':'')+'</small>':'')+'</td><td>'+dueCell(g)+'</td><td>'+(g.shared&&g.expires?dstr(g.expires):'–')+'</td></tr>'});
+var PAYL={none:'Neuhrazeno',dep:'Záloha uhrazena',paid:'Zaplaceno',wait:'Čeká na nás'};
+function consI(g){var c=g.cons||{};return c.st==='yes'?'<span class="gc" style="color:#2f6b3a" title="Souhlas se zveřejněním podepsán'+(c.soc||c.web?' ('+[c.soc?'sítě':'',c.web?'web':''].filter(Boolean).join(' + ')+')':'')+'">✅</span>':c.st==='no'?'<span class="gc" title="Nesouhlasí se zveřejněním">⛔</span>':''}
+function payCons(g){var c0=g.cons||{};$('dTags').innerHTML=(c0.st==='yes'?'<span class="tg ok">✅ Souhlasí se zveřejněním'+(c0.soc||c0.web?' · '+[c0.soc?'sítě':'',c0.web?'web':''].filter(Boolean).join(' + '):'')+'</span>':c0.st==='no'?'<span class="tg no">⛔ Nesouhlasí se zveřejněním</span>':'<span class="tg nn">❔ Souhlas se zveřejněním neřešen</span>')+(g.pay?'<span class="gp '+g.pay+'">'+PAYL[g.pay]+'</span>':'');document.querySelectorAll('#payCh button').forEach(function(b){b.classList.toggle('on',b.dataset.v===(g.pay||''))});var c=g.cons||{st:''};
+  document.querySelectorAll('#conCh button').forEach(function(b){b.classList.toggle('on',b.dataset.v===(c.st||''))});$('conWh').hidden=c.st!=='yes';$('conSoc').checked=!!c.soc;$('conWeb').checked=!!c.web}
+function rows(){var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'"><td>'+ddate(g.date)+'</td><td><b>'+esc(g.name)+'</b><small>'+esc(g.kind)+' · '+esc(g.user)+'</small>'+galPay(g.id)+'</td><td>'+g.n+'</td><td>'+stl(g)+'</td><td>'+(g.st>=2&&g.extra?'<b>'+fmt(g.extra)+'</b>':'–')+(g.pay?'<small style="margin-top:4px"><span class="gp '+g.pay+'">'+PAYL[g.pay]+'</span></small>':'')+'</td><td>'+dueCell(g)+'</td><td>'+(g.shared&&g.expires?dstr(g.expires):'–')+'</td></tr>'});
   $('rows').innerHTML=h;$('noRows').hidden=!!L.length;$('sA').textContent=L.filter(function(g){return !g.purged&&!(g.shared&&g.expires<Date.now())}).length;
   $('sW').textContent=L.filter(function(g){return !g.purged&&g.st===1}).length;$('sE').textContent=L.filter(function(g){return !g.purged&&(g.st===2||g.req)}).length;
   $('sP').textContent=fmt(L.filter(function(g){return g.st>=2&&!g.purged}).reduce(function(a,g){return a+g.extra},0))}
@@ -486,7 +504,7 @@ function team(){api('t_team').then(function(r){if(!r.ok)return;$('tM').innerHTML
 /* ---- detail ---- */
 function det(id){history.replaceState(null,'',location.pathname+'#g='+id);return api('t_get',{id:id}).then(function(r){if(!r.ok){toast('Galerie nenalezena.');return dash()}show(r.g);go('vDet')}).catch(err)}
 function tile(src,n,note,rm){return '<div class="ph"><img src="'+esc(src)+'" alt="" loading="lazy">'+(note?'<div class="nt"><b>Poznámka:</b> '+esc(note)+'</div>':'')+'<div class="num">'+esc(base(n))+'</div>'+(rm?'<button class="rm" data-rm="'+rm+'" data-n="'+esc(n)+'" title="Odebrat">×</button>':'')+'</div>'}
-function show(g){G=g;setTimeout(function(){backfill(g)},1500);var byN={};g.photos.forEach(function(p){byN[p.n]=p});
+function show(g){G=g;payCons(g);setTimeout(function(){backfill(g)},1500);var byN={};g.photos.forEach(function(p){byN[p.n]=p});
   $('dKind').textContent=g.kind;$('dName').textContent=g.name;$('dUser').textContent=g.user;$('dPass').textContent=g.pass;$('dMail').textContent=g.mail||'–';
   $('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dDate').textContent=ddate(g.date);$('dDl').value=g.deadline||'';var noDl=!g.deadline&&g.st<2;$('dDl').hidden=noDl;$('dDlT').textContent=noDl?'14 dní od výběru':'';
   $('dExp').textContent=g.shared&&g.expires?dstr(g.expires)+(g.expires<Date.now()?' (ukončen)':''):'po odeslání '+g.days+' dní';
@@ -505,22 +523,24 @@ function show(g){G=g;setTimeout(function(){backfill(g)},1500);var byN={};g.photo
   $('finSec').hidden=g.st<2;$('finTitle').textContent='Hotové fotky ('+g.finals.length+')';
   $('finGrid').innerHTML=g.finals.map(function(f){return f.u?tile(f.u.replace(/response-content-disposition=[^&]*&?/,''),f.n,'','f'):''}).join('');
   $('aDone').textContent=g.done?'Poslat klientovi znovu upozornění':'Odeslat klientovi hotové fotky';$('aDone').disabled=!g.finals.length;
-  var I=g.invoices||[];$('invTitle').textContent='Faktury ('+I.length+')';
-  $('invList').innerHTML=I.length?I.map(function(x){var ext=(x.n.split('.').pop()||'').slice(0,4).toUpperCase();return '<li><span class="ico">'+esc(ext)+'</span><a href="'+esc(x.v)+'" target="_blank" rel="noopener">'+esc(x.n)+'</a><small>'+dstr(x.at)+(x.by?' · '+esc(x.by.split('@')[0]):'')+'</small><a href="'+esc(x.u)+'" class="dlink" title="Stáhnout" style="flex:none;color:var(--gold)">⬇</a><button class="x" data-inv="'+esc(x.n)+'" title="Odebrat">×</button></li>'}).join(''):'<li style="color:var(--muted);justify-content:center">Zatím žádná faktura.</li>';
   $('allTitle').textContent='Všechny fotky z focení ('+g.n+')';
   $('allGrid').innerHTML=g.purged?'<p class="empty2" style="grid-column:1/-1">Náhledy byly smazány, aby se uvolnilo místo.</p>':g.photos.map(function(p){return tile(p.t,p.n,'',g.st<2?'p':'')}).join('');
   $('adrop').hidden=!!g.purged||g.st>=2;$('finSec').hidden=g.st<2&&!(g.finals||[]).length;
   if(!g.shared&&!g.purged)$('allGrid').hidden=false;
   if(!g.n){$('allGrid').hidden=false;$('allToggle').hidden=true}else{$('allToggle').hidden=false;$('allToggle').textContent=$('allGrid').hidden?'Zobrazit':'Skrýt'}
-  $('delAll').hidden=!g.n||g.st>=2||g.purged;$('allHint').hidden=!g.n||g.shared;$('aKill').hidden=!!g.shared;
+  $('delAll').hidden=!g.n||g.st>=2||g.purged;$('multi').hidden=$('delAll').hidden;MS={};msUpd();$('allHint').hidden=!g.n||g.shared;$('aKill').hidden=!!g.shared;
   $('aFold').parentNode.hidden=$('adrop').hidden;
 }
 var ai=0;function albShow(){var p=G.photos[ai];if(!p)return closeAlb();$('albI').src=p.p;$('albN').textContent=base(p.n)+' · '+(ai+1)+' / '+G.photos.length;$('albDel').hidden=G.st>=2}
 function closeAlb(){$('alb').classList.remove('on');document.body.style.overflow=''}
-$('allGrid').addEventListener('click',function(e){if(e.target.closest('.rm'))return;var t=e.target.closest('.ph');if(!t||G.purged)return;ai=[].indexOf.call($('allGrid').children,t);$('alb').classList.add('on');document.body.style.overflow='hidden';albShow()});
+$('allGrid').addEventListener('click',function(e){if(e.target.closest('.rm'))return;var t=e.target.closest('.ph');if(!t||G.purged)return;if(MON){var nn=t.querySelector('.rm');if(nn){var k=nn.dataset.n;MS[k]=!MS[k];if(!MS[k])delete MS[k];t.classList.toggle('pk',!!MS[k]);msUpd()}return}ai=[].indexOf.call($('allGrid').children,t);$('alb').classList.add('on');document.body.style.overflow='hidden';albShow()});
 $('albX').onclick=closeAlb;$('albP').onclick=function(){ai=(ai-1+G.photos.length)%G.photos.length;albShow()};$('albN2').onclick=function(){ai=(ai+1)%G.photos.length;albShow()};
-addEventListener('keydown',function(e){if(!$('alb').classList.contains('on'))return;if(e.key==='Escape')closeAlb();if(e.key==='ArrowLeft')$('albP').click();if(e.key==='ArrowRight')$('albN2').click();if(e.key==='Delete'||e.key==='Backspace')$('albDel').click()});
-$('albDel').onclick=function(){var p=G.photos[ai];if(!p)return;api('t_remove',{id:G.id,kind:'p',n:p.n}).then(function(r){if(!r.ok)return;show(r.g);toast('Smazáno: '+base(p.n));if(!G.photos.length)return closeAlb();if(ai>=G.photos.length)ai=G.photos.length-1;albShow()}).catch(err)};
+addEventListener('keydown',function(e){if(!$('alb').classList.contains('on')||$('dlg').classList.contains('on'))return;if(e.key==='Escape')closeAlb();if(e.key==='ArrowLeft')$('albP').click();if(e.key==='ArrowRight')$('albN2').click();if(e.key==='Delete'||e.key==='Backspace')$('albDel').click()});
+$('albDel').onclick=function(){var p=G.photos[ai];if(!p)return;if(!okOr('Smazat fotku '+base(p.n)+' z galerie?',arguments.callee,this,arguments))return;api('t_remove',{id:G.id,kind:'p',n:p.n}).then(function(r){if(!r.ok)return;show(r.g);toast('Smazáno: '+base(p.n));if(!G.photos.length)return closeAlb();if(ai>=G.photos.length)ai=G.photos.length-1;albShow()}).catch(err)};
+var MS={},MON=false;function msUpd(){var n=Object.keys(MS).length;$('delSel').hidden=!MON;$('delSel').textContent='Smazat vybrané ('+n+')';$('delSel').disabled=!n;$('multi').textContent=MON?'Zrušit výběr':'Vybrat více ke smazání';$('allGrid').classList.toggle('mon',MON);if(!MON)[].forEach.call($('allGrid').querySelectorAll('.pk'),function(x){x.classList.remove('pk')})}
+$('multi').onclick=function(){MON=!MON;MS={};msUpd();if(MON){$('allGrid').hidden=false;toast('Klepnutím na fotky je označte, pak dejte „Smazat vybrané“.')}};
+$('delSel').onclick=function(){var K=Object.keys(MS);if(!K.length)return;if(!okOr('Smazat '+K.length+' '+fotek(K.length)+' z galerie „'+G.name+'“?',arguments.callee,this,arguments))return;
+  api('t_remove',{id:G.id,kind:'p',names:K}).then(function(r){if(!r.ok)return toast('Smazání se nepovedlo.');MON=false;show(r.g);toast('Smazáno: '+K.length+' '+fotek(K.length)+'.')}).catch(err)};
 $('delAll').onclick=function(){if(!okOr('Smazat všech '+G.n+' '+fotek(G.n)+' z galerie „'+G.name+'“? Pak můžete nahrát správné.',arguments.callee,this,arguments))return;
   api('t_remove',{id:G.id,kind:'p',names:G.photos.map(function(p){return p.n})}).then(function(r){if(r.ok){show(r.g);toast('Fotky smazány.')}}).catch(err)};
 $('aKill').onclick=function(){if(!okOr('Smazat celou galerii „'+G.name+'“ včetně fotek? Galerie ještě nebyla odeslána klientovi.',arguments.callee,this,arguments))return;
@@ -613,8 +633,6 @@ function dropper(el,inp,cb){el.onclick=function(){inp.click()};inp.onchange=func
   el.ondrop=function(e){e.preventDefault();el.classList.remove('over');dropped(e).then(cb)}}
 function folderBtn(btn,inp,cb){btn.onclick=function(){inp.click()};inp.onchange=function(){var f=[].slice.call(inp.files).filter(function(x){return !/^\./.test(x.name)});cb(f);inp.value=''}}
 dropper($('drop'),$('fin'),function(f){upload(G.id,f,'f').then(function(g){if(g)show(g)})});
-$('invList').onclick=function(e){var b=e.target.closest('[data-inv]');if(!b)return;if(!okOr('Odebrat fakturu '+b.dataset.inv+'?',arguments.callee,this,arguments))return;api('t_remove',{id:G.id,kind:'i',n:b.dataset.inv}).then(function(r){if(r.ok)show(r.g)}).catch(err)};
-dropper($('idrop'),$('iin'),function(f){upload(G.id,f,'i').then(function(g){if(g){show(g);toast('Faktura nahraná.')}})});
 dropper($('adrop'),$('ain'),function(f){upload(G.id,f,'p').then(function(g){if(g)show(g)})});
 var NF=[];function setNF(f){NF=f.filter(function(x){return /^image\/(jpeg|png|webp)$/.test(x.type)||/\.(jpe?g|png|webp)$/i.test(x.name)});var skip=f.length-NF.length;
   $('ndrop').querySelector('b').textContent='Vybráno '+NF.length+' '+fotek(NF.length)+(skip?' (přeskočeno '+skip+' jiných souborů)':'')}
@@ -642,6 +660,12 @@ $('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.
     var id=r.id;if(LINKCAL){api('t_cal_link',{id:LINKCAL,gal:id}).then(function(q){if(q.ok)CE=q.e}).catch(function(){});LINKCAL=null}return (NF.length?upload(id,NF,'p'):Promise.resolve()).then(function(){return det(id)}).then(function(){if(G&&G.n)toast('Galerie je založená. Až budete chtít, klikněte na „Odeslat klientovi k výběru“.')})}).catch(function(e){sb.disabled=false;err(e)})};
 
 
+$('payCh').onclick=function(e){var b=e.target.closest('button');if(!b||!G)return;var v=b.dataset.v===(G.pay||'')?'':b.dataset.v;
+  api('t_update',{id:G.id,pay:v}).then(function(r){if(!r.ok)return toast('Nepodařilo se uložit.');show(r.g);var x=L.filter(function(q){return q.id===G.id})[0];if(x){x.pay=r.g.pay}toast(v?'Platba: '+PAYL[v]:'Stav platby zrušen.')}).catch(err)};
+function saveCons(st){var c={st:st,soc:$('conSoc').checked,web:$('conWeb').checked};if(st==='yes'&&!(G.cons&&G.cons.st==='yes')&&!c.soc&&!c.web){c.soc=c.web=true}
+  api('t_update',{id:G.id,consent:c}).then(function(r){if(!r.ok)return toast('Nepodařilo se uložit.');show(r.g);var x=L.filter(function(q){return q.id===G.id})[0];if(x){x.cons=r.g.cons}toast(st==='yes'?'Souhlas se zveřejněním uložen.':st==='no'?'Uloženo: klient nesouhlasí se zveřejněním.':'Souhlas: neřešeno.')}).catch(err)}
+$('conCh').onclick=function(e){var b=e.target.closest('button');if(b&&G)saveCons(b.dataset.v)};
+$('conSoc').onchange=$('conWeb').onchange=function(){if(G)saveCons('yes')};
 /* ---- dialogy ve stylu AVM (místo okének prohlížeče) ---- */
 function dlg(o){return new Promise(function(res){var D=$('dlg'),I=$('dlgI'),Y=$('dlgY'),N=$('dlgN');
   var t=String(o.msg||''),parts=t.split('\n\n');$('dlgT').textContent=o.title||parts[0];$('dlgM').textContent=o.title?t:parts.slice(1).join('\n\n');$('dlgM').hidden=!$('dlgM').textContent;
