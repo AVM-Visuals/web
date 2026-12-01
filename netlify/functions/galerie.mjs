@@ -46,10 +46,17 @@ function limited(key, max, minutes) {
 // ---- data ----
 const metaKey = (id) => `g/${id}/meta.json`;
 async function loadIndex(c) { return (await S3.getJSON(c, 'sys/index.json')) || { g: [] }; }
-// průběh: 0 připravuje se, 1 záloha, 2 náhledy odeslány, 3 uhrazeno, 4 edit fotek, 5 odesláno klientovi
-const phaseOf = (m) => { let p = typeof m.ph === 'number' ? (m.phv === 2 ? m.ph : (m.ph >= 2 ? m.ph + 1 : m.ph)) : ({ dep: 1, paid: 3, wait: 4 })[m.pay] || 0;
-  if (m.done) p = 5; else if (m.shared && p < 2) p = 2; return p; };
-const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 2; } };
+// průběh (v3): -1 nic, 0 záloha, 1 uhrazeno, 2 odeslání náhledů, 3 výběr klienta, 4 finální edit, 5 odesláno klientovi
+const phaseOf = (m) => {
+  let p;
+  if (typeof m.ph === 'number' && m.phv === 3) p = m.ph;
+  else {
+    let v2 = typeof m.ph === 'number' ? (m.phv === 2 ? m.ph : (m.ph >= 2 ? m.ph + 1 : m.ph)) : ({ dep: 1, paid: 3, wait: 4 })[m.pay] || 0;
+    p = [-1, 0, 2, 1, 3, 5][v2];
+  }
+  if (m.done) p = 5; else { if (m.sent && p < 3) p = 3; else if (m.shared && p < 2) p = 2; }
+  return p; };
+const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 3; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
     req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web } : { st: '' }, created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
@@ -288,7 +295,7 @@ const T = {
     if (b.date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) m.date = String(b.date);
     if (b.mail !== undefined) { const e = str(b.mail, 120); if (!isMail(e)) return { ok: false, error: 'mail' }; m.mail = e; }
     if (b.pay !== undefined && ['none', 'dep', 'paid', 'wait', ''].includes(b.pay)) { m.pay = b.pay; m.payAt = Date.now(); m.payBy = who; }
-    if (b.ph !== undefined) { const v = parseInt(b.ph, 10); if (v >= 0 && v <= 5) { m.ph = v; m.phv = 2; m.phAt = Date.now(); m.phBy = who; } }
+    if (b.ph !== undefined) { const v = parseInt(b.ph, 10); if (v >= -1 && v <= 5) { m.ph = v; m.phv = 3; m.phAt = Date.now(); m.phBy = who; } }
     if (b.total !== undefined) m.total = Math.max(0, Math.min(10_000_000, parseInt(b.total, 10) || 0));
     if (b.consent && typeof b.consent === 'object') { const k = b.consent; m.consent = { st: ['yes', 'no', ''].includes(k.st) ? k.st : '', soc: !!k.soc, web: !!k.web, at: Date.now(), by: who }; }
     await saveMeta(c, m);
@@ -375,7 +382,7 @@ const T = {
   async t_deliver(c, b) {
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m || !(m.finals || []).length) return { ok: false, error: 'no-finals' };
-    m.done = true; m.ph = 5; m.phv = 2; m.deliveredAt = Date.now(); m.reqState = m.reqState === 'pending' ? m.reqState : null; m.reminded = false;
+    m.done = true; m.ph = 5; m.phv = 3; m.deliveredAt = Date.now(); m.reqState = m.reqState === 'pending' ? m.reqState : null; m.reminded = false;
     if ((m.expires || 0) - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; // aspoň 14 dní na stažení
     await saveMeta(c, m);
     const mailed = await mailClient(m, 'Vaše hotové fotky jsou připravené ke stažení',
@@ -444,7 +451,7 @@ const C = {
     if (m.sent) return { ok: false, error: 'sent' };
     await C.c_save(c, b, m);
     if (!selCount(m)) return { ok: false, error: 'empty' };
-    m.sent = true; m.sentAt = Date.now(); m.shared = true;
+    m.sent = true; m.sentAt = Date.now(); m.shared = true; bumpPh(m, 3);
     m.deadline = pragueDate(14); m.dl5 = m.dl0 = false; // termín odevzdání hotových fotek: 14 dní od obdržení výběru
     await saveMeta(c, m);
     const nn = keys(m.notes).filter((k) => m.sel[k]).length;
