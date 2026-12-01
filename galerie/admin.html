@@ -497,7 +497,8 @@ $('sf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('smsg');m.cla
     if(r.ok){setTok(r.token,true);$('meName').textContent=r.email;try{localStorage.setItem('avm-t-name',r.email);localStorage.setItem('avm-t-mail',r.email)}catch(e){}history.replaceState(null,'',location.pathname);toast('Heslo je nastavené.');dash();return}
     m.textContent=r.error==='weak'?'Heslo musí mít aspoň 8 znaků.':'Odkaz už neplatí nebo byl použitý. Pošlete si prosím nový.';m.classList.add('on')}).catch(err)};
 $('logout').onclick=function(){setTok(null);go('vLogin')};
-try{$('meName').textContent=localStorage.getItem('avm-t-mail')||localStorage.getItem('avm-t-name')||''}catch(e){}
+function tokMail(){try{var p=(TK||'').split('.')[0].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(p)))).e||''}catch(e){return ''}}
+try{$('meName').textContent=tokMail()||localStorage.getItem('avm-t-mail')||''}catch(e){}
 function route(){var h=location.hash;
   if(/^#heslo=/.test(h)){SETTOK=decodeURIComponent(h.slice(7));go('vSet');return}
   if(!TK){go('vLogin');return}
