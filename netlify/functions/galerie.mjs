@@ -46,10 +46,13 @@ function limited(key, max, minutes) {
 // ---- data ----
 const metaKey = (id) => `g/${id}/meta.json`;
 async function loadIndex(c) { return (await S3.getJSON(c, 'sys/index.json')) || { g: [] }; }
-const phaseOf = (m) => (typeof m.ph === 'number' ? m.ph : ({ dep: 1, paid: 2, wait: 3 })[m.pay] || (m.done ? 4 : 0));
+// průběh: 0 připravuje se, 1 záloha, 2 náhledy odeslány, 3 uhrazeno, 4 edit fotek, 5 odesláno klientovi
+const phaseOf = (m) => { let p = typeof m.ph === 'number' ? (m.phv === 2 ? m.ph : (m.ph >= 2 ? m.ph + 1 : m.ph)) : ({ dep: 1, paid: 3, wait: 4 })[m.pay] || 0;
+  if (m.done) p = 5; else if (m.shared && p < 2) p = 2; return p; };
+const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 2; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web } : { st: '' }, created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web } : { st: '' }, created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
@@ -271,7 +274,7 @@ const T = {
     if (ix.g.some((x) => x.user === user)) return { ok: false, error: 'user-taken' };
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
     const m = { id: rid(10), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
-      free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days,
+      free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days, total: Math.max(0, parseInt(b.total, 10) || 0),
       created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
@@ -285,7 +288,8 @@ const T = {
     if (b.date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) m.date = String(b.date);
     if (b.mail !== undefined) { const e = str(b.mail, 120); if (!isMail(e)) return { ok: false, error: 'mail' }; m.mail = e; }
     if (b.pay !== undefined && ['none', 'dep', 'paid', 'wait', ''].includes(b.pay)) { m.pay = b.pay; m.payAt = Date.now(); m.payBy = who; }
-    if (b.ph !== undefined) { const v = parseInt(b.ph, 10); if (v >= 0 && v <= 4) { m.ph = v; m.phAt = Date.now(); m.phBy = who; } }
+    if (b.ph !== undefined) { const v = parseInt(b.ph, 10); if (v >= 0 && v <= 5) { m.ph = v; m.phv = 2; m.phAt = Date.now(); m.phBy = who; } }
+    if (b.total !== undefined) m.total = Math.max(0, Math.min(10_000_000, parseInt(b.total, 10) || 0));
     if (b.consent && typeof b.consent === 'object') { const k = b.consent; m.consent = { st: ['yes', 'no', ''].includes(k.st) ? k.st : '', soc: !!k.soc, web: !!k.web, at: Date.now(), by: who }; }
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
@@ -351,7 +355,7 @@ const T = {
     else if (m.expires < Date.now()) m.expires = Date.now() + 7 * DAY;
     const ok = await mailCreds(m);
     if (!ok) return { ok: false, error: 'smtp' };
-    m.shared = true; await saveMeta(c, m);
+    m.shared = true; bumpPh(m, 2); await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
   },
   async t_decide(c, b) {
@@ -371,7 +375,7 @@ const T = {
   async t_deliver(c, b) {
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m || !(m.finals || []).length) return { ok: false, error: 'no-finals' };
-    m.done = true; m.ph = 4; m.deliveredAt = Date.now(); m.reqState = m.reqState === 'pending' ? m.reqState : null; m.reminded = false;
+    m.done = true; m.ph = 5; m.phv = 2; m.deliveredAt = Date.now(); m.reqState = m.reqState === 'pending' ? m.reqState : null; m.reminded = false;
     if ((m.expires || 0) - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; // aspoň 14 dní na stažení
     await saveMeta(c, m);
     const mailed = await mailClient(m, 'Vaše hotové fotky jsou připravené ke stažení',
