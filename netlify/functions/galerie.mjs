@@ -171,8 +171,15 @@ const T = {
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
   },
-  async t_remove(c, b) { // odebrat jednu fotku (náhled nebo hotovou)
+  async t_remove(c, b) { // odebrat fotku / více fotek (náhled), hotovou fotku nebo fakturu
     const m = await S3.getJSON(c, metaKey(str(b.id, 40))), n = fname(b.n);
+    if (m && Array.isArray(b.names) && b.kind === 'p') {
+      const del = new Set(b.names.map(fname).filter(Boolean));
+      m.photos = m.photos.filter((p) => !del.has(p.n)); for (const x of del) { delete m.sel[x]; delete (m.notes || {})[x]; }
+      if (del.size) await S3.delMany(c, [...del].flatMap((x) => [`g/${m.id}/t/${x}`, `g/${m.id}/p/${x}`]));
+      await saveMeta(c, m);
+      return { ok: true, g: teamView(c, m) };
+    }
     if (!m || !n) return { ok: false, error: 'notfound' };
     if (b.kind === 'i') { m.invoices = (m.invoices || []).filter((x) => x.n !== n); await S3.del(c, `g/${m.id}/i/${n}`); }
     else if (b.kind === 'f') { m.finals = (m.finals || []).filter((x) => x !== n); await S3.del(c, `g/${m.id}/f/${n}`); }
@@ -217,6 +224,16 @@ const T = {
         `Přihlašovací jméno: ${m.user}`, `Galerie je dostupná do ${fmtDate(m.expires)}. Stáhněte si prosím fotky do té doby.`,
         'Pokud byste si chtěli ještě některou fotku z focení dokoupit, označte ji v galerii plusem a pošlete nám žádost.']);
     return { ok: true, mailed, g: teamView(c, m) };
+  },
+  async t_delete(c, b) { // smazat celou galerii – jen dokud nebyla odeslána klientovi
+    const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
+    if (!m) return { ok: false, error: 'notfound' };
+    if (m.shared) return { ok: false, error: 'shared' };
+    const objs = await S3.list(c, `g/${m.id}/`);
+    if (objs.length) await S3.delMany(c, objs.map((o) => o.key));
+    const ix = await loadIndex(c); ix.g = ix.g.filter((x) => x.id !== m.id);
+    await S3.putJSON(c, 'sys/index.json', ix);
+    return { ok: true };
   },
   async t_purge(c, b) { // uvolnit místo: smazat fotky, evidence zůstává
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
@@ -308,7 +325,7 @@ export default async (req, context) => {
       const t = (await S3.getJSON(c, 'sys/team.json')) || {};
       if (!member || !checkPw(str(b.pass, 200), t[email])) return fail(401, 'login');
       const exp = Date.now() + (b.keep ? 365 * DAY : 12 * 3600e3);
-      return json(200, { ok: true, token: sign({ k: 't', e: email, v: t[email].salt.slice(0, 8), exp }), name: member.name, role: member.role });
+      return json(200, { ok: true, token: sign({ k: 't', e: email, v: t[email].salt.slice(0, 8), exp }), name: member.name, email, role: member.role });
     }
     if (a === 't_reset') { // odkaz na nastavení hesla e-mailem
       if (limited('r' + ip, 5, 30)) return fail(429, 'rate');
@@ -332,7 +349,7 @@ export default async (req, context) => {
       if ((t[tk.e]?.salt?.slice(0, 8) || '-') !== tk.v) return fail(401, 'used');
       t[tk.e] = hashPw(pw); await S3.putJSON(c, 'sys/team.json', t);
       const m = TEAM.find((x) => x.email === tk.e);
-      return json(200, { ok: true, token: sign({ k: 't', e: tk.e, v: t[tk.e].salt.slice(0, 8), exp: Date.now() + 365 * DAY }), name: m.name, role: m.role });
+      return json(200, { ok: true, token: sign({ k: 't', e: tk.e, v: t[tk.e].salt.slice(0, 8), exp: Date.now() + 365 * DAY }), name: m.name, email: tk.e, role: m.role });
     }
     const tk = verify((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
     if (!tk) return fail(401, 'auth');
