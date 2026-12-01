@@ -246,6 +246,12 @@ const T = {
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
   },
+  async t_preview(c, b) { // náhled galerie očima klienta (nic se neukládá)
+    const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
+    if (!m) return { ok: false, err: 'missing' };
+    if (m.purged) return { ok: false, err: 'purged' };
+    return { ok: true, token: sign({ k: 'c', id: m.id, pv: 1, exp: Date.now() + 3 * 3600e3 }) };
+  },
   async t_usage(c) {
     const objs = await S3.list(c, 'g/');
     const per = {}; let total = 0;
@@ -362,6 +368,12 @@ export default async (req, context) => {
     if (a.startsWith('c_') && C[a]) {
       if (tk.k !== 'c') return fail(401, 'auth');
       const m = await S3.getJSON(c, metaKey(tk.id));
+      if (tk.pv) { // náhled pro tým: jen čtení, nic se neukládá ani neodesílá
+        if (!m || m.purged) return fail(401, 'auth');
+        if (a !== 'c_get') return json(200, { ok: true, preview: true });
+        if (!m.expires) m.expires = Date.now() + (m.days || 30) * DAY;
+        return json(200, { ok: true, preview: true, g: clientView(c, m) });
+      }
       if (!m || !m.shared || !m.expires || m.expires < Date.now() || m.purged) return fail(401, 'auth');
       return json(200, await C[a](c, b, m));
     }

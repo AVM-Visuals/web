@@ -224,12 +224,18 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 <script src="zip.js"></script>
 <script>
 (function(){
-var TK=null;try{TK=sessionStorage.getItem('avm-c')}catch(e){}
-if(!TK){location.replace('index.html');return}
+var PV=/[?&]nahled\b/.test(location.search),TK=null;
+if(PV){var mh=location.hash.match(/t=([^&]+)/);try{if(mh){sessionStorage.setItem('avm-pv',mh[1]);history.replaceState(null,'',location.pathname+location.search)}TK=sessionStorage.getItem('avm-pv')}catch(e){TK=mh&&mh[1]}}
+else{try{TK=sessionStorage.getItem('avm-c')}catch(e){}}
+if(!TK){location.replace(PV?'admin.html':'index.html');return}
 function $(id){return document.getElementById(id)}
-function api(a,b){return fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TK},body:JSON.stringify(Object.assign({a:a},b||{}))}).then(function(r){
-  if(r.status===401){try{sessionStorage.removeItem('avm-c')}catch(e){}location.replace('index.html');throw new Error('auth')}return r.json()})}
-$('logout').onclick=function(){try{sessionStorage.removeItem('avm-c')}catch(e){}};
+function api(a,b){if(PV&&a!=='c_get'){if(a!=='c_save')setTimeout(function(){['md','rq'].forEach(function(x){var e=$(x);if(e)e.classList.remove('on')});toast('Tohle je jen náhled – klientovi se po kliknutí výběr opravdu odešle.')},30);return Promise.resolve({ok:false,preview:true})}return fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TK},body:JSON.stringify(Object.assign({a:a},b||{}))}).then(function(r){
+  if(r.status===401){if(PV){try{sessionStorage.removeItem('avm-pv')}catch(e){}document.body.innerHTML='<p style="padding:60px 20px;text-align:center;font-family:sans-serif">Náhled vypršel. Otevřete ho znovu ve správě galerií.</p>';throw new Error('auth')}try{sessionStorage.removeItem('avm-c')}catch(e){}location.replace('index.html');throw new Error('auth')}return r.json()})}
+if(PV){var pb=document.createElement('div');pb.id='pvbar';pb.innerHTML='<b>👁 NÁHLED PRO TÝM</b> – takhle galerii uvidí klient. Nic se neukládá ani neodesílá. <a href="#" id="pvx">Zavřít náhled</a>';document.body.insertBefore(pb,document.body.firstChild);
+  var ps=document.createElement('style');ps.textContent='#pvbar{position:sticky;top:0;z-index:999;background:#B78E2E;color:#fff;text-align:center;font:500 13.5px/1.4 Montserrat,sans-serif;padding:9px 14px}#pvbar a{color:#fff;font-weight:700;margin-left:8px;text-decoration:underline}';document.head.appendChild(ps);
+  $('pvx').onclick=function(e){e.preventDefault();try{sessionStorage.removeItem('avm-pv')}catch(x){}window.close();setTimeout(function(){location.href='admin.html'},150)};
+  $('logout').href='admin.html';}
+$('logout').onclick=function(){try{sessionStorage.removeItem(PV?'avm-pv':'avm-c')}catch(e){}};
 var FREE=0,PRICE=0,N=0,P=[],G=null;
 var ph=[],st={sel:{},note:{},sent:false,req:{},reqState:null,done:false};
 var grid=$('grid'),filt='all',cur=0;

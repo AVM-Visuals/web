@@ -235,6 +235,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
       <ul class="steps" id="dSteps"></ul>
       <div class="acts">
         <button class="b1" id="aSend">Odeslat klientovi k výběru</button>
+        <button class="b2" id="aPrev">👁 Náhled pro klienta</button>
         <button class="b2" id="aCred">Přihlašovací údaje pro klienta</button>
         <button class="b2" id="aExt">Prodloužit přístup o 7 dní</button>
         <button class="b3" id="aDel">Smazat náhledy a uvolnit místo</button>
@@ -348,7 +349,7 @@ function show(g){G=g;var byN={};g.photos.forEach(function(p){byN[p.n]=p});
   $('dKind').textContent=g.kind;$('dName').textContent=g.name;$('dUser').textContent=g.user;$('dPass').textContent=g.pass;$('dMail').textContent=g.mail||'–';
   $('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dDate').textContent=ddate(g.date);$('dDl').value=g.deadline||'';var noDl=!g.deadline&&g.st<2;$('dDl').hidden=noDl;$('dDlT').textContent=noDl?'14 dní od výběru':'';
   $('dExp').textContent=g.shared&&g.expires?dstr(g.expires)+(g.expires<Date.now()?' (ukončen)':''):'po odeslání '+g.days+' dní';
-  $('aSend').hidden=g.shared||g.purged;$('aSend').disabled=!g.n;$('aCred').hidden=!g.shared||g.purged;$('aExt').hidden=!g.shared||g.purged;$('aDel').hidden=g.purged||!g.n;
+  $('aPrev').hidden=g.purged||!g.n;$('aSend').hidden=g.shared||g.purged;$('aSend').disabled=!g.n;$('aCred').hidden=!g.shared||g.purged;$('aExt').hidden=!g.shared||g.purged;$('aDel').hidden=g.purged||!g.n;
   $('dSize').textContent=g.purged?'Náhledy jsou smazané, evidence zůstává.':(USE&&USE.per[g.id]?'Galerie zabírá '+mb(USE.per[g.id])+'.':'');
   var S=['Fotky nahrány','Odesláno klientovi k výběru','Klient odeslal výběr','Hotové fotky odeslány'],lvl=g.st===0&&g.n?0:g.st;if(!g.n)lvl=-1;
   $('dSteps').innerHTML=S.map(function(t,k){var c=k<=lvl?'ok':(k===lvl+1?'now':'');return '<li class="'+c+'"><i>'+(k<=lvl?'✓':'')+'</i>'+t+'</li>'}).join('');
@@ -388,6 +389,8 @@ $('vDet').addEventListener('click',function(e){var b=e.target.closest('.rm');if(
   if(!confirm('Odebrat fotku '+n+(b.dataset.rm==='f'?' z hotových fotek?':' z galerie?')))return;
   api('t_remove',{id:G.id,kind:b.dataset.rm,n:n}).then(function(r){if(r.ok)show(r.g)}).catch(err)});
 document.querySelectorAll('.copy[data-c]').forEach(function(b){b.onclick=function(){var t=G[b.dataset.c];clip(t);toast('Zkopírováno: '+t)}});
+$('aPrev').onclick=function(){var w=window.open('about:blank','_blank');
+  api('t_preview',{id:G.id}).then(function(r){if(!r.ok){if(w)w.close();return toast('Náhled se nepodařilo otevřít.')}var u='galerie.html?nahled#t='+r.token;if(w)w.location.href=u;else location.href=u}).catch(function(){if(w)w.close();toast('Náhled se nepodařilo otevřít.')})};
 $('dGen').onclick=function(){if(!confirm('Vygenerovat nové heslo pro „'+G.name+'“? Staré heslo přestane platit.'))return;var p=pw();
   api('t_update',{id:G.id,newPass:p}).then(function(r){if(!r.ok)return err();show(r.g);clip(p);toast('Nové heslo '+p+' je zkopírované. Pošlete ho klientovi přes „Přihlašovací údaje pro klienta“.')}).catch(err)};
 $('aLr').onclick=function(){var t=G.selList.map(base).join(', ');clip(t);toast('Zkopírováno '+G.selList.length+' názvů – v Lightroomu je vložte do filtru Text (Název souboru, Obsahuje).')};
