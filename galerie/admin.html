@@ -421,7 +421,7 @@ var NF=[];dropper($('ndrop'),$('nin'),function(f){NF=[].slice.call(f);$('ndrop')
 var userEdited=false;
 function slug(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/ /g,'_')}
 function autoUser(){if(userEdited)return;var f=$('nf'),n=slug(f.name.value),d=f.date.value.split('-');
-  f.user.value=n?(n+(d.length===3?'-'+d[2]+d[1]+d[0]:'')):''}
+  f.user.value=n?(n+(d.length===3?'_'+d[2]+d[1]+d[0]:'')):''}
 $('nf').name.oninput=autoUser;$('nf').date.onchange=autoUser;
 $('newBtn').onclick=function(){$('nf').reset();NF=[];userEdited=false;var t=new Date();$('nf').date.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');go('vNew')};
 $('gen').onclick=function(){$('nf').pass.value=pw()};
