@@ -306,15 +306,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .chip.ok{background:#dcecdc;border-color:#b9d8bd;color:#2f6b3a}
 #tG td:nth-child(4){width:62%}
 .so{cursor:pointer;user-select:none;white-space:nowrap}.so:hover{color:var(--gold)}.so.on{color:var(--text)}.so.on::after{content:' ↓';color:var(--gold)}.so.on.up::after{content:' ↑'}
-.sorth{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sortl{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sorth{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sorts{margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.sol{color:var(--muted);opacity:.7}
+.sortl{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .sortl select{margin:0;width:auto;padding:5px 28px 5px 10px;font-size:13px;letter-spacing:0;text-transform:none;border-radius:999px;font-weight:500}
 .sortd{border:1px solid var(--line);background:#fff;border-radius:50%;width:30px;height:30px;color:var(--text2);font-size:14px}
 .stp .l.pvh i{opacity:0}.stp .l.pvh{transition:background .15s}.stp .d{transition:transform .12s,background .15s}.stp .d.hov{transform:scale(1.35);box-shadow:0 0 0 4px rgba(183,142,46,.25)}.labs span.pvl{font-weight:700}
 .stw{--dw:26px;padding:0 20px}.big .stw{--dw:30px;padding:0 34px}
 .stw .stp .d:not(.fin){margin:0 4px}.stw .labs span,.stw .labs span:first-child,.stw .labs span:last-child{transform:translateX(-50%);text-align:center}
 .stp .d.fin{margin:0}
-@media (max-width:640px){#tG td:nth-child(4){width:auto!important}.stw{padding:0 14px}.big .stw{padding:0 22px}
- .labs{font-size:9.5px;height:26px}.labs span{white-space:normal;width:58px;line-height:1.1}.big .labs{height:28px}
+.labs em{font-style:normal}.labs .ls{display:none}
+@media (max-width:640px){#tG td:nth-child(4){width:auto!important;padding-left:4px;padding-right:4px}#tG td{padding-left:8px;padding-right:8px}.tbl{padding:2px 0}
+ .stw{--dw:22px;padding:0 16px}.big .stw{--dw:26px;padding:0 16px}.stw .stp .d:not(.fin){margin:0 2px}.stp .d{width:18px;height:18px}.stp .fin{width:22px;height:22px}.big .stp .d{width:20px;height:20px}.big .stp .fin{width:26px;height:26px}
+ .labs{font-size:10px;height:16px}.labs span{white-space:nowrap}.labs .lf{display:none}.labs .ls{display:inline}
  .sortl span{display:none}}
 @media (max-width:1180px){.htitle{display:none}.sortl{font-size:0;gap:0}.sortl select{font-size:12.5px}.sorth{gap:6px}}
 @media (max-width:1024px){.me .nm{display:none}}
@@ -361,7 +364,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
   <div class="card stor" id="stor"><div><b>Úložiště</b> <span id="storT">…</span></div><div class="bar2"><i id="storB"></i></div></div>
   <div class="tabs"><button class="t on" data-t="g">Galerie</button><button class="t" data-t="c">Kalendář</button><button class="t" data-t="m">Tým</button><button class="b1" id="newBtn">+ Nová galerie</button></div>
-  <div class="card tbl" id="tG"><table><thead><tr><th class="so" data-s="date">Datum focení</th><th class="so" data-s="name">Klient</th><th class="so" data-s="n">Fotek</th><th><div class="sorth"><span class="so" data-s="ph">Průběh</span><label class="sortl"><span>Řadit podle</span> <select id="sortSel"><option value="date">datum focení</option><option value="total">cena celkem</option><option value="ph">fáze průběhu</option><option value="deadline">termín odevzdání</option><option value="expires">přístup do</option><option value="delivered">odeslání hotových fotek</option><option value="purged">smazání náhledů</option><option value="name">jméno klienta</option><option value="n">počet fotek</option><option value="size">velikost galerie</option></select></label><button class="sortd" id="sortDir" title="Obrátit pořadí">↓</button></div></th></tr></thead><tbody id="rows"></tbody></table><p class="empty2" id="noRows" style="padding:14px" hidden>Zatím tu není žádná galerie. Založte první tlačítkem „+ Nová galerie“.</p></div>
+  <div class="card tbl" id="tG"><table><thead><tr><th class="so" data-s="date">Datum focení</th><th class="so" data-s="name">Klient</th><th class="so" data-s="n">Fotky</th><th><div class="sorth"><span class="so" data-s="ph">Průběh</span><span class="sorts"><span class="sol">Řadit:</span><span class="so" data-s="total">Cena</span><span class="so" data-s="deadline">Termín</span><span class="so" data-s="expires">Přístup</span><span class="so" data-s="delivered">Odesláno</span><span class="so" data-s="size">Velikost</span></span></div></th></tr></thead><tbody id="rows"></tbody></table><p class="empty2" id="noRows" style="padding:14px" hidden>Zatím tu není žádná galerie. Založte první tlačítkem „+ Nová galerie“.</p></div>
   <div class="card team" id="tM" hidden></div>
   <div id="tC" hidden>
     <div class="cal2">
@@ -531,7 +534,7 @@ function stepper(ph,id,big,g){ph=Math.max(0,ph);var h='<div class="stw"><div cla
   h+='<button class="d'+(i===PL?' fin':'')+(on?' on':'')+(i===ph&&i<PL?' cur':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<PL?'background:'+PHC[i]:'')+'">'+(i===PL?'✓':'')+'</button>';
   if(i<PL){var nc=PHC[i],seg='';if(i<ph)seg='<i style="width:100%;background:'+nc+'"></i>';else if(i===ph)seg='<i style="background:repeating-linear-gradient(135deg,'+nc+' 0 6px,'+nc+'66 6px 12px)"></i>';h+='<span class="l'+(i===ph?' run':'')+'">'+seg+'</span>'}}
   h+='</div>';
-  var PS=big?PH:['Připravujeme','Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:calc(var(--dw)/2 + '+i+' * (100% - var(--dw)) / '+PL+')';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+n+'</b>':n)+'</span>'}).join('')+'</div></div>';
+  var PS=big?PH:['Připravujeme','Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'],SH=['Příprava','Záloha','Foceno','Náhledy','Výběr','Edit','Hotovo'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:calc(var(--dw)/2 + '+i+' * (100% - var(--dw)) / '+PL+')',t='<em class="lf">'+n+'</em><em class="ls">'+SH[i]+'</em>';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+t+'</b>':t)+'</span>'}).join('')+'</div></div>';
   var rc=PHC[ph];h+='<div class="now"><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>';return h}
 function setPh(id,ph){api('t_update',{id:id,ph:ph}).then(function(r){if(!r.ok)return toast('Nepodařilo se uložit.');var x=L.filter(function(q){return q.id===id})[0];if(x)x.ph=r.g.ph;if(G&&G.id===id)show(r.g);rows();toast('Průběh: '+phName(ph))}).catch(err)}
 document.addEventListener('click',function(e){var d=e.target.closest('.stp .d');if(!d)return;e.preventDefault();e.stopPropagation();var id=d.dataset.id||(G&&G.id),ph=+d.dataset.ph;
@@ -567,7 +570,7 @@ function rows(){sortL();var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'
   $('rows').innerHTML=h;$('noRows').hidden=!!L.length;$('sA').textContent=L.filter(function(g){return !g.purged&&!(g.shared&&g.expires<Date.now())}).length;
   $('sW').textContent=L.filter(function(g){return !g.purged&&g.st===1}).length;$('sE').textContent=L.filter(function(g){return !g.purged&&(g.st===2||g.req)}).length;
   $('sP').textContent=fmt(L.filter(function(g){return g.st>=2&&!g.purged}).reduce(function(a,g){return a+g.extra},0))}
-document.querySelectorAll('#tG .so').forEach(function(e){e.onclick=function(){setSort(e.dataset.s,true)}});$('sortSel').onchange=function(){setSort(this.value,false)};$('sortDir').onclick=function(){SORT.up=!SORT.up;try{localStorage.setItem('avm-sort',JSON.stringify(SORT))}catch(e){}rows()};
+document.querySelectorAll('#tG .so').forEach(function(e){e.onclick=function(){setSort(e.dataset.s,true)}});
 $('rows').onclick=function(e){var r=e.target.closest('tr');if(r)det(r.dataset.id)};
 document.querySelectorAll('.tabs .t').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs .t').forEach(function(x){x.classList.remove('on')});b.classList.add('on');$('tG').hidden=b.dataset.t!=='g';$('tM').hidden=b.dataset.t!=='m';$('tC').hidden=b.dataset.t!=='c';$('newBtn').hidden=b.dataset.t==='c';if(b.dataset.t==='m')team();if(b.dataset.t==='c'){calDraw();loadCal()}}});
 function team(){api('t_team').then(function(r){if(!r.ok)return;$('tM').innerHTML=r.team.map(function(m){return '<div class="tm"><div class="av">'+esc(m.name[0])+'</div><div><b>'+esc(m.name)+'</b><small style="display:block;color:var(--muted);font-size:12.5px">'+esc(m.email)+'</small></div><div class="r">'+esc(m.role)+(m.active?'':' · ještě nemá heslo')+'</div><button class="b2 tpw" data-e="'+esc(m.email)+'" style="margin-left:12px;padding:7px 14px;font-size:13px">Poslat odkaz na heslo</button></div>'}).join('')+'<p class="empty2" style="padding:10px 14px">Nového člena týmu přidá Claude na požádání.</p>';
