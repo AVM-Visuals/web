@@ -321,6 +321,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .sortl span{display:none}}
 @media (max-width:1180px){.htitle{display:none}.sortl{font-size:0;gap:0}.sortl select{font-size:12.5px}.sorth{gap:6px}}
 @media (max-width:1024px){.me .nm{display:none}}
+@media (min-width:641px) and (max-width:1100px){
+ #tG table{min-width:0}#tG thead tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;padding:6px 8px;border-bottom:1px solid var(--line)}#tG th{border:0;padding:6px 6px}
+ #tG th:nth-child(4){flex:1 1 auto}#tG th:nth-child(4) .sorth{gap:16px}
+ #tG tbody tr{display:grid;grid-template-columns:120px 1fr auto;align-items:center;border-bottom:1px solid var(--line)}#tG tbody tr:last-child{border:0}
+ #tG td{border:0;padding:12px 10px 6px}#tG td:nth-child(3){text-align:right}#tG td:nth-child(3) small{display:inline;margin-left:6px}
+ #tG td:nth-child(4){grid-column:1/-1;width:auto!important;padding:4px 10px 14px}
+}
 </style></head>
 <body>
 <header>
