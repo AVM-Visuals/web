@@ -29,10 +29,12 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .tabs button.on{background:var(--text);border-color:var(--text);color:#fff}
 .hint{font-size:13.5px;color:var(--text2);margin-left:auto}
 .hint b{color:var(--gold);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e4dccf;cursor:zoom-in;box-shadow:0 2px 10px rgba(60,45,25,.08);outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
+.grid{display:flex;flex-wrap:wrap;gap:10px;--h:230px}.grid::after{content:'';flex-grow:999999}
+.grid[data-z=s]{--h:150px}.grid[data-z=l]{--h:380px}
+.grid .ph{flex:var(--r,1.5) 1 calc(var(--r,1.5) * var(--h));aspect-ratio:var(--r,1.5);min-width:0}
+.grid .ph img{height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.grid .ph{position:relative;border-radius:10px;overflow:hidden;background:#e4dccf;cursor:zoom-in;box-shadow:0 2px 10px rgba(60,45,25,.08);outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
 .ph.sel{outline-color:var(--gold2)}
-.ph img{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.ph img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .wm span{font:600 clamp(26px,4vw,40px)/1 Teko,Montserrat,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.42);text-shadow:0 1px 6px rgba(0,0,0,.25);transform:rotate(-24deg);text-align:center}
 .wm small{display:block;font:300 11px Montserrat,sans-serif;letter-spacing:.5em;margin-top:2px}
@@ -140,7 +142,7 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 @media (max-width:640px){
   .lock{flex-wrap:wrap}.lock .ic{display:none}.lock button,.lock .demolink{margin-left:0}.tabs{gap:6px}.tabs button{padding:7px 11px;font-size:13px;white-space:nowrap}.ph .rtag{top:auto;bottom:40px;font-size:10.5px}
   header{height:64px;gap:10px}.logo{gap:7px}.logo img{height:16px}.logo i{height:26px}.logo b{font-size:10.5px;letter-spacing:.3em}.who .n{font-size:22px}.who .s{font-size:11px}.out{padding:5px 11px}
-  .grid{grid-template-columns:1fr 1fr;gap:8px}.nbtn{height:36px;min-width:36px;padding:0;left:6px;top:6px}.ph:hover .nbtn span{display:none}.ph{border-radius:8px}.heart{width:36px;height:36px;right:6px;top:6px}
+  .grid{gap:6px;--h:150px}.grid[data-z=s]{--h:92px}.grid[data-z=l]{--h:900px}.nbtn{height:36px;min-width:36px;padding:0;left:6px;top:6px}.ph:hover .nbtn span{display:none}.ph{border-radius:8px}.heart{width:36px;height:36px;right:6px;top:6px}
   .hint{margin-left:0;width:100%}
   .bar .in{gap:4px 18px;padding-top:10px;padding-bottom:12px}.bar .k{font-size:10.5px}.bar .v b{font-size:19px}.bar .calc{order:3;width:auto;font-size:12px;align-self:flex-end;padding-bottom:3px}.go{order:4;width:100%;margin:8px 0 0;padding:12px 18px;font-size:14.5px}
   .wrap{padding-bottom:170px}
@@ -158,6 +160,9 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 .mi .mn{position:absolute;left:4px;bottom:4px;font-size:10px;color:#fff;background:rgba(20,18,16,.5);border-radius:5px;padding:1px 5px}
 @media (max-width:640px){.mi{width:76px;height:76px}.msh{font-size:12.5px}}
 #barPick .in>div:first-child{cursor:pointer}
+.gsz{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;gap:2px}
+.gsz button{border:0;background:none;border-radius:999px;width:34px;height:30px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.gsz button.on{background:var(--text);color:#fff}.gsz svg{width:16px;height:16px}
 </style></head>
 <body>
 <header>
@@ -170,7 +175,7 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 <div class="wrap">
   <div class="loading" id="loading">Načítám fotky…</div>
   <div class="intro">
-    <div class="tabs"><button class="on" data-f="all">Všechny (<span id="cA">0</span>)</button><button data-f="sel">Vybrané (<span id="cS">0</span>)</button><button data-f="un" id="tUn" hidden>Nevybrané (<span id="cU">0</span>)</button></div>
+    <div class="tabs"><button class="on" data-f="all">Všechny (<span id="cA">0</span>)</button><button data-f="sel">Vybrané (<span id="cS">0</span>)</button><button data-f="un" id="tUn" hidden>Nevybrané (<span id="cU">0</span>)</button></div><div class="gsz" id="gsz" aria-label="Velikost náhledů"><button data-z="s" title="Malé náhledy" aria-label="Malé náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/></svg></button><button data-z="m" title="Střední náhledy" aria-label="Střední náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="7" height="7" rx="1.5"/><rect x="0" y="9" width="7" height="7" rx="1.5"/><rect x="9" y="0" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg></button><button data-z="l" title="Velké náhledy" aria-label="Velké náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="16" height="16" rx="2.5"/></svg></button></div>
     <div class="hint" id="hintPick">Srdíčkem vyberte fotky, které Vám zašleme <b>k finální úpravě</b>. Tužkou napíšete, co na fotce upravit. <span id="priceHint"></span></div>
   </div>
   <div class="lock" id="lock" hidden></div>
@@ -245,7 +250,7 @@ function $(id){return document.getElementById(id)}
 function api(a,b){if(PV&&a!=='c_get'){if(a!=='c_save')setTimeout(function(){['md','rq'].forEach(function(x){var e=$(x);if(e)e.classList.remove('on')});toast('Tohle je jen náhled – klientovi se po kliknutí výběr opravdu odešle.')},30);return Promise.resolve({ok:false,preview:true})}return fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TK},body:JSON.stringify(Object.assign({a:a},b||{}))}).then(function(r){
   if(r.status===401){if(PV){try{sessionStorage.removeItem('avm-pv')}catch(e){}document.body.innerHTML='<p style="padding:60px 20px;text-align:center;font-family:sans-serif">Náhled vypršel. Otevřete ho znovu ve správě galerií.</p>';throw new Error('auth')}try{sessionStorage.removeItem('avm-c')}catch(e){}location.replace('index.html');throw new Error('auth')}return r.json()})}
 if(PV){var pb=document.createElement('div');pb.id='pvbar';pb.innerHTML='<b>👁 NÁHLED PRO TÝM</b> – takhle galerii uvidí klient. Nic se neukládá ani neodesílá. <a href="#" id="pvx">Zavřít náhled</a>';document.body.insertBefore(pb,document.body.firstChild);
-  var ps=document.createElement('style');ps.textContent='#pvbar{position:sticky;top:0;z-index:999;background:#B78E2E;color:#fff;text-align:center;font:500 13.5px/1.4 Montserrat,sans-serif;padding:9px 14px}#pvbar a{color:#fff;font-weight:700;margin-left:8px;text-decoration:underline}';document.head.appendChild(ps);
+  var ps=document.createElement('style');ps.textContent='#pvbar{position:sticky;top:0;z-index:40;background:#B78E2E;color:#fff;text-align:center;font:500 13.5px/1.4 Montserrat,sans-serif;padding:9px 14px}#pvbar a{color:#fff;font-weight:700;margin-left:8px;text-decoration:underline}';document.head.appendChild(ps);
   $('pvx').onclick=function(e){e.preventDefault();try{sessionStorage.removeItem('avm-pv')}catch(x){}window.close();setTimeout(function(){location.href='admin.html'},150)};
   $('logout').href='admin.html';}
 $('logout').onclick=function(){try{sessionStorage.removeItem(PV?'avm-pv':'avm-c')}catch(e){}};
@@ -284,9 +289,9 @@ function load(g){
   $('cA').textContent=N;$('loading').style.display='none';
   grid.innerHTML='';ph=[];
   P.forEach(function(p,i){
-    var d=document.createElement('div');d.className='ph';d.dataset.i=i;
+    var d=document.createElement('div');d.className='ph';d.dataset.i=i;if(p.w&&p.h)d.style.setProperty('--r',(p.w/p.h).toFixed(4));
     d.innerHTML='<img alt="'+esc(p.n)+'"><button class="nbtn" aria-label="Poznámka k úpravě">'+PEN+'<span>Poznámka k úpravě</span></button><button class="heart" aria-label="Vybrat">'+HEART+'</button><div class="num">'+esc(name(i))+'</div><span class="rtag">Žádost o doplnění</span>';
-    var im=d.querySelector('img');im.dataset.src=p.t;im.onload=function(){im.classList.add('ld')};
+    var im=d.querySelector('img');im.dataset.src=p.t;im.onload=function(){im.classList.add('ld');if(!(p.w&&p.h)&&im.naturalWidth)d.style.setProperty('--r',(im.naturalWidth/im.naturalHeight).toFixed(4))};
     im.onerror=function(){if(im.dataset.r)return;im.dataset.r=1;setTimeout(function(){im.src=im.dataset.src},1500)};
     grid.appendChild(d);ph.push(d);if(IO)IO.observe(d);else im.src=p.t});
   MSK='';
@@ -325,6 +330,8 @@ function toggle(i){var k=S(i);
   st.sel[k]=!st.sel[k];if(!st.sel[k])delete st.sel[k];save();refresh();
   if(lb.classList.contains('on')){if(lbSel&&!st.sel[k]&&i===cur){var v=vis();if(!v.length){close();toast('Výběr je prázdný.');return}cur=v[Math.min(pv,v.length-1)]}lbShow()}}
 grid.addEventListener('click',function(e){var d=e.target.closest('.ph');if(!d)return;var i=+d.dataset.i;if(e.target.closest('.heart')){toggle(i);return}if(e.target.closest('.nbtn')){openNote(i);return}open(i)});
+(function(){var z='m';try{z=localStorage.getItem('avm-gz')||'m'}catch(e){}function setZ(v){z=v;grid.dataset.z=v;document.querySelectorAll('#gsz button').forEach(function(b){b.classList.toggle('on',b.dataset.z===v)});try{localStorage.setItem('avm-gz',v)}catch(e){}}
+  setZ(z);$('gsz').onclick=function(e){var b=e.target.closest('button');if(b)setZ(b.dataset.z)}})();
 $('msr').addEventListener('click',function(e){var m=e.target.closest('.mi');if(!m)return;var i=+m.dataset.i;if(e.target.closest('.mx')){toggle(i);return}open(i,true)});
 $('msAll').onclick=function(){var b=document.querySelector('.tabs button[data-f=sel]');if(b)b.click()};
 document.querySelector('#barPick .in>div').onclick=function(){if(!cnt())return;var m=$('mysel');if(filt==='sel')return scrollTo({top:0,behavior:'smooth'});m.scrollIntoView({behavior:'smooth',block:'start'})};

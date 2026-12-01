@@ -424,7 +424,7 @@ function team(){api('t_team').then(function(r){if(!r.ok)return;$('tM').innerHTML
 /* ---- detail ---- */
 function det(id){history.replaceState(null,'',location.pathname+'#g='+id);return api('t_get',{id:id}).then(function(r){if(!r.ok){toast('Galerie nenalezena.');return dash()}show(r.g);go('vDet')}).catch(err)}
 function tile(src,n,note,rm){return '<div class="ph"><img src="'+esc(src)+'" alt="" loading="lazy">'+(note?'<div class="nt"><b>Poznámka:</b> '+esc(note)+'</div>':'')+'<div class="num">'+esc(base(n))+'</div>'+(rm?'<button class="rm" data-rm="'+rm+'" data-n="'+esc(n)+'" title="Odebrat">×</button>':'')+'</div>'}
-function show(g){G=g;var byN={};g.photos.forEach(function(p){byN[p.n]=p});
+function show(g){G=g;setTimeout(function(){backfill(g)},1500);var byN={};g.photos.forEach(function(p){byN[p.n]=p});
   $('dKind').textContent=g.kind;$('dName').textContent=g.name;$('dUser').textContent=g.user;$('dPass').textContent=g.pass;$('dMail').textContent=g.mail||'–';
   $('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dDate').textContent=ddate(g.date);$('dDl').value=g.deadline||'';var noDl=!g.deadline&&g.st<2;$('dDl').hidden=noDl;$('dDlT').textContent=noDl?'14 dní od výběru':'';
   $('dExp').textContent=g.shared&&g.expires?dstr(g.expires)+(g.expires<Date.now()?' (ukončen)':''):'po odeslání '+g.days+' dní';
@@ -500,6 +500,10 @@ function decode(file){
   return viaImg();
   function viaImg(){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error('decode'))};im.src=u})}
 }
+var BF={};function backfill(g){if(!g||g.purged||BF[g.id])return;var miss=(g.photos||[]).filter(function(p){return p.t&&!p.w});if(!miss.length)return;BF[g.id]=1;
+  var D={},k=0,run=0,sent=0;function flush(f){var ks=Object.keys(D);if(!ks.length||(!f&&ks.length<40))return;var d=D;D={};api('t_dims',{id:g.id,dims:d}).catch(function(){})}
+  function next(){if(k>=miss.length){if(!run)flush(true);return}var p=miss[k++];run++;var im=new Image();im.onload=im.onerror=function(){if(im.naturalWidth)D[p.n]=[im.naturalWidth,im.naturalHeight];run--;flush(false);next();if(k>=miss.length&&!run)flush(true)};im.src=p.t}
+  for(var j=0;j<4;j++)next()}
 function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
   if(wm&&LOGO.naturalWidth){var m=Math.min(w,h),lw=Math.round(m*.5),lh=Math.round(lw*LOGO.naturalHeight/LOGO.naturalWidth);
@@ -510,15 +514,15 @@ function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;
 function upload(id,files,kind){
   files=[].slice.call(files).filter(function(f){return kind==='i'?(/^(application\/pdf|image\/)/.test(f.type)||/\.(pdf|jpe?g|png|heic)$/i.test(f.name)):kind==='f'?/^image\//.test(f.type)||/\.(jpe?g|png|webp|tiff?|heic)$/i.test(f.name):/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)});
   if(!files.length){toast(kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
-  var done=0,failed=[],last=null,N=files.length,label=kind==='i'?'Nahrávám fakturu':kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
+  var DIM={},done=0,failed=[],last=null,N=files.length,label=kind==='i'?'Nahrávám fakturu':kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
   progress(label,0,N);
   return WM_READY.then(function(){var i=0;
     function batch(){if(i>=N)return Promise.resolve();var part=files.slice(i,i+6);i+=6;
       return api('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
         return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);return}
-          var job=kind==='i'?put(u.i,f,f.type||'application/pdf'):kind==='f'?put(u.f,f,f.type||'image/jpeg'):decode(f).then(function(img){return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){if(img.close)img.close();return Promise.all([put(u.t,t),put(u.p,p)])})})});
+          var job=kind==='i'?put(u.i,f,f.type||'application/pdf'):kind==='f'?put(u.f,f,f.type||'image/jpeg'):decode(f).then(function(img){DIM[f.name]=[img.width,img.height];return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){if(img.close)img.close();return Promise.all([put(u.t,t),put(u.p,p)])})})});
           return job.then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(){failed.push(f.name)})}))
-      }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return api('t_add',{id:id,kind:kind,files:names}).then(function(r){if(r.ok)last=r.g})}).then(batch)}
+      }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return api('t_add',{id:id,kind:kind,files:names,dims:DIM}).then(function(r){if(r.ok)last=r.g})}).then(batch)}
     return batch()}).then(function(){$('prog').classList.remove('on');
       if(failed.length)alert('Tyto fotky se nepodařilo nahrát:\n'+failed.join('\n')+'\n\nZkuste je prosím nahrát znovu.');
       return last}).catch(function(e){$('prog').classList.remove('on');err(e);return last})}

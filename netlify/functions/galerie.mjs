@@ -72,7 +72,7 @@ const url = (c, m, kind, n, exp = 4 * 3600, dl) =>
 function teamView(c, m) {
   return {
     ...summary(m), mail: m.mail, pass: m.pass, free: m.free, price: m.price, days: m.days, sharedAt: m.sharedAt || null, deliveredAt: m.deliveredAt || null,
-    photos: m.purged ? m.photos.map((p) => ({ n: p.n })) : m.photos.map((p) => ({ n: p.n, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
+    photos: m.purged ? m.photos.map((p) => ({ n: p.n })) : m.photos.map((p) => ({ n: p.n, w: p.w || 0, h: p.h || 0, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
     selList: keys(m.sel), notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
     reqState: m.reqState || null, sentAt: m.sentAt || null, done: !!m.done,
     finals: (m.finals || []).map((n) => (m.finalsPurged ? { n } : { n, u: url(c, m, 'f', n, 4 * 3600, true) })),
@@ -83,7 +83,7 @@ function clientView(c, m) {
   const sent = !!m.sent;
   return {
     name: m.name, kind: m.kind, free: m.free, price: m.price, expires: m.expires,
-    photos: m.photos.map((p) => ({ n: p.n, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
+    photos: m.photos.map((p) => ({ n: p.n, w: p.w || 0, h: p.h || 0, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
     date: m.date || '', sel: m.sel || {}, notes: m.notes || {}, sent, req: m.reqState === 'pending' ? m.req : (m.draftReq || {}),
     reqState: m.reqState || null, done: !!m.done,
     delivered: !!m.deliveredAt,
@@ -269,12 +269,20 @@ const T = {
     if (b.kind === 'i') { const have = new Set((m.invoices || []).map((x) => x.n)); m.invoices = (m.invoices || []).filter((x) => !files.includes(x.n)).concat(files.map((n) => ({ n, at: Date.now(), by: who }))); }
     else if (b.kind === 'f') { m.finals = [...new Set([...(m.finals || []), ...files])].sort((a, z) => a.localeCompare(z, 'cs', { numeric: true })); }
     else {
-      const have = new Set(m.photos.map((p) => p.n));
+      const have = new Set(m.photos.map((p) => p.n)), D = b.dims || {};
       files.forEach((n) => { if (!have.has(n)) m.photos.push({ n }); });
+      m.photos.forEach((p) => { const d = D[p.n]; if (Array.isArray(d) && d[0] > 0 && d[1] > 0) { p.w = Math.round(d[0]); p.h = Math.round(d[1]); } });
       m.photos.sort((a, z) => a.n.localeCompare(z.n, 'cs', { numeric: true }));
     }
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
+  },
+  async t_dims(c, b) { // doplnění rozměrů u starších fotek (pro mřížku u klienta)
+    const m = await S3.getJSON(c, metaKey(str(b.id, 40))); if (!m) return { ok: false };
+    const D = b.dims || {}; let ch = 0;
+    m.photos.forEach((p) => { const d = D[p.n]; if (!p.w && Array.isArray(d) && d[0] > 0 && d[1] > 0) { p.w = Math.round(d[0]); p.h = Math.round(d[1]); ch++; } });
+    if (ch) await saveMeta(c, m);
+    return { ok: true, n: ch };
   },
   async t_remove(c, b) { // odebrat fotku / více fotek (náhled), hotovou fotku nebo fakturu
     const m = await S3.getJSON(c, metaKey(str(b.id, 40))), n = fname(b.n);
