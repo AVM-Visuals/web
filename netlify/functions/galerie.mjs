@@ -113,7 +113,7 @@ async function mailClient(m, subject, lines, cta = true) {
 const shootDate = (d) => (d ? d.split('-').reverse().map((x, i) => (i < 2 ? +x : x)).join('. ') : '');
 function credLines(m) {
   return [`Dobrý den,`, `Vaše fotky ${m.date ? 'z focení ' + shootDate(m.date) + ' (' + m.kind + ')' : '(' + m.kind + ')'} jsou připravené k výběru.`, '',
-    `Odkaz: ${SITE()}/galerie/`, `Přihlašovací jméno: ${m.user}`, `Heslo: ${m.pass}`, '',
+    `Přihlašovací jméno: ${m.user}`, `Heslo: ${m.pass}`, '',
     'Srdíčkem vyberte fotky, které Vám upravíme, a odešlete nám výběr. Ke každé fotce můžete napsat poznámku, co na ní upravit.',
     m.price ? `V ceně focení je ${fotek(m.free)}, každá další stojí ${kc(m.price)}.` : `V ceně focení je ${fotek(m.free)}.`,
     'Hotové fotky Vám pošleme do 14 dní od odeslání výběru.',
@@ -125,7 +125,7 @@ async function mailCreds(m) {
   const row = (k, v) => `<tr><td style="padding:6px 14px 6px 0;color:#857A6F;font-size:14px">${k}</td><td style="padding:6px 0;font-size:16px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace">${esc(v)}</td></tr>`;
   const html = `<div style="background:#F2ECE3;padding:28px 12px;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#1E1A17">
 <div style="max-width:560px;margin:0 auto;background:#FBF8F3;border:1px solid #e3d9c9;border-radius:16px;overflow:hidden">
-<div style="padding:22px 28px;border-bottom:2px solid ${G}"><span style="font-size:22px;font-weight:800;letter-spacing:-1px">AVM</span><span style="font-size:12px;letter-spacing:6px;color:#4F453C;margin-left:12px;padding-left:12px;border-left:1px solid ${G}">ATELIER</span></div>
+<div style="padding:20px 28px;border-bottom:2px solid ${G}"><img src="${SITE()}/a/email_logo.png" width="190" height="41" alt="AVM Atelier" style="display:block;border:0;width:190px;height:auto"></div>
 <div style="padding:26px 28px 8px;font-size:15px;line-height:1.6">
 <p style="margin:0 0 12px">Dobrý den,</p>
 <p style="margin:0 0 18px">Vaše fotky ${m.date ? `z focení <b>${shootDate(m.date)}</b> (${esc(m.kind)})` : `(${esc(m.kind)})`} jsou připravené k výběru.</p>
