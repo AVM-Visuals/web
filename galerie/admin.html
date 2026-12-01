@@ -150,6 +150,12 @@ td small{display:block;font-size:12px;color:var(--muted)}
 .s4{background:#eee;color:#8a7f73}
 .dl-in{width:auto;margin:0;padding:4px 8px;font-size:14px;font-weight:600;border-radius:8px;text-align:right}
 .due{color:#b0532c;font-weight:600}.due small{color:#b0532c!important}
+.inv{list-style:none;display:grid;gap:8px;margin:10px 0 0}
+.inv li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.inv li a{color:var(--text);font-weight:600;text-decoration:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv li a:hover{color:var(--gold)}.inv li small{color:var(--muted);font-size:12px;white-space:nowrap}
+.inv li .ico{width:30px;height:30px;border-radius:8px;background:#f1e7cf;color:#7a5c17;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.inv li .x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px}.inv li .x:hover{color:#b0532c}
 .empty2{color:var(--muted);font-size:14px;margin:8px 0}
 .ok2{display:none;font-size:14px;color:#2f6b3a;background:#e8f3e8;border:1px solid #c6e0c6;border-radius:10px;padding:10px 12px}.ok2.on{display:block}
 </style></head>
@@ -212,7 +218,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
         <div><span>E-mail klienta</span><b id="dMail"></b></div>
         <div><span>V ceně / navíc</span><b id="dPrice"></b></div>
         <div><span>Datum focení</span><b id="dDate"></b></div>
-        <div><span>Odevzdat hotové do</span><b><input type="date" id="dDl" class="dl-in"></b></div>
+        <div><span>Odevzdat hotové do</span><b><span id="dDlT"></span><input type="date" id="dDl" class="dl-in"></b></div>
         <div><span>Přístup klienta do</span><b id="dExp"></b></div>
       </div>
       <ul class="steps" id="dSteps"></ul>
@@ -239,6 +245,11 @@ td small{display:block;font-size:12px;color:var(--muted)}
         <div class="sel" id="finGrid"></div>
         <div class="drop" id="drop"><b>Nahrát hotové fotky</b> – přetáhněte je sem nebo klikněte<small>Nahrávají se v plném rozlišení a s původními názvy. Klient je uvidí bez vodoznaku.</small><input type="file" id="fin" multiple accept="image/*" hidden></div>
         <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="b1" id="aDone">Odeslat klientovi hotové fotky</button></div>
+      </div>
+      <div class="sec">
+        <div class="mhead"><h3 id="invTitle">Faktury</h3></div>
+        <ul class="inv" id="invList"></ul>
+        <div class="drop" id="idrop"><b>Nahrát fakturu</b> – přetáhněte ji sem nebo klikněte<small>PDF nebo obrázek. Faktury vidí jen tým AVM, klient ne.</small><input type="file" id="iin" multiple accept="application/pdf,image/*" hidden></div>
       </div>
       <div class="sec">
         <div class="mhead"><h3 id="allTitle">Všechny fotky z focení</h3><button class="link" id="allToggle">Zobrazit</button></div>
@@ -305,7 +316,7 @@ function usage(){return api('t_usage').then(function(r){if(!r.ok)return;USE=r;va
 function daysTo(d){var p=d.split('-'),t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(+p[0],p[1]-1,+p[2])-t)/864e5)}
 function dueCell(g){if(!g.deadline)return '–';if(g.st===3||g.purged)return ddate(g.deadline);var n=daysTo(g.deadline);
   return n<=5?'<span class="due">'+ddate(g.deadline)+'<small style="display:block">'+(n<0?(-n)+' dní po termínu':n===0?'dnes':'za '+n+(n===1?' den':n<=4?' dny':' dní'))+'</small></span>':ddate(g.deadline)}
-function rows(){var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'"><td>'+ddate(g.date)+'</td><td><b>'+esc(g.name)+'</b><small>'+esc(g.kind)+' · '+esc(g.user)+'</small></td><td>'+g.n+'</td><td>'+stl(g)+'</td><td>'+(g.st>=2&&g.extra?'<b>'+fmt(g.extra)+'</b>':'–')+'</td><td>'+dueCell(g)+'</td><td>'+(g.shared&&g.expires?dstr(g.expires):'–')+'</td></tr>'});
+function rows(){var h='';L.forEach(function(g){h+='<tr data-id="'+g.id+'"><td>'+ddate(g.date)+'</td><td><b>'+esc(g.name)+'</b><small>'+esc(g.kind)+' · '+esc(g.user)+'</small></td><td>'+g.n+'</td><td>'+stl(g)+'</td><td>'+(g.st>=2&&g.extra?'<b>'+fmt(g.extra)+'</b>':'–')+(g.inv?'<small>🧾 faktura'+(g.inv>1?' ('+g.inv+')':'')+'</small>':'')+'</td><td>'+dueCell(g)+'</td><td>'+(g.shared&&g.expires?dstr(g.expires):'–')+'</td></tr>'});
   $('rows').innerHTML=h;$('noRows').hidden=!!L.length;$('sA').textContent=L.filter(function(g){return !g.purged&&!(g.shared&&g.expires<Date.now())}).length;
   $('sW').textContent=L.filter(function(g){return !g.purged&&g.st===1}).length;$('sE').textContent=L.filter(function(g){return !g.purged&&(g.st===2||g.req)}).length;
   $('sP').textContent=fmt(L.filter(function(g){return g.st>=2&&!g.purged}).reduce(function(a,g){return a+g.extra},0))}
@@ -318,7 +329,7 @@ function det(id){history.replaceState(null,'',location.pathname+'#g='+id);return
 function tile(src,n,note,rm){return '<div class="ph"><img src="'+esc(src)+'" alt="" loading="lazy">'+(note?'<div class="nt"><b>Poznámka:</b> '+esc(note)+'</div>':'')+'<div class="num">'+esc(base(n))+'</div>'+(rm?'<button class="rm" data-rm="'+rm+'" data-n="'+esc(n)+'" title="Odebrat">×</button>':'')+'</div>'}
 function show(g){G=g;var byN={};g.photos.forEach(function(p){byN[p.n]=p});
   $('dKind').textContent=g.kind;$('dName').textContent=g.name;$('dUser').textContent=g.user;$('dPass').textContent=g.pass;$('dMail').textContent=g.mail||'–';
-  $('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dDate').textContent=ddate(g.date);$('dDl').value=g.deadline||'';
+  $('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dDate').textContent=ddate(g.date);$('dDl').value=g.deadline||'';var noDl=!g.deadline&&g.st<2;$('dDl').hidden=noDl;$('dDlT').textContent=noDl?'14 dní od výběru':'';
   $('dExp').textContent=g.shared&&g.expires?dstr(g.expires)+(g.expires<Date.now()?' (ukončen)':''):'po odeslání '+g.days+' dní';
   $('aSend').hidden=g.shared||g.purged;$('aSend').disabled=!g.n;$('aCred').hidden=!g.shared||g.purged;$('aExt').hidden=!g.shared||g.purged;$('aDel').hidden=g.purged||!g.n;
   $('dSize').textContent=g.purged?'Náhledy jsou smazané, evidence zůstává.':(USE&&USE.per[g.id]?'Galerie zabírá '+mb(USE.per[g.id])+'.':'');
@@ -335,6 +346,8 @@ function show(g){G=g;var byN={};g.photos.forEach(function(p){byN[p.n]=p});
   $('finSec').hidden=g.st<2;$('finTitle').textContent='Hotové fotky ('+g.finals.length+')';
   $('finGrid').innerHTML=g.finals.map(function(f){return f.u?tile(f.u.replace(/response-content-disposition=[^&]*&?/,''),f.n,'','f'):''}).join('');
   $('aDone').textContent=g.done?'Poslat klientovi znovu upozornění':'Odeslat klientovi hotové fotky';$('aDone').disabled=!g.finals.length;
+  var I=g.invoices||[];$('invTitle').textContent='Faktury ('+I.length+')';
+  $('invList').innerHTML=I.length?I.map(function(x){var ext=(x.n.split('.').pop()||'').slice(0,4).toUpperCase();return '<li><span class="ico">'+esc(ext)+'</span><a href="'+esc(x.v)+'" target="_blank" rel="noopener">'+esc(x.n)+'</a><small>'+dstr(x.at)+(x.by?' · '+esc(x.by.split('@')[0]):'')+'</small><a href="'+esc(x.u)+'" class="dlink" title="Stáhnout" style="flex:none;color:var(--gold)">⬇</a><button class="x" data-inv="'+esc(x.n)+'" title="Odebrat">×</button></li>'}).join(''):'<li style="color:var(--muted);justify-content:center">Zatím žádná faktura.</li>';
   $('allTitle').textContent='Všechny fotky z focení ('+g.n+')';
   $('allGrid').innerHTML=g.purged?'<p class="empty2" style="grid-column:1/-1">Náhledy byly smazány, aby se uvolnilo místo.</p>':g.photos.map(function(p){return tile(p.t,p.n,'',g.st<2?'p':'')}).join('');
   $('adrop').hidden=!!g.purged||g.st>=2;$('finSec').hidden=g.st<2&&!(g.finals||[]).length;
@@ -383,15 +396,15 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 function upload(id,files,kind){
-  files=[].slice.call(files).filter(function(f){return kind==='f'?/^image\//.test(f.type)||/\.(jpe?g|png|webp|tiff?|heic)$/i.test(f.name):/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)});
-  if(!files.length){toast(kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
-  var done=0,failed=[],last=null,N=files.length,label=kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
+  files=[].slice.call(files).filter(function(f){return kind==='i'?(/^(application\/pdf|image\/)/.test(f.type)||/\.(pdf|jpe?g|png|heic)$/i.test(f.name)):kind==='f'?/^image\//.test(f.type)||/\.(jpe?g|png|webp|tiff?|heic)$/i.test(f.name):/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)});
+  if(!files.length){toast(kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
+  var done=0,failed=[],last=null,N=files.length,label=kind==='i'?'Nahrávám fakturu':kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
   progress(label,0,N);
   return WM_READY.then(function(){var i=0;
     function batch(){if(i>=N)return Promise.resolve();var part=files.slice(i,i+6);i+=6;
       return api('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
         return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);return}
-          var job=kind==='f'?put(u.f,f,f.type||'image/jpeg'):decode(f).then(function(img){return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){if(img.close)img.close();return Promise.all([put(u.t,t),put(u.p,p)])})})});
+          var job=kind==='i'?put(u.i,f,f.type||'application/pdf'):kind==='f'?put(u.f,f,f.type||'image/jpeg'):decode(f).then(function(img){return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){if(img.close)img.close();return Promise.all([put(u.t,t),put(u.p,p)])})})});
           return job.then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(){failed.push(f.name)})}))
       }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return api('t_add',{id:id,kind:kind,files:names}).then(function(r){if(r.ok)last=r.g})}).then(batch)}
     return batch()}).then(function(){$('prog').classList.remove('on');
@@ -401,6 +414,8 @@ function dropper(el,inp,cb){el.onclick=function(){inp.click()};inp.onchange=func
   el.ondragover=function(e){e.preventDefault();el.classList.add('over')};el.ondragleave=function(){el.classList.remove('over')};
   el.ondrop=function(e){e.preventDefault();el.classList.remove('over');cb(e.dataTransfer.files)}}
 dropper($('drop'),$('fin'),function(f){upload(G.id,f,'f').then(function(g){if(g)show(g)})});
+$('invList').onclick=function(e){var b=e.target.closest('[data-inv]');if(!b)return;if(!confirm('Odebrat fakturu '+b.dataset.inv+'?'))return;api('t_remove',{id:G.id,kind:'i',n:b.dataset.inv}).then(function(r){if(r.ok)show(r.g)}).catch(err)};
+dropper($('idrop'),$('iin'),function(f){upload(G.id,f,'i').then(function(g){if(g){show(g);toast('Faktura nahraná.')}})});
 dropper($('adrop'),$('ain'),function(f){upload(G.id,f,'p').then(function(g){if(g)show(g)})});
 var NF=[];dropper($('ndrop'),$('nin'),function(f){NF=[].slice.call(f);$('ndrop').querySelector('b').textContent='Vybráno '+NF.length+' '+fotek(NF.length)});
 /* ---- nová galerie ---- */

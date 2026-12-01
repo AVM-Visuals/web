@@ -47,7 +47,7 @@ const metaKey = (id) => `g/${id}/meta.json`;
 async function loadIndex(c) { return (await S3.getJSON(c, 'sys/index.json')) || { g: [] }; }
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
@@ -75,6 +75,7 @@ function teamView(c, m) {
     selList: keys(m.sel), notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
     reqState: m.reqState || null, sentAt: m.sentAt || null, done: !!m.done,
     finals: (m.finals || []).map((n) => (m.finalsPurged ? { n } : { n, u: url(c, m, 'f', n, 4 * 3600, true) })),
+    invoices: (m.invoices || []).map((x) => ({ ...x, u: url(c, m, 'i', x.n, 3600, true), v: url(c, m, 'i', x.n, 3600) })),
   };
 }
 function clientView(c, m) {
@@ -152,15 +153,16 @@ const T = {
   async t_upload(c, b) { // předem podepsané adresy pro nahrání
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m) return { ok: false, error: 'notfound' };
-    const kinds = b.kind === 'f' ? ['f'] : ['t', 'p'];
+    const kinds = b.kind === 'f' ? ['f'] : b.kind === 'i' ? ['i'] : ['t', 'p'];
     const files = (Array.isArray(b.files) ? b.files : []).slice(0, 50).map(fname).filter(Boolean);
     return { ok: true, urls: files.map((n) => ({ n, ...Object.fromEntries(kinds.map((k) => [k, S3.presign(c, 'PUT', `g/${m.id}/${k}/${n}`, 1800)])) })) };
   },
-  async t_add(c, b) { // zaregistrovat nahrané fotky
+  async t_add(c, b, who) { // zaregistrovat nahrané fotky
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m) return { ok: false, error: 'notfound' };
     const files = (Array.isArray(b.files) ? b.files : []).map(fname).filter(Boolean);
-    if (b.kind === 'f') { m.finals = [...new Set([...(m.finals || []), ...files])].sort((a, z) => a.localeCompare(z, 'cs', { numeric: true })); }
+    if (b.kind === 'i') { const have = new Set((m.invoices || []).map((x) => x.n)); m.invoices = (m.invoices || []).filter((x) => !files.includes(x.n)).concat(files.map((n) => ({ n, at: Date.now(), by: who }))); }
+    else if (b.kind === 'f') { m.finals = [...new Set([...(m.finals || []), ...files])].sort((a, z) => a.localeCompare(z, 'cs', { numeric: true })); }
     else {
       const have = new Set(m.photos.map((p) => p.n));
       files.forEach((n) => { if (!have.has(n)) m.photos.push({ n }); });
@@ -172,7 +174,8 @@ const T = {
   async t_remove(c, b) { // odebrat jednu fotku (náhled nebo hotovou)
     const m = await S3.getJSON(c, metaKey(str(b.id, 40))), n = fname(b.n);
     if (!m || !n) return { ok: false, error: 'notfound' };
-    if (b.kind === 'f') { m.finals = (m.finals || []).filter((x) => x !== n); await S3.del(c, `g/${m.id}/f/${n}`); }
+    if (b.kind === 'i') { m.invoices = (m.invoices || []).filter((x) => x.n !== n); await S3.del(c, `g/${m.id}/i/${n}`); }
+    else if (b.kind === 'f') { m.finals = (m.finals || []).filter((x) => x !== n); await S3.del(c, `g/${m.id}/f/${n}`); }
     else { m.photos = m.photos.filter((p) => p.n !== n); delete m.sel[n]; delete (m.notes || {})[n]; await S3.delMany(c, [`g/${m.id}/t/${n}`, `g/${m.id}/p/${n}`]); }
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
