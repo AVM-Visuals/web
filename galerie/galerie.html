@@ -420,7 +420,7 @@ $('zip').onclick=function(){var F=G.finals||[],b=$('zip');if(!F.length)return;b.
 var tt;function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},3600)}
 api('c_get').then(function(r){if(!r.ok)throw 0;load(r.g);if(r.g.done&&/#hotove/.test(location.hash))show('done')}).catch(function(e){if(e&&e.message==='auth')return;$('loading').textContent='Galerii se nepodařilo načíst. Obnovte prosím stránku.'});
 /* ochrana náhledů */
-var el=document.createElement('div');el.id='nofoto';el.innerHTML='<div class="h">🫵</div><div class="bu">Busted!</div><div class="tx"><b>Aaa, nachytali jsme tě!</b> 😉 Tohle je jen náhled s vodoznakem. Hotové fotky v plné kráse a bez vodoznaku dostanete po úpravě, slibujeme! 📸✨</div><div class="cl">Klepnutím zavřete</div>';document.body.appendChild(el);
+var el=document.createElement('div');el.id='nofoto';el.innerHTML='<div class="h">🫵</div><div class="bu">Busted!</div><div class="tx"><b>Aaa, nachytali jsme tě!</b> 😉 Tohle je jen náhled s vodoznakem. Hotové fotky v plné kráse a bez vodoznaku dostaneš po úpravě, slibujeme! 📸✨</div><div class="cl">Klepnutím zavřeš</div>';document.body.appendChild(el);
 var bt;function bust(){el.classList.add('on');document.body.classList.add('nf-blur');clearTimeout(bt);bt=setTimeout(hide,8000)}
 function hide(){clearTimeout(bt);el.classList.remove('on');document.body.classList.remove('nf-blur')}
 el.addEventListener('click',hide);
