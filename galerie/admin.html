@@ -309,6 +309,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sorth{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sortl{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .sortl select{margin:0;width:auto;padding:5px 28px 5px 10px;font-size:13px;letter-spacing:0;text-transform:none;border-radius:999px;font-weight:500}
 .sortd{border:1px solid var(--line);background:#fff;border-radius:50%;width:30px;height:30px;color:var(--text2);font-size:14px}
+.stp .l.pvh i{opacity:0}.stp .l.pvh{transition:background .15s}.stp .d{transition:transform .12s,background .15s}.stp .d.hov{transform:scale(1.35);box-shadow:0 0 0 4px rgba(183,142,46,.25)}.labs span.pvl{font-weight:700}
+.stw{--dw:26px;padding:0 20px}.big .stw{--dw:30px;padding:0 34px}
+.stw .stp .d:not(.fin){margin:0 4px}.stw .labs span,.stw .labs span:first-child,.stw .labs span:last-child{transform:translateX(-50%);text-align:center}
+.stp .d.fin{margin:0}
+@media (max-width:640px){#tG td:nth-child(4){width:auto!important}.stw{padding:0 14px}.big .stw{padding:0 22px}
+ .labs{font-size:9.5px;height:26px}.labs span{white-space:normal;width:58px;line-height:1.1}.big .labs{height:28px}
+ .sortl span{display:none}}
+@media (max-width:1180px){.htitle{display:none}.sortl{font-size:0;gap:0}.sortl select{font-size:12.5px}.sorth{gap:6px}}
+@media (max-width:1024px){.me .nm{display:none}}
 </style></head>
 <body>
 <header>
@@ -352,7 +361,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
   <div class="card stor" id="stor"><div><b>Úložiště</b> <span id="storT">…</span></div><div class="bar2"><i id="storB"></i></div></div>
   <div class="tabs"><button class="t on" data-t="g">Galerie</button><button class="t" data-t="c">Kalendář</button><button class="t" data-t="m">Tým</button><button class="b1" id="newBtn">+ Nová galerie</button></div>
-  <div class="card tbl" id="tG"><table><thead><tr><th class="so" data-s="date">Datum focení</th><th class="so" data-s="name">Klient</th><th class="so" data-s="n">Fotek</th><th><div class="sorth"><span class="so" data-s="ph">Průběh</span><label class="sortl">Řadit podle <select id="sortSel"><option value="date">datum focení</option><option value="total">cena celkem</option><option value="ph">fáze průběhu</option><option value="deadline">termín odevzdání</option><option value="expires">přístup do</option><option value="delivered">odeslání hotových fotek</option><option value="purged">smazání náhledů</option><option value="name">jméno klienta</option><option value="n">počet fotek</option><option value="size">velikost galerie</option></select></label><button class="sortd" id="sortDir" title="Obrátit pořadí">↓</button></div></th></tr></thead><tbody id="rows"></tbody></table><p class="empty2" id="noRows" style="padding:14px" hidden>Zatím tu není žádná galerie. Založte první tlačítkem „+ Nová galerie“.</p></div>
+  <div class="card tbl" id="tG"><table><thead><tr><th class="so" data-s="date">Datum focení</th><th class="so" data-s="name">Klient</th><th class="so" data-s="n">Fotek</th><th><div class="sorth"><span class="so" data-s="ph">Průběh</span><label class="sortl"><span>Řadit podle</span> <select id="sortSel"><option value="date">datum focení</option><option value="total">cena celkem</option><option value="ph">fáze průběhu</option><option value="deadline">termín odevzdání</option><option value="expires">přístup do</option><option value="delivered">odeslání hotových fotek</option><option value="purged">smazání náhledů</option><option value="name">jméno klienta</option><option value="n">počet fotek</option><option value="size">velikost galerie</option></select></label><button class="sortd" id="sortDir" title="Obrátit pořadí">↓</button></div></th></tr></thead><tbody id="rows"></tbody></table><p class="empty2" id="noRows" style="padding:14px" hidden>Zatím tu není žádná galerie. Založte první tlačítkem „+ Nová galerie“.</p></div>
   <div class="card team" id="tM" hidden></div>
   <div id="tC" hidden>
     <div class="cal2">
@@ -517,15 +526,28 @@ var PH=['Záloha','Nafoceno a doplaceno','Odeslání náhledů','Výběr klienta
 function phName(ph){return ph<0?'Nový klient':PH[ph]}function phCol(ph){return ph<0?'#a99f92':PHC[ph]}
 function runTxt(g,ph){if(ph===0&&g.date){var n=daysTo(g.date);if(n>0)return 'Čekáme na termín focení – '+ddate(g.date)+' (za '+n+(n===1?' den':n<=4?' dny':' dní')+')';if(n===0)return 'Focení je dnes 📸';return 'Nafoceno '+ddate(g.date)+' – připravujeme náhledy k odeslání'}
   return ['Čekáme na uhrazení zálohy','Čekáme na termín focení','Připravujeme náhledy k odeslání','Čekáme na výběr klienta','Pracujeme na finální úpravě fotek','Odesíláme hotové fotky klientovi','Hotovo – fotky jsou u klienta'][ph+1]}
-function stepper(ph,id,big,g){var h='<div class="stp'+(ph<0?' st0':'')+'">';for(var i=0;i<6;i++){var on=i<=ph;
+function stepper(ph,id,big,g){var h='<div class="stw"><div class="stp'+(ph<0?' st0':'')+'">';for(var i=0;i<6;i++){var on=i<=ph;
   h+='<button class="d'+(i===5?' fin':'')+(on?' on':'')+((i===ph&&i<5)||(ph<0&&i===0)?' cur':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<5?'background:'+PHC[i]:'')+'">'+(i===5?'✓':'')+'</button>';
   if(i<5){var nc=PHC[i+1],seg='';if(i<ph)seg='<i style="width:100%;background:'+nc+'"></i>';else if(i===ph)seg='<i style="background:repeating-linear-gradient(135deg,'+nc+' 0 6px,'+nc+'66 6px 12px)"></i>';h+='<span class="l'+(i===ph?' run':'')+'">'+seg+'</span>'}}
   h+='</div>';
-  var PS=big?PH:['Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:'+(i*20)+'%';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+n+'</b>':n)+'</span>'}).join('')+'</div>';
-  h+=big?'<div class="now"><b style="color:'+phCol(ph)+'">'+phName(ph)+'</b> <span class="nx">· '+runTxt(g||{},ph)+'</span></div>':'<div class="now"><span style="color:'+phCol(ph)+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>';return h}
+  var PS=big?PH:['Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:calc(var(--dw)/2 + '+i+' * (100% - var(--dw)) / 5)';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+n+'</b>':n)+'</span>'}).join('')+'</div></div>';
+  var rc=ph<5?PHC[ph+1]:PHC[5];h+=big?'<div class="now"><b style="color:'+phCol(ph)+'">'+phName(ph)+'</b> <span class="nx">· </span><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>':'<div class="now"><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>';return h}
 function setPh(id,ph){api('t_update',{id:id,ph:ph}).then(function(r){if(!r.ok)return toast('Nepodařilo se uložit.');var x=L.filter(function(q){return q.id===id})[0];if(x)x.ph=r.g.ph;if(G&&G.id===id)show(r.g);rows();toast('Průběh: '+phName(ph))}).catch(err)}
 document.addEventListener('click',function(e){var d=e.target.closest('.stp .d');if(!d)return;e.preventDefault();e.stopPropagation();var id=d.dataset.id||(G&&G.id),ph=+d.dataset.ph;
   var cur=(id===(G&&G.id)?G.ph:(L.filter(function(q){return q.id===id})[0]||{}).ph);if(typeof cur!=='number')cur=-1;if(ph===cur)ph=ph-1;setPh(id,ph)},true);
+
+/* náhled barev při najetí na kolečko */
+function stPv(stp,i){var wrap=stp.parentNode.parentNode,ds=stp.querySelectorAll('.d'),ls=stp.querySelectorAll('.l');
+  if(!stp._pv){stp._pv=1;var nw=wrap.querySelector('.now');stp._now=nw?nw.innerHTML:''}
+  ds.forEach(function(d,j){var on=j<=i;d.style.background=on?(j===5?'#4b9a5a':PHC[j]):'#fff';d.style.borderColor=on?'transparent':'';d.style.color=j===5&&on?'#fff':'';d.classList.toggle('hov',j===i)});
+  ls.forEach(function(l,k){l.classList.add('pvh');l.style.background=k<i?PHC[k+1]:''});
+  var lb=wrap.querySelectorAll('.labs span');lb.forEach(function(x,j){x.classList.toggle('pvl',j===i);x.style.color=j===i?PHC[j]:''});
+  var nw=wrap.querySelector('.now');if(nw)nw.innerHTML='<span style="color:'+PHC[i]+';font-weight:700">→ '+PH[i]+'</span> <span class="nx">· kliknutím nastavíte</span>'}
+function stPvOff(stp){if(!stp._pv)return;var wrap=stp.parentNode.parentNode;stp._pv=0;stp.querySelectorAll('.d').forEach(function(d){d.style.background=d.dataset.bg||'';d.style.borderColor='';d.style.color='';d.classList.remove('hov')});
+  stp.querySelectorAll('.l').forEach(function(l){l.classList.remove('pvh');l.style.background=''});
+  wrap.querySelectorAll('.labs span').forEach(function(x){x.classList.remove('pvl');x.style.color=''});var nw=wrap.querySelector('.now');if(nw)nw.innerHTML=stp._now}
+document.addEventListener('mouseover',function(e){var d=e.target.closest&&e.target.closest('.stp .d');if(!d)return;var stp=d.parentNode;stp.querySelectorAll('.d').forEach(function(x){if(x.dataset.bg===undefined)x.dataset.bg=x.style.background||''});stPv(stp,+d.dataset.ph)});
+document.addEventListener('mouseout',function(e){var stp=e.target.closest&&e.target.closest('.stp');if(!stp)return;if(e.relatedTarget&&stp.contains(e.relatedTarget))return;stPvOff(stp)});
 var PAYL={none:'Neuhrazeno',dep:'Záloha uhrazena',paid:'Zaplaceno',wait:'Čeká na nás'};
 function consI(g){var c=g.cons||{};return c.st==='yes'?'<span class="gc" style="color:#2f6b3a" title="Souhlas se zveřejněním podepsán'+(c.soc||c.web?' ('+[c.soc?'sítě':'',c.web?'web':''].filter(Boolean).join(' + ')+')':'')+'">✅</span>':c.st==='no'?'<span class="gc" title="Nesouhlasí se zveřejněním">⛔</span>':''}
 function payCons(g){$('phBig').innerHTML='<div class="big">'+stepper(typeof g.ph==='number'?g.ph:-1,g.id,true,g)+'</div>';var c0=g.cons||{};$('dTags').innerHTML=(c0.st==='yes'?'<span class="tg ok">✅ Souhlasí se zveřejněním'+(c0.soc||c0.web?' · '+[c0.soc?'sítě':'',c0.web?'web':''].filter(Boolean).join(' + '):'')+'</span>':c0.st==='no'?'<span class="tg no">⛔ Nesouhlasí se zveřejněním</span>':'<span class="tg nn">❔ Souhlas se zveřejněním neřešen</span>')+'<span class="gp" style="background:'+phCol(typeof g.ph==='number'?g.ph:-1)+'">'+phName(typeof g.ph==='number'?g.ph:-1)+'</span>'+(USE&&USE.per&&USE.per[g.id]&&!g.purged?'<span class="tg nn">💾 '+mb(USE.per[g.id])+'</span>':'');var c=g.cons||{st:''};
