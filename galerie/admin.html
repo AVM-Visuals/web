@@ -254,7 +254,7 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
 .dlgc input{margin:4px 0 16px}
 .dlgc .btns{margin-top:4px}.dlgc .b1,.dlgc .b2{min-width:120px}
 .dlgc .b1.red{background:#b4532e}
-.pwx{position:relative;display:block}.pwx input{padding-right:46px}.pwx .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;color:var(--muted);width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.pwx{position:relative;display:block}.pwx input{padding-right:46px}.pwx .eye.on{color:var(--gold)}.pwx .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;color:var(--muted);width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
 </style></head>
 <body>
 <header>
@@ -281,8 +281,8 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
 <section class="view" id="vSet"><div class="card lcard">
   <div class="kicker">Tým AVM Atelier</div><h1>Nové heslo</h1><i class="rule"></i>
   <form id="sf" novalidate>
-    <label>Nové heslo (aspoň 8 znaků)<input name="p1" type="password" autocomplete="new-password"></label>
-    <label>Heslo znovu<input name="p2" type="password" autocomplete="new-password"></label>
+    <label>Nové heslo (aspoň 8 znaků)<span class="pwx"><input name="p1" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye aria-label="Zobrazit heslo" title="Zobrazit heslo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+    <label>Heslo znovu<span class="pwx"><input name="p2" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye aria-label="Zobrazit heslo" title="Zobrazit heslo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     <div class="msg" id="smsg" role="alert"></div>
     <button class="b1" type="submit">Uložit heslo a přihlásit se</button>
   </form>
@@ -704,7 +704,8 @@ var lf=$('lf'),lm=$('lmsg');
 function mailOf(){var v=lf.mail.value.trim().toLowerCase().replace(/\s+/g,'');return !v?'':v.indexOf('@')>=0?v:v+'@avm-visuals.cz'}
 lf.mail.oninput=function(){lf.querySelector('.mailw i').style.display=lf.mail.value.indexOf('@')>=0?'none':''};
 try{var lastM=localStorage.getItem('avm-t-mail');if(lastM)lf.mail.value=lastM.replace('@avm-visuals.cz','')}catch(e){}
-$('lEye').onclick=function(){var i=lf.pass;i.type=i.type==='password'?'text':'password';i.focus()};
+$('lEye').onclick=function(){var i=lf.pass;i.type=i.type==='password'?'text':'password';this.classList.toggle('on',i.type==='text');i.focus()};
+document.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.classList.toggle('on',i.type==='text');i.focus()}});
 lf.onsubmit=function(e){e.preventDefault();lm.classList.remove('on');$('lok').classList.remove('on');
   api('t_login',{email:mailOf(),pass:lf.pass.value,keep:1}).then(function(r){
     if(r.ok){setTok(r.token,true);try{localStorage.setItem('avm-t-mail',mailOf())}catch(e){}$('meName').textContent=r.email;try{localStorage.setItem('avm-t-name',r.email)}catch(e){}lf.pass.value='';route();return}
