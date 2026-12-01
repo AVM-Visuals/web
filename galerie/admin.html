@@ -216,6 +216,33 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
 .kmeta{font-size:12px;color:var(--muted);margin-top:10px}
 @media (max-width:1000px){.cal2{grid-template-columns:1fr}}
 @media (max-width:640px){.cday{min-height:64px;padding:4px 2px}.ev{padding:2px 4px;font-size:10.5px;border-left-width:2px}.ev small{display:none}.ev b .pd{display:none}.mgrid .wd{padding:6px 4px;font-size:10px;letter-spacing:.04em}.kf{grid-template-columns:1fr}.cmh h3{min-width:0;font-size:15px}}
+
+/* kalendář D */
+.cal2{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.cmini{padding:16px;position:sticky;top:88px}
+.cmini .cmh{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:0;border:0}.cmini .cmh h3{flex:1;text-align:center;font-size:16px;font-weight:600;text-transform:capitalize;min-width:0}
+.cmini .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cmini .wd{font-size:10.5px;font-weight:700;color:var(--muted);padding:4px 0;border:0;letter-spacing:0}
+.cmini .cday{aspect-ratio:1;min-height:0;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13.5px;font-weight:500;cursor:pointer;padding:0}
+.cmini .cday:hover{background:rgba(183,142,46,.1)}.cmini .cday.o{color:#c9bfb3}.cmini .cday.today{background:var(--text);color:#fff}.cmini .cday.sel{outline:2px solid var(--gold)}
+.cmini .ds{display:flex;gap:2px;margin-top:2px;height:6px}.cmini .ds i{width:5px;height:5px;border-radius:50%;background:var(--gold)}.cmini .ds i.pr{background:#4F6F8F}.cmini .ds i.gl{background:#16130f}
+.cmini .ds i.p0{background:#c9603a}.cmini .ds i.p1{background:#d8a72e}.cmini .ds i.p2{background:#4b9a5a}
+.csum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.csum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px}.csum small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.csum b{font-size:18px}
+.cmini .capl{margin:12px -16px -16px;border-radius:0 0 18px 18px;border-top:1px solid var(--line);border-bottom:0}
+.cag{padding:4px 8px 8px;min-height:200px}
+.cwk{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding:16px 12px 6px;display:flex;justify-content:space-between}
+.cwk span{color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:500}
+.car{display:grid;grid-template-columns:100px minmax(0,1fr) 190px 150px;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--line);border-left:3px solid var(--gold);margin-left:4px;cursor:pointer;transition:background .15s}
+.car:hover{background:rgba(183,142,46,.06)}.car.pr{border-left-color:#4F6F8F}.car.ji{border-left-color:#857A6F}.car.c{border-left-style:dashed}.car.x{opacity:.5}.car.x b{text-decoration:line-through}.car.gl{border-left-color:#16130f;background:rgba(22,19,15,.025)}
+.car.flash{background:rgba(183,142,46,.16)}
+.car .dd b{display:block;font-size:14px}.car .dd small{color:var(--muted);font-size:12px}
+.car .cl b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.car .cl small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.car .mn{font-size:12.5px;color:var(--text2)}.car .mn b{color:var(--text)}
+.pbar{height:6px;border-radius:3px;background:#eee4d6;overflow:hidden;margin-top:5px}.pbar i{display:block;height:100%;background:#4b9a5a}
+.cempty{padding:40px 20px;text-align:center;color:var(--muted)}
+@media (max-width:1000px){.cal2{grid-template-columns:1fr}.cmini{position:static}}
+@media (max-width:640px){.car{grid-template-columns:78px minmax(0,1fr);row-gap:6px;padding:10px 8px}.car>:nth-child(n+3){grid-column:2}.cmini .cday{font-size:13px}}
 </style></head>
 <body>
 <header>
@@ -263,12 +290,14 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
   <div class="card team" id="tM" hidden></div>
   <div id="tC" hidden>
     <div class="cal2">
-      <div class="card" style="overflow:hidden">
-        <div class="cmh"><button class="cnav" id="cPrev" aria-label="Předchozí měsíc">‹</button><h3 id="cTitle"></h3><button class="cnav" id="cNext" aria-label="Další měsíc">›</button><button class="b2" id="cToday" style="padding:7px 14px;font-size:13px">Dnes</button><button class="b1" id="cNew">+ Nová rezervace</button></div>
-        <div class="capl" id="cApple" hidden></div>
+      <div class="card cmini">
+        <div class="cmh"><button class="cnav" id="cPrev" aria-label="Předchozí měsíc">‹</button><h3 id="cTitle"></h3><button class="cnav" id="cNext" aria-label="Další měsíc">›</button></div>
         <div class="mgrid" id="cGrid"></div>
+        <div class="csum" id="cSum"></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="b2" id="cToday" style="padding:9px 14px;font-size:13px">Dnes</button><button class="b1" id="cNew" style="flex:1">+ Nová rezervace</button></div>
+        <div class="capl" id="cApple" hidden></div>
       </div>
-      <div class="card cside"><h4>Nejbližší</h4><div id="cUp"></div><h4 style="margin-top:14px">Čeká na platbu</h4><div id="cUnp"></div></div>
+      <div class="card cag" id="cAg"></div>
     </div>
     <div class="cleg"><span><i style="background:var(--gold)"></i>Focení</span><span><i style="background:#4F6F8F"></i>Pronájem ateliéru</span><span><i style="background:#857A6F"></i>Jiné</span><span><b class="pd pd0"></b>Nezaplaceno</span><span><b class="pd pd1"></b>Záloha zaplacena</span><span><b class="pd pd2"></b>Uhrazeno</span><span>Přerušovaně = chystané</span></div>
   </div>
@@ -585,21 +614,36 @@ function appleLine(a){var e=$('cApple');if(!a||!a.on){e.hidden=false;e.className
 function GE(){var linked={};CE.forEach(function(x){if(x.gal)linked[x.gal]=1});return CE.concat((L||[]).filter(function(g){return g.date&&!linked[g.id]}).map(function(g){return {g:g.id,name:g.name,kind:g.kind,date:g.date}}))}
 function calDraw(){if(!$('cGrid'))return;appleLine(CAPL);
   $('cTitle').textContent=MES[CM.getMonth()]+' '+CM.getFullYear();
-  var st=new Date(CM);st.setDate(1-((CM.getDay()+6)%7));var today=iso(new Date()),h=WDN.map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
-  var last=new Date(CM.getFullYear(),CM.getMonth()+1,0),cells=Math.ceil((((CM.getDay()+6)%7)+last.getDate())/7)*7;
-  for(var i=0;i<cells;i++){var d=new Date(st);d.setDate(st.getDate()+i);var k=iso(d),o=d.getMonth()!==CM.getMonth();
-    h+='<div class="cday'+(o?' o':'')+(k===today?' today':'')+'" data-d="'+k+'"><span class="n">'+d.getDate()+'</span>';
-    GE().filter(function(x){return x.date===k}).forEach(function(x){if(x.g){h+='<span class="ev fo gl" data-g="'+x.g+'" title="Galerie · '+esc(x.name)+'"><b>📷 '+esc(x.name)+'</b><small>galerie · '+esc(x.kind||'')+'</small></span>';return}h+='<span class="ev '+x.ty+(x.st==='c'?' c':x.st==='x'?' x':'')+'" data-e="'+x.id+'" title="'+esc(x.name+' · '+tm(x)+(x.price?' · '+PAYN[x.pay]:''))+'"><b>'+(x.price?'<i class="pd pd'+x.pay+'"></i>':'')+esc(x.name)+'</b><small>'+tm(x)+(x.kind?' · '+esc(x.kind):'')+'</small></span>'});
-    h+='</div>'}
+  var y=CM.getFullYear(),mo=CM.getMonth(),st=new Date(y,mo,1);st.setDate(1-((CM.getDay()+6)%7));var today=iso(new Date()),h=WDN.map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
+  var last=new Date(y,mo+1,0),cells=Math.ceil((((new Date(y,mo,1).getDay()+6)%7)+last.getDate())/7)*7,A=GE(),pre=iso(new Date(y,mo,1)).slice(0,7);
+  for(var i=0;i<cells;i++){var d=new Date(st);d.setDate(st.getDate()+i);var k=iso(d),o=d.getMonth()!==mo,ev=A.filter(function(x){return x.date===k&&x.st!=='x'});
+    h+='<div class="cday'+(o?' o':'')+(k===today?' today':'')+'" data-d="'+k+'">'+d.getDate()+'<span class="ds">'+ev.slice(0,4).map(function(x){return '<i class="'+(x.g?'gl':x.price?'p'+x.pay:x.ty)+'"></i>'}).join('')+'</span></div>'}
   $('cGrid').innerHTML=h;
-  var up=CE.filter(function(x){return x.date>=today&&x.st!=='x'}).slice(0,6),un=CE.filter(function(x){return x.st!=='x'&&x.price&&x.pay<2});
-  function li(x){var d=x.date.split('-');return '<div class="ci" data-e="'+x.id+'"><div class="dt"><b>'+(+d[2])+'</b><small>'+MES[+d[1]-1].slice(0,3)+'</small></div><div class="c"><span class="cty '+x.ty+'">'+tyN(x.ty)+(x.st==='c'?' · chystané':'')+'</span><b>'+esc(x.name)+'</b><small>'+tm(x)+(x.price?' · '+fmt(x.price):'')+'</small><div style="margin-top:3px">'+payB(x)+'</div></div></div>'}
-  $('cUp').innerHTML=up.length?up.map(li).join(''):'<p class="empty2" style="padding:6px 0">Nic naplánovaného.</p>';
-  $('cUnp').innerHTML=un.length?un.map(li).join(''):'<p class="empty2" style="padding:6px 0">Vše zaplaceno 👍</p>'}
+  var M=A.filter(function(x){return x.date.slice(0,7)===pre}).sort(function(a,b){return (a.date+(a.from||'')).localeCompare(b.date+(b.from||''))});
+  var R=M.filter(function(x){return !x.g&&x.st!=='x'}),paid=0,due=0;
+  R.forEach(function(x){if(!x.price)return;var p=x.pay===2?x.price:x.pay===1?Math.min(x.dep||0,x.price):0;paid+=p;due+=x.price-p});
+  var fw=0;for(var dd=1;dd<=last.getDate();dd++){var dt=new Date(y,mo,dd);if(dt.getDay()!==6)continue;var s1=iso(dt),n=new Date(y,mo,dd+1),s2=iso(n);if(!A.some(function(x){return x.st!=='x'&&(x.date===s1||x.date===s2)}))fw++}
+  $('cSum').innerHTML='<div><small>Akcí v měsíci</small><b>'+R.length+'</b></div><div><small>Zaplaceno</small><b style="color:#2f6b3a">'+fmt(paid)+'</b></div><div><small>Čeká na platbu</small><b style="color:'+(due?'#8a3b1c':'inherit')+'">'+fmt(due)+'</b></div><div><small>Volné víkendy</small><b>'+fw+'</b></div>';
+  if(!M.length){$('cAg').innerHTML='<div class="cempty">V '+(['lednu','únoru','březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu','listopadu','prosinci'][mo])+' zatím nic není.<br>Klikněte na den v kalendáři nebo na „+ Nová rezervace“.</div>';return}
+  var out='',wk='',now=new Date();now.setHours(0,0,0,0);
+  M.forEach(function(x){var d=new Date(x.date+'T12:00'),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));var sun=new Date(mon);sun.setDate(mon.getDate()+6);var key=iso(mon);
+    if(key!==wk){wk=key;var tw=new Date(now);tw.setDate(now.getDate()-((now.getDay()+6)%7));var diff=Math.round((mon-tw)/6048e5);
+      out+='<div class="cwk">'+(diff===0?'Tento týden':diff===1?'Příští týden':diff===-1?'Minulý týden':diff>1?'Za '+diff+(diff<5?' týdny':' týdnů'):'Před '+(-diff)+' týdny')+'<span>'+mon.getDate()+'. '+(mon.getMonth()+1)+'. – '+sun.getDate()+'. '+(sun.getMonth()+1)+'.</span></div>'}
+    var dl='<div class="dd" data-day="'+x.date+'"><b>'+WDN[(d.getDay()+6)%7]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.</b><small>'+(x.g?'galerie':tm(x))+'</small></div>';
+    if(x.g){out+='<div class="car gl" data-g="'+x.g+'">'+dl+'<div class="cl"><span class="cty ji">Galerie z focení</span><b>📷 '+esc(x.name)+'</b><small>'+esc(x.kind||'')+'</small></div><div class="mn">Otevřít galerii →</div><div></div></div>';return}
+    var p=x.pay===2?x.price:x.pay===1?Math.min(x.dep||0,x.price):0;
+    out+='<div class="car '+x.ty+(x.st==='c'?' c':x.st==='x'?' x':'')+'" data-e="'+x.id+'">'+dl+'<div class="cl"><span class="cty '+x.ty+'">'+tyN(x.ty)+(x.st==='c'?' · chystané':x.st==='x'?' · zrušeno':'')+(x.who?' · '+esc(x.who):'')+'</span><b>'+esc(x.name)+'</b><small>'+esc(x.kind||'')+(x.phone?' · '+esc(x.phone):'')+'</small></div>'+
+      (x.price?'<div class="mn">Zaplaceno <b>'+fmt(p)+'</b> z '+fmt(x.price)+'<div class="pbar"><i style="width:'+Math.round(p/x.price*100)+'%"></i></div></div><div>'+payB(x)+'</div>':'<div class="mn">–</div><div></div>')+'</div>'});
+  $('cAg').innerHTML=out}
 $('cPrev').onclick=function(){CM.setMonth(CM.getMonth()-1);calDraw()};$('cNext').onclick=function(){CM.setMonth(CM.getMonth()+1);calDraw()};$('cToday').onclick=function(){CM=new Date();CM.setDate(1);calDraw()};
 $('cNew').onclick=function(){kOpen(null,iso(new Date()))};
-$('cGrid').onclick=function(e){var gg=e.target.closest('[data-g]');if(gg)return det(gg.dataset.g);var ev=e.target.closest('[data-e]');if(ev)return kOpen(ev.dataset.e);var d=e.target.closest('[data-d]');if(d)kOpen(null,d.dataset.d)};
-$('cUp').onclick=$('cUnp').onclick=function(e){var ev=e.target.closest('[data-e]');if(ev)kOpen(ev.dataset.e)};
+$('cGrid').onclick=function(e){var d=e.target.closest('[data-d]');if(!d)return;var k=d.dataset.d,dd=new Date(k+'T12:00');
+  if(dd.getMonth()!==CM.getMonth()){CM=new Date(dd.getFullYear(),dd.getMonth(),1);calDraw()}
+  document.querySelectorAll('#cGrid .cday').forEach(function(c){c.classList.toggle('sel',c.dataset.d===k)});
+  var rows=[].slice.call(document.querySelectorAll('#cAg [data-day="'+k+'"]')).map(function(x){return x.parentNode});
+  if(!rows.length)return kOpen(null,k);
+  rows[0].scrollIntoView({behavior:'smooth',block:'center'});rows.forEach(function(r){r.classList.add('flash');setTimeout(function(){r.classList.remove('flash')},1400)})};
+$('cAg').onclick=function(e){var g=e.target.closest('[data-g]');if(g)return det(g.dataset.g);var r=e.target.closest('[data-e]');if(r)kOpen(r.dataset.e)};
 function rset(n,v){var r=$('kf').querySelector('[name='+n+'][value="'+v+'"]');if(r)r.checked=true}
 function rget(n){var r=$('kf').querySelector('[name='+n+']:checked');return r?r.value:''}
 function payLbl(){$('kDep').textContent='Záloha zaplacena'+(CX&&CX.depAt?' '+ddate(CX.depAt).replace(/ \d{4}$/,''):'');$('kPaid').textContent='Uhrazeno celé'+(CX&&CX.paidAt?' '+ddate(CX.paidAt).replace(/ \d{4}$/,''):'')}
