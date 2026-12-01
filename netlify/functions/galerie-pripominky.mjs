@@ -30,7 +30,29 @@ export default async () => {
       m.reminded = true; await S3.putJSON(c, key, m); sent++;
     } catch (e) { console.error('připomínka', s.id, e.message); }
   }
-  return new Response(`ok ${sent}`);
+  // Hlídání termínu odevzdání hotových fotek – upozornění týmu 5 dní před termínem a v den termínu
+  const TEAM_DL = (process.env.GALERIE_DEADLINE_TO || 'atelier@avm-visuals.cz,ploc@avm-visuals.cz,zajicek@avm-visuals.cz').split(',').map((x) => x.trim()).filter(Boolean);
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Prague' })); today.setHours(0, 0, 0, 0);
+  let warned = 0;
+  for (const s of ix.g) {
+    if (!s.deadline || s.st === 3 || s.purged) continue;
+    const [y, mo, d] = s.deadline.split('-').map(Number), left = Math.round((new Date(y, mo - 1, d) - today) / DAY);
+    if (left > 5) continue;
+    const key = `g/${s.id}/meta.json`, m = await S3.getJSON(c, key);
+    if (!m || m.done) continue;
+    const flag = left <= 0 ? 'dl0' : 'dl5';
+    if (m[flag] || (flag === 'dl5' && m.dl0)) continue;
+    const link = (process.env.URL || 'https://avm-visuals.cz') + '/galerie/admin.html#g=' + m.id;
+    const when = left < 0 ? `termín byl ${fmtDate(new Date(y, mo - 1, d))} – je ${-left} ${-left === 1 ? 'den' : 'dní'} po termínu` : left === 0 ? 'termín je dnes' : `termín je ${fmtDate(new Date(y, mo - 1, d))} (za ${left} ${left === 1 ? 'den' : left <= 4 ? 'dny' : 'dní'})`;
+    const state = m.sent ? `Klient vybral ${Object.keys(m.sel || {}).length} fotek.` : 'Klient zatím neposlal výběr.';
+    try {
+      await sendMail({ to: TEAM_DL, subject: `Termín odevzdání – ${m.name}: ${left < 0 ? 'po termínu' : left === 0 ? 'dnes' : 'za ' + left + (left === 1 ? ' den' : left <= 4 ? ' dny' : ' dní')}`, sender: 'AVM Atelier - galerie',
+        text: `${m.name} (${m.kind}, focení ${m.date ? fmtDate(new Date(m.date)) : '?'}): ${when}.\n${state}\n\n${link}`,
+        html: `<p><b>${m.name}</b> (${m.kind}, focení ${m.date ? fmtDate(new Date(m.date)) : '?'}): ${when}.</p><p>${state}</p><p><a href="${link}" style="display:inline-block;background:#B78E2E;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px">Otevřít ve správě galerií</a></p>` });
+      m[flag] = true; await S3.putJSON(c, key, m); warned++;
+    } catch (e) { console.error('termín', s.id, e.message); }
+  }
+  return new Response(`ok ${sent} / ${warned}`);
 };
 
 export const config = { schedule: '0 8 * * *' };

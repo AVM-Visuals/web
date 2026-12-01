@@ -44,7 +44,7 @@ function limited(key, max, minutes) {
 const metaKey = (id) => `g/${id}/meta.json`;
 async function loadIndex(c) { return (await S3.getJSON(c, 'sys/index.json')) || { g: [] }; }
 function summary(m) {
-  return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', n: m.photos.length, st: status(m), sel: selCount(m),
+  return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
     req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
@@ -125,11 +125,12 @@ const T = {
   async t_create(c, b) {
     const name = str(b.name, 80), user = str(b.user, 40).toLowerCase(), pass = str(b.pass, 60), mail = str(b.mail, 120);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) ? String(b.date) : '';
+    const deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(b.deadline)) ? String(b.deadline) : '';
     if (!name || !date || !/^[a-z0-9][a-z0-9._-]{2,39}$/.test(user) || pass.length < 6 || !isMail(mail)) return { ok: false, error: 'fields' };
     const ix = await loadIndex(c);
     if (ix.g.some((x) => x.user === user)) return { ok: false, error: 'user-taken' };
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
-    const m = { id: rid(10), name, user, pass, mail, date, kind: str(b.kind, 60) || 'Focení',
+    const m = { id: rid(10), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days,
       created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
@@ -140,6 +141,8 @@ const T = {
     if (!m) return { ok: false, error: 'notfound' };
     if (b.extend && m.shared) m.expires = Math.max(m.expires || 0, Date.now()) + Math.min(90, parseInt(b.extend, 10) || 7) * DAY;
     if (b.newPass) m.pass = str(b.newPass, 60);
+    if (b.deadline !== undefined) { const d = String(b.deadline); if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return { ok: false, error: 'date' }; m.deadline = d; m.dl5 = m.dl0 = false; }
+    if (b.date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) m.date = String(b.date);
     if (b.mail !== undefined) { const e = str(b.mail, 120); if (!isMail(e)) return { ok: false, error: 'mail' }; m.mail = e; }
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
