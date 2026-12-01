@@ -87,13 +87,13 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .go:hover{filter:brightness(1.07)}
 .go[disabled]{opacity:.4;cursor:not-allowed}
 /* lightbox */
-.lb{position:fixed;inset:0;z-index:50;background:#0e0c0a;display:none;grid-template-rows:auto 1fr auto;color:#f1ece2}
+.lb{position:fixed;inset:0;z-index:50;background:#0e0c0a;display:none;grid-template-rows:auto 1fr;color:#f1ece2}
 .lb.on{display:grid}
 .lb .t{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:13px;color:#cfc6b8}
-.lb .t .nb{margin-left:auto}.lb .x{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;font-size:22px}
+.lb .t .pick{margin-left:auto}.lb .x{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;font-size:22px}
 .lb .st{position:relative;display:grid;place-items:center;min-height:0;padding:0 64px}
 .lb .st .ph{cursor:default;margin:0;width:100%;height:100%;box-shadow:none;outline:0;background:none;display:flex;align-items:center;justify-content:center}
-.lb .st{overflow:hidden}.lb .st .ph img{object-fit:contain;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);max-width:100%;width:auto;height:auto}
+.lb .st{overflow:hidden}.lb .st .ph img{object-fit:contain;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);max-width:100%;width:auto;height:auto}
 .lb{height:100vh;height:100dvh}
 @media (orientation:landscape) and (max-height:600px){.lb .st .ph img{max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px)}.bar .in{padding-top:8px!important;padding-bottom:8px!important;gap:6px 18px!important}.bar .v{font-size:18px!important}.bar .k{font-size:10px!important}.bar .go{padding:9px 18px!important;font-size:14px!important}.bar .calc{font-size:12.5px!important}.wrap{padding-bottom:110px!important}.lb .t{padding:6px 12px}.lb .t .x{width:36px;height:36px}.lb .nb{padding:6px 12px!important;font-size:12.5px!important}.lb .b{padding:6px 12px 8px}.lb .pick{padding:7px 16px}.lb .st{padding:0 56px}}
 .lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:24px}
@@ -179,6 +179,21 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 html{overflow-x:hidden}@supports(overflow-x:clip){body{overflow-x:clip}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:1024px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
+
+/* na šířku na telefonu/tabletu: fotka přes celou obrazovku, ovládání přes fotku */
+@media (orientation:landscape) and (max-height:820px) and (pointer:coarse),(orientation:landscape) and (max-height:600px){
+ .lb{display:none;grid-template-rows:1fr}.lb.on{display:grid}
+ .lb .st{grid-row:1;grid-column:1;padding:0}
+ .lb .st .ph img{max-height:100vh!important;max-height:100dvh!important;max-width:100vw}
+ .lb .t,.lb .b{position:absolute;left:0;right:0;z-index:3;transition:opacity .25s}
+ .lb .t{top:0;background:linear-gradient(rgba(0,0,0,.65),transparent);padding:8px 12px 22px}
+ .lb .b{bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:22px 12px 10px}
+ .lb .nav{z-index:3;transition:opacity .25s;background:rgba(0,0,0,.35)}
+ .lb.hid .t,.lb.hid .b,.lb.hid .nav{opacity:0;pointer-events:none}
+}
+.lb .fs{margin-left:0}
+.lb .t .pick{margin-left:auto;padding:9px 18px}.lb .t .nb{margin-left:0!important}
+@media (max-width:640px){.lb .t{flex-wrap:wrap;gap:8px}.lb .t #lbN{width:100%}.lb .t .pick{margin-left:0}.lb .st .ph img{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}}
 </style></head>
 <body>
 <header>
@@ -230,9 +245,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div></section>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">
-  <div class="t"><span id="lbN"></span><button class="nb" id="lbNb"></button><button class="x" id="lbX" aria-label="Zavřít">×</button></div>
+  <div class="t"><span id="lbN"></span><button class="pick" id="lbPick">♡ Vybrat</button><button class="nb" id="lbNb"></button><button class="x fs" id="lbFs" aria-label="Celá obrazovka" title="Celá obrazovka" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="x" id="lbX" aria-label="Zavřít">×</button></div>
   <div class="st"><button class="nav pv" id="lbP" aria-label="Předchozí">‹</button><div class="ph" id="lbPh"><img alt=""></div><button class="nav nx" id="lbN2" aria-label="Další">›</button></div>
-  <div class="b"><button class="pick" id="lbPick">♡ Vybrat</button></div>
 </div>
 
 <div class="md np" id="np"><div class="card">
@@ -378,6 +392,15 @@ $('lbX').onclick=close;$('lbP').onclick=function(){step(-1)};$('lbN2').onclick=f
 addEventListener('keydown',function(e){if(!lb.classList.contains('on')||$('np').classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 var tx0;lb.addEventListener('touchstart',function(e){tx0=e.touches[0].clientX},{passive:true});
 lb.addEventListener('touchend',function(e){if(tx0==null)return;var dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>50)step(dx<0?1:-1);tx0=null},{passive:true});
+
+/* celá obrazovka a skrývání ovládání klepnutím */
+(function(){var lb=$('lb'),fs=$('lbFs'),de=document.documentElement,can=!!(de.requestFullscreen||de.webkitRequestFullscreen);fs.hidden=!can;
+  function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+  fs.onclick=function(){if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{var r=(lb.requestFullscreen||lb.webkitRequestFullscreen);try{var q=r.call(lb);if(q&&q.catch)q.catch(function(){})}catch(e){}}};
+  $('lbPh').addEventListener('click',function(){lb.classList.toggle('hid')});
+  var o=new MutationObserver(function(){if(!lb.classList.contains('on')){if(lb.classList.contains('hid'))lb.classList.remove('hid');if(isFs())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}});o.observe(lb,{attributes:true,attributeFilter:['class']});
+  try{screen.orientation&&screen.orientation.addEventListener('change',function(){lb.classList.remove('hid')})}catch(e){}
+})();
 /* poznámka k úpravě */
 var ni=0;
 function openNote(i){var k=S(i);if(st.sent&&st.sel[k]){return toast('Poznámka: '+(st.note[k]||'bez poznámky'))}if(st.sent&&st.reqState==='pending')return;ni=i;$('npImg').src=P[i].t;$('npFn').textContent=name(i);
