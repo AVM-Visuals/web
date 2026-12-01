@@ -173,7 +173,6 @@ td small{display:block;font-size:12px;color:var(--muted)}
   <form id="lf" novalidate>
     <label>E-mail<span class="mailw"><input name="mail" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jméno"><i>@avm-visuals.cz</i></span></label>
     <label>Heslo<input name="pass" type="password" autocomplete="current-password"></label>
-    <label class="keep"><input type="checkbox" name="keep" checked>Zůstat přihlášen na tomto zařízení</label>
     <div class="msg" id="lmsg" role="alert"></div>
     <div class="ok2" id="lok"></div>
     <button class="b1" type="submit">Přihlásit se</button>
@@ -444,8 +443,8 @@ function mailOf(){var v=lf.mail.value.trim().toLowerCase().replace(/\s+/g,'');re
 lf.mail.oninput=function(){lf.querySelector('.mailw i').style.display=lf.mail.value.indexOf('@')>=0?'none':''};
 try{var lastM=localStorage.getItem('avm-t-mail');if(lastM)lf.mail.value=lastM.replace('@avm-visuals.cz','')}catch(e){}
 lf.onsubmit=function(e){e.preventDefault();lm.classList.remove('on');$('lok').classList.remove('on');
-  api('t_login',{email:mailOf(),pass:lf.pass.value,keep:lf.keep.checked?1:0}).then(function(r){
-    if(r.ok){setTok(r.token,lf.keep.checked);try{localStorage.setItem('avm-t-mail',mailOf())}catch(e){}$('meName').textContent=r.name;try{localStorage.setItem('avm-t-name',r.name)}catch(e){}lf.pass.value='';route();return}
+  api('t_login',{email:mailOf(),pass:lf.pass.value,keep:1}).then(function(r){
+    if(r.ok){setTok(r.token,true);try{localStorage.setItem('avm-t-mail',mailOf())}catch(e){}$('meName').textContent=r.name;try{localStorage.setItem('avm-t-name',r.name)}catch(e){}lf.pass.value='';route();return}
     lm.textContent=r._s===429?'Příliš mnoho pokusů. Zkuste to prosím za 15 minut.':'Nesprávný e-mail nebo heslo. Pokud ještě heslo nemáte, pošlete si odkaz na jeho nastavení.';lm.classList.add('on')}).catch(err)};
 $('forgot').onclick=function(){var em=mailOf();lm.classList.remove('on');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){lm.textContent='Nejdřív vyplňte svůj e-mail (stačí část před @).';lm.classList.add('on');return}
