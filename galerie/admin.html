@@ -171,7 +171,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
 <section class="view" id="vLogin"><div class="card lcard">
   <div class="kicker">Tým AVM Atelier</div><h1>Správa galerií</h1><i class="rule"></i>
   <form id="lf" novalidate>
-    <label>E-mail<span class="mailw"><input name="mail" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jméno"><i>@avm-visuals.cz</i></span></label>
+    <label>E-mail<span class="mailw"><input name="mail" autocomplete="username" autocapitalize="none" spellcheck="false"><i>@avm-visuals.cz</i></span></label>
     <label>Heslo<input name="pass" type="password" autocomplete="current-password"></label>
     <div class="msg" id="lmsg" role="alert"></div>
     <div class="ok2" id="lok"></div>
@@ -265,10 +265,10 @@ td small{display:block;font-size:12px;color:var(--muted)}
   <div class="card ncard">
     <div class="kicker" style="text-align:center">Nová galerie</div><h2>Pro nového klienta</h2><i class="rule"></i>
     <form class="nform" id="nf" novalidate>
-      <div class="row2"><label>Klient<input name="name" placeholder="např. Zdeněk Vostrý"></label><label>Datum focení<input name="date" type="date"></label></div>
-      <label>E-mail klienta<input name="mail" type="email" placeholder="klient@email.cz" autocapitalize="none"></label>
+      <div class="row2"><label>Klient<input name="name"></label><label>Datum focení<input name="date" type="date"></label></div>
+      <label>E-mail klienta<input name="mail" type="email" autocapitalize="none"></label>
       <label>Typ focení<input name="kind" list="kinds" value="Vánoční focení 2026"><datalist id="kinds"><option>Vánoční focení 2026</option><option>Rodinné focení</option><option>Portrét</option><option>Newborn</option><option>Těhotenské focení</option><option>Firemní focení</option></datalist></label>
-      <div class="pw"><label>Přihlašovací jméno<input name="user" placeholder="doplní se z příjmení a data" autocapitalize="none" spellcheck="false"></label><label>Heslo<input name="pass" autocapitalize="none" spellcheck="false"></label><button class="b2" type="button" id="gen">↻ Vygenerovat</button></div>
+      <div class="pw"><label>Přihlašovací jméno<input name="user" autocapitalize="none" spellcheck="false"></label><label>Heslo<input name="pass" autocapitalize="none" spellcheck="false"></label><button class="b2" type="button" id="gen">↻ Vygenerovat</button></div>
       <div class="row3"><label>Fotek v ceně<input name="free" type="number" value="10" min="0"></label><label>Každá další (Kč)<input name="price" type="number" value="170" min="0"></label><label>Přístup pro klienta (dní)<input name="days" type="number" value="30" min="1"></label></div>
       <div class="drop" id="ndrop"><b>Nahrát fotky z focení</b> – přetáhněte je sem nebo klikněte<small>Vodoznak s logem AVM Visuals a zmenšení pro prohlížení se vytvoří automaticky. Originály zůstanou u Vás.</small><input type="file" id="nin" multiple accept="image/jpeg,image/png,image/webp" hidden></div>
       <div class="msg" id="nmsg"></div>
