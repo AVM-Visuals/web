@@ -515,7 +515,7 @@ function dueTag(d,done){if(!d)return '–';if(done)return '<span class="dueok">�
 function dueCell(g){return dueTag(g.deadline,g.st===3||g.purged||(g.ph||0)>=5)}
 var PH=['Záloha','Nafoceno a doplaceno','Odeslání náhledů','Výběr klienta','Finální edit','Odesláno klientovi'],PHC=['#e08a2c','#3f7cc0','#8a6bb8','#2a9d8f','#B78E2E','#4b9a5a'];
 function phName(ph){return ph<0?'Nový klient':PH[ph]}function phCol(ph){return ph<0?'#a99f92':PHC[ph]}
-function runTxt(g,ph){if(ph===0&&g.date){var n=daysTo(g.date);if(n>0)return 'Čekáme na termín focení – '+ddate(g.date)+' (za '+n+(n===1?' den':n<=4?' dny':' dní')+')';if(n===0)return 'Focení je dnes 📸';return 'Po focení '+ddate(g.date)+' – čekáme na doplacení'}
+function runTxt(g,ph){if(ph===0&&g.date){var n=daysTo(g.date);if(n>0)return 'Čekáme na termín focení – '+ddate(g.date)+' (za '+n+(n===1?' den':n<=4?' dny':' dní')+')';if(n===0)return 'Focení je dnes 📸';return 'Nafoceno '+ddate(g.date)+' – připravujeme náhledy k odeslání'}
   return ['Čekáme na uhrazení zálohy','Čekáme na termín focení','Připravujeme náhledy k odeslání','Čekáme na výběr klienta','Pracujeme na finální úpravě fotek','Odesíláme hotové fotky klientovi','Hotovo – fotky jsou u klienta'][ph+1]}
 function stepper(ph,id,big,g){var h='<div class="stp'+(ph<0?' st0':'')+'">';for(var i=0;i<6;i++){var on=i<=ph;
   h+='<button class="d'+(i===5?' fin':'')+(on?' on':'')+((i===ph&&i<5)||(ph<0&&i===0)?' cur':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<5?'background:'+PHC[i]:'')+'">'+(i===5?'✓':'')+'</button>';
