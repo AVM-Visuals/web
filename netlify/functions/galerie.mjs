@@ -20,6 +20,8 @@ const TEAM = [
 const NOTIFY = (process.env.GALERIE_NOTIFY || 'atelier@avm-visuals.cz').split(',').map((s) => s.trim()).filter(Boolean);
 const SITE = () => (process.env.URL || 'https://avm-visuals.cz').replace(/\/$/, '');
 const DAY = 864e5;
+// datum v Praze za n dní (YYYY-MM-DD)
+const pragueDate = (n = 0) => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Prague' })); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const fail = (status, error) => json(status, { ok: false, error });
@@ -123,10 +125,10 @@ const T = {
     return m ? { ok: true, g: teamView(c, m) } : { ok: false, error: 'notfound' };
   },
   async t_create(c, b) {
-    const name = str(b.name, 80), user = str(b.user, 40).toLowerCase(), pass = str(b.pass, 60), mail = str(b.mail, 120);
+    const name = str(b.name, 80), user = str(b.user, 60).toLowerCase(), pass = str(b.pass, 60), mail = str(b.mail, 120);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) ? String(b.date) : '';
     const deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(b.deadline)) ? String(b.deadline) : '';
-    if (!name || !date || !/^[a-z0-9][a-z0-9._-]{2,39}$/.test(user) || pass.length < 6 || !isMail(mail)) return { ok: false, error: 'fields' };
+    if (!name || !date || !/^[a-z0-9][a-z0-9._-]{2,59}$/.test(user) || pass.length < 6 || !isMail(mail)) return { ok: false, error: 'fields' };
     const ix = await loadIndex(c);
     if (ix.g.some((x) => x.user === user)) return { ok: false, error: 'user-taken' };
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
@@ -193,7 +195,7 @@ const T = {
     const ok = !!b.approve, n = reqCount(m);
     for (const k of keys(m.req)) { if (ok) m.sel[k] = true; else delete m.notes[k]; }
     m.req = {}; m.reqState = ok ? 'approved' : 'rejected';
-    if (ok && m.done) { m.done = false; if ((m.expires || 0) - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; }
+    if (ok && m.done) { m.deadline = pragueDate(14); m.dl5 = m.dl0 = false; m.done = false; if ((m.expires || 0) - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; }
     await saveMeta(c, m);
     const buy = !!m.reqAfterDone;
     await mailClient(m, ok ? (buy ? 'Dokoupení fotek jsme potvrdili' : 'Doplnění k úpravě jsme schválili') : 'K Vaší žádosti o doplnění',
@@ -258,6 +260,7 @@ const C = {
     await C.c_save(c, b, m);
     if (!selCount(m)) return { ok: false, error: 'empty' };
     m.sent = true; m.sentAt = Date.now(); m.shared = true;
+    m.deadline = pragueDate(14); m.dl5 = m.dl0 = false; // termín odevzdání hotových fotek: 14 dní od obdržení výběru
     await saveMeta(c, m);
     const nn = keys(m.notes).filter((k) => m.sel[k]).length;
     await notifyTeam(`Odeslaný výběr – ${m.name} (${fotek(selCount(m))})${extra(m) ? ' · doplatek ' + kc(extra(m)) : ''}`,
@@ -289,7 +292,7 @@ export default async (req, context) => {
     // --- přihlášení klienta ---
     if (a === 'c_login') {
       if (limited('c' + ip, 10, 15)) return fail(429, 'rate');
-      const user = str(b.user, 40).toLowerCase(), ix = await loadIndex(c), hit = ix.g.find((x) => x.user === user);
+      const user = str(b.user, 60).toLowerCase(), ix = await loadIndex(c), hit = ix.g.find((x) => x.user === user);
       const m = hit && (await S3.getJSON(c, metaKey(hit.id)));
       if (!m || !sameStr(str(b.pass, 60), m.pass)) return fail(401, 'login');
       if (!m.shared || !m.expires || m.expires < Date.now() || m.purged) return fail(403, 'closed');

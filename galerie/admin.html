@@ -255,8 +255,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
   <div class="card ncard">
     <div class="kicker" style="text-align:center">Nová galerie</div><h2>Pro nového klienta</h2><i class="rule"></i>
     <form class="nform" id="nf" novalidate>
-      <label>Klient<input name="name" placeholder="např. Rodina Dvořákova"></label>
-      <div class="row2"><label>Datum focení<input name="date" type="date"></label><label>Termín odevzdání hotových fotek<input name="deadline" type="date"></label></div>
+      <div class="row2"><label>Klient<input name="name" placeholder="např. Zdeněk Vostrý"></label><label>Datum focení<input name="date" type="date"></label></div>
       <label>E-mail klienta<input name="mail" type="email" placeholder="klient@email.cz" autocapitalize="none"></label>
       <label>Typ focení<input name="kind" list="kinds" value="Vánoční focení 2026"><datalist id="kinds"><option>Vánoční focení 2026</option><option>Rodinné focení</option><option>Portrét</option><option>Newborn</option><option>Těhotenské focení</option><option>Firemní focení</option></datalist></label>
       <div class="pw"><label>Přihlašovací jméno<input name="user" placeholder="doplní se z příjmení a data" autocapitalize="none" spellcheck="false"></label><label>Heslo<input name="pass" autocapitalize="none" spellcheck="false"></label><button class="b2" type="button" id="gen">↻ Vygenerovat</button></div>
@@ -406,24 +405,22 @@ dropper($('adrop'),$('ain'),function(f){upload(G.id,f,'p').then(function(g){if(g
 var NF=[];dropper($('ndrop'),$('nin'),function(f){NF=[].slice.call(f);$('ndrop').querySelector('b').textContent='Vybráno '+NF.length+' '+fotek(NF.length)});
 /* ---- nová galerie ---- */
 var userEdited=false;
-function slug(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(rodina|rodinka|family)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim()}
-function autoUser(){if(userEdited)return;var f=$('nf'),w=slug(f.name.value).split(' ').filter(Boolean),last=w.length?w[w.length-1]:'',d=f.date.value.split('-');
-  f.user.value=last?(last+(d.length===3?'-'+d[2]+d[1]+d[0]:'')):''}
-var dlEdited=false;
-function autoDl(){if(dlEdited)return;var f=$('nf');if(!f.date.value){f.deadline.value='';return}var p=f.date.value.split('-'),d=new Date(+p[0],p[1]-1,+p[2]+21);f.deadline.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-$('nf').name.oninput=autoUser;$('nf').date.onchange=function(){autoUser();autoDl()};$('nf').deadline.onchange=function(){dlEdited=true};
-$('newBtn').onclick=function(){$('nf').reset();NF=[];userEdited=false;dlEdited=false;var t=new Date();$('nf').date.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');autoDl();$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');go('vNew')};
+function slug(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/ /g,'_')}
+function autoUser(){if(userEdited)return;var f=$('nf'),n=slug(f.name.value),d=f.date.value.split('-');
+  f.user.value=n?(n+(d.length===3?'-'+d[2]+d[1]+d[0]:'')):''}
+$('nf').name.oninput=autoUser;$('nf').date.onchange=autoUser;
+$('newBtn').onclick=function(){$('nf').reset();NF=[];userEdited=false;var t=new Date();$('nf').date.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');go('vNew')};
 $('gen').onclick=function(){$('nf').pass.value=pw()};
-$('nf').user.oninput=function(){userEdited=true;var v=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9._-]/g,'');if(v!==this.value)this.value=v};
+$('nf').user.oninput=function(){userEdited=true;var v=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_').replace(/[^a-z0-9._-]/g,'');if(v!==this.value)this.value=v};
 $('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.mail.value.trim(),sb=f.querySelector('[type=submit]');
   function bad(t){m.textContent=t;m.classList.add('on')}
   if(!f.name.value.trim())return bad('Vyplňte prosím jméno klienta.');
   if(!f.date.value)return bad('Vyplňte prosím datum focení.');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return bad('Vyplňte prosím e-mail klienta – pošleme mu na něj přihlašovací údaje.');
-  if(!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(f.user.value))return bad('Přihlašovací jméno: aspoň 3 znaky, jen malá písmena bez diakritiky, číslice, tečka nebo pomlčka.');
+  if(!/^[a-z0-9][a-z0-9._-]{2,59}$/.test(f.user.value))return bad('Přihlašovací jméno: aspoň 3 znaky, jen malá písmena bez diakritiky, číslice, podtržítko, tečka nebo pomlčka.');
   if(f.pass.value.trim().length<6)return bad('Heslo musí mít aspoň 6 znaků.');
   sb.disabled=true;m.classList.remove('on');
-  api('t_create',{name:f.name.value.trim(),date:f.date.value,deadline:f.deadline.value,mail:em,kind:f.kind.value.trim(),user:f.user.value,pass:f.pass.value.trim(),free:f.free.value,price:f.price.value,days:f.days.value}).then(function(r){sb.disabled=false;
+  api('t_create',{name:f.name.value.trim(),date:f.date.value,mail:em,kind:f.kind.value.trim(),user:f.user.value,pass:f.pass.value.trim(),free:f.free.value,price:f.price.value,days:f.days.value}).then(function(r){sb.disabled=false;
     if(!r.ok)return bad(r.error==='user-taken'?'Toto přihlašovací jméno už používá jiná galerie. Zvolte prosím jiné.':'Galerii se nepodařilo založit. Zkontrolujte údaje.');
     var id=r.id;return (NF.length?upload(id,NF,'p'):Promise.resolve()).then(function(){return det(id)}).then(function(){if(G&&G.n)toast('Galerie je založená. Až budete chtít, klikněte na „Odeslat klientovi k výběru“.')})}).catch(function(e){sb.disabled=false;err(e)})};
 /* ---- přihlášení ---- */
