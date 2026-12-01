@@ -119,10 +119,10 @@ function credLines(m) {
     'Hotové fotky Vám pošleme do 14 dní od odeslání výběru.',
     `Galerie bude dostupná do ${fmtDate(m.expires)}.`];
 }
-async function mailCreds(m) {
+async function mailCreds(m, testTok) {
   if (!m.mail) return false;
   const link = `${SITE()}/galerie/`, G = '#B78E2E';
-  const row = (k, v) => `<tr><td style="padding:6px 14px 6px 0;color:#857A6F;font-size:14px">${k}</td><td style="padding:6px 0;font-size:16px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace">${esc(v)}</td></tr>`;
+  const row = (k, v) => `<tr><td style="padding:6px 14px 6px 0;color:#857A6F;font-size:14px">${k}</td><td style="padding:6px 0;font-size:16px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace;-webkit-user-select:all;user-select:all">${esc(v)}</td></tr>`;
   const html = `<div style="background:#F2ECE3;padding:28px 12px;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#1E1A17">
 <div style="max-width:560px;margin:0 auto;background:#FBF8F3;border:1px solid #e3d9c9;border-radius:16px;overflow:hidden">
 <div style="padding:20px 28px;border-bottom:2px solid ${G}"><img src="${SITE()}/a/email_logo.png" width="190" height="41" alt="AVM Atelier" style="display:block;border:0;width:190px;height:auto"></div>
@@ -130,7 +130,7 @@ async function mailCreds(m) {
 <p style="margin:0 0 12px">Dobrý den,</p>
 <p style="margin:0 0 18px">Vaše fotky ${m.date ? `z focení <b>${shootDate(m.date)}</b> (${esc(m.kind)})` : `(${esc(m.kind)})`} jsou připravené k výběru.</p>
 <table style="border-collapse:collapse;background:#fff;border:1px solid #e3d9c9;border-radius:12px;padding:10px 16px;display:block;margin:0 0 20px">${row('Přihlašovací jméno', m.user)}${row('Heslo', m.pass)}</table>
-<p style="margin:0 0 22px;text-align:center"><a href="${link}#u=${encodeURIComponent(m.user)}&p=${encodeURIComponent(m.pass)}" style="display:inline-block;background:${G};color:#fff;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:999px">Otevřít Moje fotky</a></p>
+<p style="margin:0 0 22px;text-align:center"><a href="${link}#u=${encodeURIComponent(m.user)}&p=${encodeURIComponent(m.pass)}${testTok ? '&t=' + testTok : ''}" style="display:inline-block;background:${G};color:#fff;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:999px">Otevřít Moje fotky</a></p>
 <p style="margin:0 0 10px">Srdíčkem označte fotky, které Vám upravíme. Ke každé můžete napsat poznámku, co na ní upravit. Pak nám výběr odešlete.</p>
 <ul style="margin:0 0 16px;padding-left:20px;color:#4F453C">
 <li>${m.price ? `V ceně focení je ${fotek(m.free)}, každá další stojí ${kc(m.price)}.` : `V ceně focení je ${fotek(m.free)}.`}</li>
@@ -335,7 +335,7 @@ const T = {
     const m = await S3.getJSON(c, metaKey(str(b.id, 40))), to = str(b.to, 120).toLowerCase();
     if (!m) return { ok: false, error: 'notfound' };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) return { ok: false, error: 'mail' };
-    const ok = await mailCreds({ ...m, mail: to, expires: m.expires || Date.now() + (m.days || 30) * DAY });
+    const ok = await mailCreds({ ...m, mail: to, expires: m.expires || Date.now() + (m.days || 30) * DAY }, sign({ k: 'tl', id: m.id, exp: Date.now() + 14 * DAY }));
     return ok ? { ok: true } : { ok: false, error: 'smtp' };
   },
   async t_sendcreds(c, b) {
@@ -472,6 +472,9 @@ export default async (req, context) => {
       const user = str(b.user, 60).toLowerCase(), ix = await loadIndex(c), hit = ix.g.find((x) => x.user === user);
       const m = hit && (await S3.getJSON(c, metaKey(hit.id)));
       if (!m || !sameStr(str(b.pass, 60), m.pass)) return fail(401, 'login');
+      const tl = b.test ? verify(String(b.test)) : null;
+      if (tl && tl.k === 'tl' && tl.id === m.id && !m.purged) // zkušební přístup z testovacího e-mailu – jen náhled, nic se neukládá
+        return json(200, { ok: true, test: true, token: sign({ k: 'c', id: m.id, pv: 1, exp: Date.now() + 12 * 3600e3 }) });
       if (!m.shared || !m.expires || m.expires < Date.now() || m.purged) return fail(403, 'closed');
       return json(200, { ok: true, token: sign({ k: 'c', id: m.id, exp: Date.now() + 12 * 3600e3 }) });
     }

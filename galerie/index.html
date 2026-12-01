@@ -42,7 +42,8 @@ button.go:hover{filter:brightness(1.07)}
 .demo button:hover{background:var(--gold);color:#fff}
 .keep{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;user-select:none}
 .keep input{width:18px;height:18px;margin:0;accent-color:var(--gold);flex:none}
-.team{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--muted)!important;font-weight:500}
+.team{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 20px;border:1.5px solid var(--gold);border-radius:999px;font-size:13.5px;font-weight:600!important;color:var(--gold)!important;background:#fff;text-decoration:none!important;transition:background .2s,color .2s}
+.team:hover{background:var(--gold);color:#fff!important}
 .foot a:hover{text-decoration:underline}
 @media (max-width:440px){header{height:64px}.logo img{height:18px}.logo i{height:30px}.logo b{font-size:13px}.card{padding:32px 22px 26px}.back span{display:none}}
 </style></head>
@@ -63,7 +64,7 @@ button.go:hover{filter:brightness(1.07)}
       <div class="msg" role="alert"></div>
       <button class="go" type="submit">Otevřít galerii</button>
     </form>
-    <p class="foot">Nemůžete se přihlásit? Napište na <a style="white-space:nowrap" href="mailto:atelier@avm-visuals.cz">atelier@avm-visuals.cz</a><br><a class="team" href="admin.html">Přihlášení pro tým AVM →</a></p>
+    <p class="foot">Nemůžete se přihlásit? Napište na <a style="white-space:nowrap" href="mailto:atelier@avm-visuals.cz">atelier@avm-visuals.cz</a><br><a class="team" href="admin.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Přihlášení pro tým AVM →</a></p>
   </div>
 </main>
 <script>
@@ -73,17 +74,19 @@ button.go:hover{filter:brightness(1.07)}
   try{if(!FROMMAIL&&localStorage.getItem('avm-t')&&!/[?&]klient/.test(location.search)){location.replace('admin.html');return}}catch(_){}
   try{localStorage.removeItem('avm-client-keep');if(FROMMAIL)sessionStorage.removeItem('avm-c');else if(sessionStorage.getItem('avm-c')){location.replace('galerie.html');return}}catch(_){}
   var f=document.getElementById('login'),m=f.querySelector('.msg'),p=f.pass,go=f.querySelector('.go');
+  [f.user,p].forEach(function(i){i.addEventListener('input',function(){var v=i.value.replace(/\s+/g,'');if(v!==i.value)i.value=v})});
   if(FROMMAIL){f.user.value=H.u;if(H.p)p.value=H.p;setTimeout(function(){go.focus()},50)}
   f.querySelector('.eye').onclick=function(){p.type=p.type==='password'?'text':'password';p.focus()};
   function err(t){m.textContent=t;m.classList.add('on')}
   f.onsubmit=function(e){e.preventDefault();m.classList.remove('on');
-    var u=f.user.value.trim();if(!u||!p.value)return err('Vyplňte prosím přihlašovací jméno i heslo.');
+    var u=f.user.value.replace(/\s+/g,'');if(!u||!p.value)return err('Vyplňte prosím přihlašovací jméno i heslo.');
     if(/@avm-visuals\.cz$/i.test(u)){m.innerHTML='Toto je přihlášení pro klienty. Tým AVM se přihlašuje ve <a href="admin.html" style="color:inherit;font-weight:600">správě galerií →</a>';m.classList.add('on');return}
     go.disabled=true;
-    fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'c_login',user:u,pass:p.value.trim()})})
+    fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'c_login',user:u,pass:p.value.replace(/\s+/g,''),test:H.t||undefined})})
       .then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){go.disabled=false;
+        if(x[1].ok&&x[1].test){try{sessionStorage.setItem('avm-pv',x[1].token)}catch(_){}location.href='galerie.html?nahled&zkouska';return}
         if(x[1].ok){try{sessionStorage.setItem('avm-c',x[1].token)}catch(_){}location.href='galerie.html';return}
-        err(x[0]===429?'Příliš mnoho pokusů. Zkuste to prosím za chvíli.':x[0]===401?'Nesprávné jméno nebo heslo, případně galerie už vypršela.':'Přihlášení se nepovedlo. Zkuste to prosím znovu.')})
+        err(x[0]===403?'Galerie zatím není zpřístupněná nebo už vypršela.':x[0]===429?'Příliš mnoho pokusů. Zkuste to prosím za chvíli.':x[0]===401?'Nesprávné jméno nebo heslo, případně galerie už vypršela.':'Přihlášení se nepovedlo. Zkuste to prosím znovu.')})
       .catch(function(){go.disabled=false;err('Přihlášení se nepovedlo. Zkontrolujte připojení k internetu.')});
   };
 })();
