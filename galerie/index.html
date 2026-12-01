@@ -68,6 +68,7 @@ button.go:hover{filter:brightness(1.07)}
 </main>
 <script>
 (function(){
+  try{if(localStorage.getItem('avm-t')&&!/[?&]klient/.test(location.search)){location.replace('admin.html');return}}catch(_){}
   try{localStorage.removeItem('avm-client-keep');if(sessionStorage.getItem('avm-c')){location.replace('galerie.html');return}}catch(_){}
   var f=document.getElementById('login'),m=f.querySelector('.msg'),p=f.pass,go=f.querySelector('.go');
   f.querySelector('.eye').onclick=function(){p.type=p.type==='password'?'text':'password';p.focus()};

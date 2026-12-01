@@ -124,7 +124,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
 .toast.on{display:block}
 .dtag{display:inline-block;background:#16130f;color:#e7c983;font-size:12px;padding:5px 13px;border-radius:999px;margin-bottom:14px}
 @media (max-width:900px){.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){header{height:64px;gap:10px}.logo{gap:7px}.logo img{height:16px}.logo i{height:26px}.logo b{font-size:10.5px;letter-spacing:.3em}.htitle{display:none}.me .nm{display:none}
+@media (max-width:640px){.me a.pill{display:none}header{height:64px;gap:10px}.logo{gap:7px}.logo img{height:16px}.logo i{height:26px}.logo b{font-size:10.5px;letter-spacing:.3em}.htitle{display:none}.me .nm{display:none}
   .row2,.row3{grid-template-columns:1fr}.pw{flex-wrap:wrap}.pw label:first-child{flex-basis:100%}.stat .v{font-size:22px}.ncard,.side,.main{padding:20px 16px}.lcard{padding:32px 22px 26px}
   .tabs .b1{margin-left:0;width:100%}
   .tbl{padding:4px 4px}table{min-width:0}thead{display:none}
@@ -163,7 +163,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
 <header>
   <a class="logo" href="../#atelier" aria-label="AVM Atelier"><img src="../a/mark_k.svg" alt="AVM"><i></i><b>ATELIER</b></a>
   <span class="htitle">Správa galerií</span>
-  <div class="me" id="me" hidden><span class="nm">Přihlášen: <b id="meName"></b></span><button class="pill" id="logout">Odhlásit</button></div>
+  <div class="me" id="me" hidden><span class="nm">Přihlášen: <b id="meName"></b></span><a class="pill" href="index.html?klient" target="_blank" rel="noopener" title="Otevře přihlášení pro klienty v nové záložce">Klientský portál ↗</a><button class="pill" id="logout">Odhlásit</button></div>
   <a class="pill" id="toClient" href="index.html" style="margin-left:auto">Pro klienty</a>
 </header>
 
