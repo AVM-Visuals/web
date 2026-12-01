@@ -294,7 +294,7 @@ function welcome(){var box=$('welBox');box.innerHTML='';if(st.sent)return;var K=
   try{if(!PV&&localStorage.getItem(K))return}catch(e){}
   function hide(){try{if(!PV)localStorage.setItem(K,'1')}catch(e){}box.innerHTML='';document.removeEventListener('keydown',esc1)}
   function esc1(e){if(e.key==='Escape')hide()}
-  var T='Děkujeme, že jste si pro své focení vybrali právě nás. Fotky jsme pro Vás pečlivě připravili – projděte si je v klidu, srdíčkem označte ty, které Vám upravíme, a pošlete nám svůj výběr. Už se na něj moc těšíme!';
+  var T='Děkujeme, že jste si na focení vybrali právě nás. Fotky jsme pro Vás pečlivě připravili. Projděte si je v klidu a srdíčkem označte ty, které Vám upravíme. Pak nám svůj výběr pošlete – už se na něj moc těšíme!';
   box.innerHTML='<div class="wel3" role="dialog" aria-modal="true" aria-label="Děkujeme za důvěru"><div class="c"><img src="../a/at_stack_k.svg" alt="AVM Atelier"><h2>Děkujeme za důvěru</h2><p>'+T+'</p><div class="st3"><div><b>'+N+'</b>'+fotek(N)+' k výběru</div><div><b>'+FREE+'</b>v ceně focení</div><div><b>'+dstr(G.expires).replace(/ \d{4}$/,'')+'</b>přístup do</div></div><button class="wx">Začít vybírat</button></div></div>';
   box.querySelector('.wx').onclick=hide;document.addEventListener('keydown',esc1)}
 function load(g){
