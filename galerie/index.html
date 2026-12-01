@@ -74,6 +74,7 @@ button.go:hover{filter:brightness(1.07)}
   function err(t){m.textContent=t;m.classList.add('on')}
   f.onsubmit=function(e){e.preventDefault();m.classList.remove('on');
     var u=f.user.value.trim();if(!u||!p.value)return err('Vyplňte prosím přihlašovací jméno i heslo.');
+    if(/@avm-visuals\.cz$/i.test(u)){m.innerHTML='Toto je přihlášení pro klienty. Tým AVM se přihlašuje ve <a href="admin.html" style="color:inherit;font-weight:600">správě galerií →</a>';m.classList.add('on');return}
     go.disabled=true;
     fetch('/api/galerie',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'c_login',user:u,pass:p.value.trim()})})
       .then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){go.disabled=false;
