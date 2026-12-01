@@ -18,7 +18,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .logo img{height:22px}.logo i{width:1.5px;height:36px;background:linear-gradient(transparent,var(--gold),transparent)}
 .logo b{font:300 14px Montserrat,sans-serif;letter-spacing:.42em}
 .who{margin-left:auto;text-align:right;min-width:0}
-.who .n{font:400 30px/1 'Great Vibes',cursive}
+.who .n{font:400 30px/1.1 'Great Vibes',cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .out{flex:none;font-size:13px;font-weight:500;color:var(--text2);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none}
 .out:hover{border-color:var(--gold);color:var(--gold)}
@@ -139,7 +139,7 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 #nofoto .tx{max-width:440px;font-size:15px;line-height:1.5;color:#f1ece2;background:rgba(12,12,12,.85);border:1px solid #E5C66A;border-radius:12px;padding:12px 16px}
 @media (max-width:640px){
   .lock{flex-wrap:wrap}.lock .ic{display:none}.lock button,.lock .demolink{margin-left:0}.tabs{gap:6px}.tabs button{padding:7px 11px;font-size:13px;white-space:nowrap}.ph .rtag{top:auto;bottom:40px;font-size:10.5px}
-  header{height:64px;gap:10px}.logo{gap:7px}.logo img{height:16px}.logo i{height:26px}.logo b{font-size:10.5px;letter-spacing:.3em}.who .n{font-size:24px}.out{padding:5px 11px}
+  header{height:64px;gap:10px}.logo{gap:7px}.logo img{height:16px}.logo i{height:26px}.logo b{font-size:10.5px;letter-spacing:.3em}.who .n{font-size:22px}.who .s{font-size:11px}.out{padding:5px 11px}
   .grid{columns:2;column-gap:8px}.nbtn{height:36px;min-width:36px;padding:0;left:6px;top:6px}.ph:hover .nbtn span{display:none}.ph{margin-bottom:8px;border-radius:8px}.heart{width:36px;height:36px;right:6px;top:6px}
   .hint{margin-left:0;width:100%}
   .bar .in{gap:4px 18px;padding-top:10px;padding-bottom:12px}.bar .k{font-size:10.5px}.bar .v b{font-size:19px}.bar .calc{order:3;width:auto;font-size:12px;align-self:flex-end;padding-bottom:3px}.go{order:4;width:100%;margin:8px 0 0;padding:12px 18px;font-size:14.5px}
@@ -249,9 +249,9 @@ var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){api('c
 
 function load(g){
   G=g;FREE=g.free;PRICE=g.price;P=g.photos;N=P.length;
-  st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done};
+  st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};
   $('gName').textContent=g.name;
-  $('gSub').textContent=g.kind+' · '+N+' '+fotek(N)+' · galerie bude smazána '+dstr(g.expires);
+  $('gSub').textContent=g.kind+' · '+N+' '+fotek(N)+' · přístup do '+dstr(g.expires);
   $('priceHint').textContent=PRICE?('V ceně je '+FREE+' '+fotek(FREE)+', každá další '+fmt(PRICE)+'.'):'';
   $('cA').textContent=N;$('loading').style.display='none';
   grid.innerHTML='';ph=[];
@@ -277,16 +277,18 @@ function refresh(){
     $('bP').textContent=fmt(extra*PRICE);$('send').disabled=!n;return}
   var add=(Math.max(0,n+r-FREE)-extra)*PRICE,lk=$('lock'),pend=st.reqState==='pending';
   lk.className='lock'+(st.reqState==='approved'?' ok':st.reqState==='rejected'?' no':'');
-  if(st.done)lk.innerHTML='<span class="ic">✓</span><div><b>Vaše fotky jsou hotové.</b> Tady v galerii si můžete dál prohlížet všechny fotky z focení.</div><button id="goDone">Hotové fotky →</button>';
-  else if(pend)lk.innerHTML='<span class="ic">⏳</span><div><b>Žádost o doplnění '+r+' '+fotek(r)+' čeká na schválení.</b> Jakmile ji potvrdíme, přidáme fotky k úpravě. Vybraných '+n+' '+fotek(n)+' už upravujeme.</div>';
+  if(pend)lk.innerHTML='<span class="ic">⏳</span><div><b>Žádost o doplnění '+r+' '+fotek(r)+' čeká na schválení.</b> Jakmile ji potvrdíme, přidáme fotky k úpravě. Vybraných '+n+' '+fotek(n)+' už upravujeme.</div>';
+  else if(st.done)lk.innerHTML='<span class="ic">✓</span><div><b>Vaše fotky jsou hotové.</b> Galerie bude přístupná do '+dstr(G.expires)+'. Chcete si ještě některou fotku dokoupit? Označte ji plusem a pošlete nám žádost.</div><button id="goDone">Hotové fotky →</button>';
   else lk.innerHTML=(st.reqState==='approved'?'<span class="ic">✓</span><div><b>Doplnění jsme schválili</b> a fotky přidali k úpravě. ':st.reqState==='rejected'?'<span class="ic">✕</span><div><b>Žádost o doplnění jsme tentokrát nepotvrdili.</b> Napište nám prosím na atelier@avm-visuals.cz. ':'<span class="ic">✓</span><div><b>Výběr '+n+' '+fotek(n)+' je odeslaný a upravujeme ho.</b> ')+'Vybrané fotky najdete v záložce Vybrané. Chcete-li k úpravě doplnit další, označte je plusem a požádejte nás o doplnění.</div>';
+  if(st.delivered&&!st.done&&!pend)lk.innerHTML+='<button id="goDone">Hotové fotky →</button>';
+  if(pend&&st.delivered)lk.innerHTML+='<button id="goDone">Hotové fotky →</button>';
   var gd=$('goDone');if(gd)gd.onclick=function(){show('done')};
   $('lN').textContent=n;$('lR').textContent=r;
-  $('lC').textContent=st.done?'Fotky jsou hotové':pend?'Žádost čeká na schválení':r?(add?'Doplatek za doplnění '+fmt(add):'Vše v ceně focení'):'Plusem označte fotky k doplnění';
-  $('reqBtn').disabled=st.done||pend||!r;$('reqBtn').textContent=pend?'Čeká na schválení':'Požádat o doplnění';
+  $('lC').textContent=pend?'Žádost čeká na schválení':r?(add?(st.done?'Cena za dokoupení ':'Doplatek za doplnění ')+fmt(add):'Vše v ceně focení'):(st.done?'Plusem označte fotky, které chcete dokoupit':'Plusem označte fotky k doplnění');
+  $('reqBtn').disabled=pend||!r;$('reqBtn').textContent=pend?'Čeká na schválení':st.done?'Dokoupit fotky':'Požádat o doplnění';
 }
 function toggle(i){var k=S(i);
-  if(st.sent){if(st.sel[k])return toast('Tato fotka už je odeslaná k úpravě.');if(st.done)return toast('Fotky jsou už hotové. Další úpravu si domluvte e-mailem na atelier@avm-visuals.cz.');if(st.reqState==='pending')return toast('Počkejte prosím na schválení předchozí žádosti.');
+  if(st.sent){if(st.sel[k])return toast('Tato fotka už je odeslaná k úpravě.');if(st.reqState==='pending')return toast('Počkejte prosím na schválení předchozí žádosti.');
     st.req[k]=!st.req[k];if(!st.req[k]){delete st.req[k];delete st.note[k]}if(st.reqState&&st.reqState!=='pending')st.reqState=null;save();refresh();if(lb.classList.contains('on'))lbShow();return}
   st.sel[k]=!st.sel[k];if(!st.sel[k])delete st.sel[k];save();refresh();if(lb.classList.contains('on'))lbShow()}
 grid.addEventListener('click',function(e){var d=e.target.closest('.ph');if(!d)return;var i=+d.dataset.i;if(e.target.closest('.heart')){toggle(i);return}if(e.target.closest('.nbtn')){openNote(i);return}open(i)});
@@ -309,7 +311,7 @@ var tx0;lb.addEventListener('touchstart',function(e){tx0=e.touches[0].clientX},{
 lb.addEventListener('touchend',function(e){if(tx0==null)return;var dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>50)step(dx<0?1:-1);tx0=null},{passive:true});
 /* poznámka k úpravě */
 var ni=0;
-function openNote(i){var k=S(i);if(st.sent&&st.sel[k]){return toast('Poznámka: '+(st.note[k]||'bez poznámky'))}if(st.sent&&(st.done||st.reqState==='pending'))return;ni=i;$('npImg').src=P[i].t;$('npFn').textContent=name(i);
+function openNote(i){var k=S(i);if(st.sent&&st.sel[k]){return toast('Poznámka: '+(st.note[k]||'bez poznámky'))}if(st.sent&&st.reqState==='pending')return;ni=i;$('npImg').src=P[i].t;$('npFn').textContent=name(i);
   var t=$('npT');t.value=st.note[k]||'';t.placeholder='';$('npDel').hidden=!st.note[k];$('np').classList.add('on');setTimeout(function(){t.focus()},50)}
 function closeNote(){$('np').classList.remove('on')}
 $('npNo').onclick=closeNote;
@@ -319,7 +321,8 @@ $('lbNb').onclick=function(){openNote(cur)};
 $('np').addEventListener('click',function(e){if(e.target.id==='np')closeNote()});
 /* žádost o doplnění */
 $('reqBtn').onclick=function(){var n=cnt(),r=rcnt(),add=(Math.max(0,n+r-FREE)-Math.max(0,n-FREE))*PRICE,nt=keys(st.req).filter(function(k){return st.note[k]}).length;
-  $('rqSum').innerHTML='<div><span>Už odesláno k úpravě</span><span>'+n+'</span></div><div><span>Doplnit k úpravě</span><span>'+r+'</span></div><div><span>Poznámky k doplněným</span><span>'+nt+'</span></div><div><span>Doplatek za doplnění</span><span>'+fmt(add)+'</span></div>';
+  $('rqSum').innerHTML='<div><span>Už odesláno k úpravě</span><span>'+n+'</span></div><div><span>Doplnit k úpravě</span><span>'+r+'</span></div><div><span>Poznámky k doplněným</span><span>'+nt+'</span></div><div><span>'+(st.done?'Cena za dokoupení':'Doplatek za doplnění')+'</span><span>'+fmt(add)+'</span></div>';
+  $('rq').querySelector('h2').textContent=st.done?'Dokoupit fotky':'Požádat o doplnění';$('rq').querySelector('.kicker').textContent=st.done?'Dokoupení fotek':'Doplnění k úpravě';
   $('rqMsg').value='';$('rq').classList.add('on')};
 $('rqNo').onclick=function(){$('rq').classList.remove('on')};
 $('rqOk').onclick=function(){var b=$('rqOk');b.disabled=true;clearTimeout(saveT);

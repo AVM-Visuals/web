@@ -44,14 +44,15 @@ function limited(key, max, minutes) {
 const metaKey = (id) => `g/${id}/meta.json`;
 async function loadIndex(c) { return (await S3.getJSON(c, 'sys/index.json')) || { g: [] }; }
 function summary(m) {
-  return { id: m.id, name: m.name, kind: m.kind, user: m.user, n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), created: m.created, expires: m.expires };
+  return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', n: m.photos.length, st: status(m), sel: selCount(m),
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
   await S3.putJSON(c, metaKey(m.id), m);
   const ix = await loadIndex(c);
-  ix.g = ix.g.filter((x) => x.id !== m.id); ix.g.unshift(summary(m));
+  ix.g = ix.g.filter((x) => x.id !== m.id); ix.g.push(summary(m));
+  ix.g.sort((a, z) => (z.date || '').localeCompare(a.date || '') || z.created - a.created);
   await S3.putJSON(c, 'sys/index.json', ix);
 }
 const keys = (o) => Object.keys(o || {}).filter((k) => o[k]);
@@ -59,7 +60,7 @@ const selCount = (m) => keys(m.sel).length;
 const reqCount = (m) => keys(m.req).length;
 const extra = (m) => Math.max(0, selCount(m) - m.free) * m.price;
 // 0 připravuje se, 1 čeká na výběr, 2 k finální úpravě, 3 hotové fotky odeslány
-const status = (m) => (m.done ? 3 : m.sent ? 2 : m.photos.length && m.shared ? 1 : 0);
+const status = (m) => (m.done ? 3 : m.sent ? 2 : m.shared ? 1 : 0);
 
 // ---- podepsané adresy fotek ----
 const url = (c, m, kind, n, exp = 4 * 3600, dl) =>
@@ -67,11 +68,11 @@ const url = (c, m, kind, n, exp = 4 * 3600, dl) =>
 
 function teamView(c, m) {
   return {
-    ...summary(m), mail: m.mail, pass: m.pass, free: m.free, price: m.price, days: m.days, shared: !!m.shared,
-    photos: m.photos.map((p) => ({ n: p.n, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
+    ...summary(m), mail: m.mail, pass: m.pass, free: m.free, price: m.price, days: m.days, sharedAt: m.sharedAt || null, deliveredAt: m.deliveredAt || null,
+    photos: m.purged ? m.photos.map((p) => ({ n: p.n })) : m.photos.map((p) => ({ n: p.n, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
     selList: keys(m.sel), notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
     reqState: m.reqState || null, sentAt: m.sentAt || null, done: !!m.done,
-    finals: (m.finals || []).map((n) => ({ n, u: url(c, m, 'f', n, 4 * 3600, true) })),
+    finals: (m.finals || []).map((n) => (m.finalsPurged ? { n } : { n, u: url(c, m, 'f', n, 4 * 3600, true) })),
   };
 }
 function clientView(c, m) {
@@ -79,9 +80,10 @@ function clientView(c, m) {
   return {
     name: m.name, kind: m.kind, free: m.free, price: m.price, expires: m.expires,
     photos: m.photos.map((p) => ({ n: p.n, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
-    sel: m.sel || {}, notes: m.notes || {}, sent, req: m.reqState === 'pending' ? m.req : (m.draftReq || {}),
+    date: m.date || '', sel: m.sel || {}, notes: m.notes || {}, sent, req: m.reqState === 'pending' ? m.req : (m.draftReq || {}),
     reqState: m.reqState || null, done: !!m.done,
-    finals: m.done ? (m.finals || []).map((n) => ({ n, u: url(c, m, 'f', n, 6 * 3600, true), v: url(c, m, 'f', n, 6 * 3600) })) : [],
+    delivered: !!m.deliveredAt,
+    finals: m.deliveredAt && !m.finalsPurged ? (m.finals || []).map((n) => ({ n, u: url(c, m, 'f', n, 6 * 3600, true), v: url(c, m, 'f', n, 6 * 3600) })) : [],
   };
 }
 
@@ -107,7 +109,7 @@ async function mailClient(m, subject, lines, cta = true) {
 function credLines(m) {
   return [`Dobrý den,`, `Vaše fotky z focení (${m.kind}) jsou připravené k výběru.`,
     `Odkaz: ${SITE()}/galerie/`, `Přihlašovací jméno: ${m.user}`, `Heslo: ${m.pass}`,
-    `Galerie bude dostupná do ${fmtDate(m.expires)}.`];
+    `Galerie bude dostupná do ${fmtDate(m.expires)}.`, '', 'Srdíčkem vyberte fotky, které Vám upravíme, a odešlete nám výběr. Pokud budete chtít, ke každé fotce můžete napsat poznámku.'];
 }
 
 // ---- akce týmu ----
@@ -122,22 +124,23 @@ const T = {
   },
   async t_create(c, b) {
     const name = str(b.name, 80), user = str(b.user, 40).toLowerCase(), pass = str(b.pass, 60), mail = str(b.mail, 120);
-    if (!name || !/^[a-z0-9][a-z0-9._-]{2,39}$/.test(user) || pass.length < 6 || (mail && !isMail(mail))) return { ok: false, error: 'fields' };
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) ? String(b.date) : '';
+    if (!name || !date || !/^[a-z0-9][a-z0-9._-]{2,39}$/.test(user) || pass.length < 6 || !isMail(mail)) return { ok: false, error: 'fields' };
     const ix = await loadIndex(c);
     if (ix.g.some((x) => x.user === user)) return { ok: false, error: 'user-taken' };
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
-    const m = { id: rid(10), name, user, pass, mail, kind: str(b.kind, 60) || 'Focení',
+    const m = { id: rid(10), name, user, pass, mail, date, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days,
-      created: now, expires: now + days * DAY, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
+      created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
   },
   async t_update(c, b, who) {
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m) return { ok: false, error: 'notfound' };
-    if (b.extend) m.expires = Math.max(m.expires, Date.now()) + Math.min(90, parseInt(b.extend, 10) || 7) * DAY;
+    if (b.extend && m.shared) m.expires = Math.max(m.expires || 0, Date.now()) + Math.min(90, parseInt(b.extend, 10) || 7) * DAY;
     if (b.newPass) m.pass = str(b.newPass, 60);
-    if (b.shared) m.shared = true;
+    if (b.mail !== undefined) { const e = str(b.mail, 120); if (!isMail(e)) return { ok: false, error: 'mail' }; m.mail = e; }
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
   },
@@ -173,6 +176,9 @@ const T = {
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m) return { ok: false, error: 'notfound' };
     if (!m.mail) return { ok: false, error: 'no-mail' };
+    if (!m.photos.length) return { ok: false, error: 'no-photos' };
+    if (!m.shared) { m.sharedAt = Date.now(); m.expires = m.sharedAt + m.days * DAY; }
+    else if (m.expires < Date.now()) m.expires = Date.now() + 7 * DAY;
     const ok = await mailClient(m, 'Vaše fotky jsou připravené k výběru', credLines(m), false);
     if (!ok) return { ok: false, error: 'smtp' };
     m.shared = true; await saveMeta(c, m);
@@ -184,30 +190,42 @@ const T = {
     const ok = !!b.approve, n = reqCount(m);
     for (const k of keys(m.req)) { if (ok) m.sel[k] = true; else delete m.notes[k]; }
     m.req = {}; m.reqState = ok ? 'approved' : 'rejected';
+    if (ok && m.done) { m.done = false; if ((m.expires || 0) - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; }
     await saveMeta(c, m);
-    await mailClient(m, ok ? 'Doplnění k úpravě jsme schválili' : 'K Vaší žádosti o doplnění',
-      ok ? ['Dobrý den,', `schválili jsme doplnění k úpravě (${fotek(n)}). Celkem teď upravujeme ${fotek(selCount(m))}.`, m.free < selCount(m) ? `Doplatek za fotky navíc: ${kc(extra(m))}.` : 'Vše je v ceně focení.']
+    const buy = !!m.reqAfterDone;
+    await mailClient(m, ok ? (buy ? 'Dokoupení fotek jsme potvrdili' : 'Doplnění k úpravě jsme schválili') : 'K Vaší žádosti o doplnění',
+      ok ? ['Dobrý den,', buy ? `potvrzujeme dokoupení (${fotek(n)}). Jakmile budou fotky upravené, pošleme Vám e-mail a najdete je v galerii.` : `schválili jsme doplnění k úpravě (${fotek(n)}). Celkem teď upravujeme ${fotek(selCount(m))}.`, m.free < selCount(m) ? `Doplatek za fotky navíc: ${kc(extra(m))}.` : 'Vše je v ceně focení.']
          : ['Dobrý den,', 'žádost o doplnění fotek k úpravě jsme tentokrát nepotvrdili. Pokud máte dotaz, odpovězte prosím na tento e-mail.']);
     return { ok: true, g: teamView(c, m) };
   },
   async t_deliver(c, b) {
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m || !(m.finals || []).length) return { ok: false, error: 'no-finals' };
-    m.done = true; if (m.reqState === 'pending') { m.req = {}; m.reqState = null; }
-    if (m.expires - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; // čas na stažení
+    m.done = true; m.deliveredAt = Date.now(); m.reqState = m.reqState === 'pending' ? m.reqState : null; m.reminded = false;
+    if ((m.expires || 0) - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; // aspoň 14 dní na stažení
     await saveMeta(c, m);
     const mailed = await mailClient(m, 'Vaše hotové fotky jsou připravené ke stažení',
       ['Dobrý den,', `Vaše upravené fotky (${fotek(m.finals.length)}) jsou hotové. Stáhnete si je v galerii Moje fotky v plném rozlišení.`,
-        `Přihlašovací jméno: ${m.user}`, `Stáhněte si je prosím do ${fmtDate(m.expires)}, poté galerii smažeme.`]);
+        `Přihlašovací jméno: ${m.user}`, `Galerie je dostupná do ${fmtDate(m.expires)}. Stáhněte si prosím fotky do té doby.`,
+        'Pokud byste si chtěli ještě některou fotku z focení dokoupit, označte ji v galerii plusem a pošlete nám žádost.']);
     return { ok: true, mailed, g: teamView(c, m) };
   },
-  async t_delete(c, b) {
-    const id = str(b.id, 40);
-    const objs = await S3.list(c, `g/${id}/`);
+  async t_purge(c, b) { // uvolnit místo: smazat fotky, evidence zůstává
+    const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
+    if (!m) return { ok: false, error: 'notfound' };
+    const what = b.finals ? ['t', 'p', 'f'] : ['t', 'p'];
+    const objs = (await S3.list(c, `g/${m.id}/`)).filter((o) => what.includes(o.key.split('/')[2]));
     if (objs.length) await S3.delMany(c, objs.map((o) => o.key));
-    const ix = await loadIndex(c); ix.g = ix.g.filter((x) => x.id !== id);
-    await S3.putJSON(c, 'sys/index.json', ix);
-    return { ok: true };
+    m.purged = true; m.purgedAt = Date.now(); if (b.finals) m.finalsPurged = true;
+    m.expires = Math.min(m.expires || Date.now(), Date.now()); // klient už se nepřihlásí
+    await saveMeta(c, m);
+    return { ok: true, g: teamView(c, m) };
+  },
+  async t_usage(c) {
+    const objs = await S3.list(c, 'g/');
+    const per = {}; let total = 0;
+    for (const o of objs) { const id = o.key.split('/')[1]; per[id] = (per[id] || 0) + o.size; total += o.size; }
+    return { ok: true, total, per, limit: 10 * 1024 ** 3 };
   },
   async t_team(c) {
     const t = (await S3.getJSON(c, 'sys/team.json')) || {};
@@ -222,7 +240,6 @@ const C = {
     const names = new Set(m.photos.map((p) => p.n));
     const pick = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => v && names.has(k)).map(([k]) => [k, true]));
     const notes = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => names.has(k) && str(v, 300)).map(([k, v]) => [k, str(v, 300)]));
-    if (m.done) return { ok: false, error: 'done' };
     if (!m.sent) { m.sel = pick(b.sel); m.notes = notes(b.notes); }
     else if (m.reqState !== 'pending') {
       m.draftReq = Object.fromEntries(Object.keys(pick(b.req)).filter((k) => !m.sel[k]).map((k) => [k, true]));
@@ -240,21 +257,21 @@ const C = {
     m.sent = true; m.sentAt = Date.now(); m.shared = true;
     await saveMeta(c, m);
     const nn = keys(m.notes).filter((k) => m.sel[k]).length;
-    await notifyTeam(`Odeslaný výběr – ${m.name} (${fotek(selCount(m))})`,
+    await notifyTeam(`Odeslaný výběr – ${m.name} (${fotek(selCount(m))})${extra(m) ? ' · doplatek ' + kc(extra(m)) : ''}`,
       [`${m.name} (${m.kind}) odeslali výběr k finální úpravě.`, `Vybráno: ${fotek(selCount(m))}, z toho ${nn} s poznámkou.`,
         m.price ? `Doplatek za fotky navíc: ${kc(extra(m))}.` : ''].filter(Boolean), m);
     return { ok: true, g: clientView(c, m) };
   },
   async c_request(c, b, m) {
-    if (!m.sent || m.done || m.reqState === 'pending') return { ok: false, error: 'state' };
+    if (!m.sent || m.reqState === 'pending') return { ok: false, error: 'state' };
     await C.c_save(c, b, m);
     m.req = m.draftReq || {}; delete m.draftReq;
     if (!reqCount(m)) return { ok: false, error: 'empty' };
-    m.reqState = 'pending'; m.reqMsg = str(b.msg, 400);
+    m.reqState = 'pending'; m.reqMsg = str(b.msg, 400); m.reqAfterDone = !!m.done;
     await saveMeta(c, m);
     const add = (Math.max(0, selCount(m) + reqCount(m) - m.free) - Math.max(0, selCount(m) - m.free)) * m.price;
-    await notifyTeam(`Žádost o doplnění – ${m.name} (${fotek(reqCount(m))})`,
-      [`${m.name} (${m.kind}) žádají o doplnění ${fotek(reqCount(m))} k úpravě.`, add ? `Doplatek za doplnění: ${kc(add)}.` : 'Doplnění je v ceně focení.',
+    await notifyTeam(`${m.done ? 'Dokoupení fotek' : 'Žádost o doplnění'} – ${m.name} (${fotek(reqCount(m))})${add ? ' · doplatek ' + kc(add) : ''}`,
+      [`${m.name} (${m.kind}) ${m.done ? 'si chtějí dokoupit' : 'žádají o doplnění'} ${fotek(reqCount(m))} k úpravě.`, add ? `Doplatek za doplnění: ${kc(add)}.` : 'Doplnění je v ceně focení.',
         m.reqMsg ? `Zpráva od klienta: „${m.reqMsg}“` : '', 'Žádost schválíte nebo zamítnete ve správě galerií.'].filter(Boolean), m);
     return { ok: true, g: clientView(c, m) };
   },
@@ -271,7 +288,8 @@ export default async (req, context) => {
       if (limited('c' + ip, 10, 15)) return fail(429, 'rate');
       const user = str(b.user, 40).toLowerCase(), ix = await loadIndex(c), hit = ix.g.find((x) => x.user === user);
       const m = hit && (await S3.getJSON(c, metaKey(hit.id)));
-      if (!m || !sameStr(str(b.pass, 60), m.pass) || m.expires < Date.now()) return fail(401, 'login');
+      if (!m || !sameStr(str(b.pass, 60), m.pass)) return fail(401, 'login');
+      if (!m.shared || !m.expires || m.expires < Date.now() || m.purged) return fail(403, 'closed');
       return json(200, { ok: true, token: sign({ k: 'c', id: m.id, exp: Date.now() + 12 * 3600e3 }) });
     }
     // --- přihlášení týmu ---
@@ -280,7 +298,7 @@ export default async (req, context) => {
       const email = str(b.email, 120).toLowerCase(), member = TEAM.find((x) => x.email === email);
       const t = (await S3.getJSON(c, 'sys/team.json')) || {};
       if (!member || !checkPw(str(b.pass, 200), t[email])) return fail(401, 'login');
-      const exp = Date.now() + (b.keep ? 30 * DAY : 12 * 3600e3);
+      const exp = Date.now() + (b.keep ? 365 * DAY : 12 * 3600e3);
       return json(200, { ok: true, token: sign({ k: 't', e: email, v: t[email].salt.slice(0, 8), exp }), name: member.name, role: member.role });
     }
     if (a === 't_reset') { // odkaz na nastavení hesla e-mailem
@@ -305,7 +323,7 @@ export default async (req, context) => {
       if ((t[tk.e]?.salt?.slice(0, 8) || '-') !== tk.v) return fail(401, 'used');
       t[tk.e] = hashPw(pw); await S3.putJSON(c, 'sys/team.json', t);
       const m = TEAM.find((x) => x.email === tk.e);
-      return json(200, { ok: true, token: sign({ k: 't', e: tk.e, v: t[tk.e].salt.slice(0, 8), exp: Date.now() + 12 * 3600e3 }), name: m.name, role: m.role });
+      return json(200, { ok: true, token: sign({ k: 't', e: tk.e, v: t[tk.e].salt.slice(0, 8), exp: Date.now() + 365 * DAY }), name: m.name, role: m.role });
     }
     const tk = verify((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
     if (!tk) return fail(401, 'auth');
@@ -318,7 +336,7 @@ export default async (req, context) => {
     if (a.startsWith('c_') && C[a]) {
       if (tk.k !== 'c') return fail(401, 'auth');
       const m = await S3.getJSON(c, metaKey(tk.id));
-      if (!m || m.expires < Date.now()) return fail(401, 'auth');
+      if (!m || !m.shared || !m.expires || m.expires < Date.now() || m.purged) return fail(401, 'auth');
       return json(200, await C[a](c, b, m));
     }
     return fail(400, 'action');
