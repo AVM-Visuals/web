@@ -141,7 +141,7 @@ async function mailCreds(m) {
 <div style="padding:14px 28px 20px;font-size:12.5px;color:#857A6F;border-top:1px solid #eee3d3;margin-top:14px">AVM Atelier · Dělnická 15, Most · <a href="mailto:atelier@avm-visuals.cz" style="color:${G}">atelier@avm-visuals.cz</a> · <a href="https://avm-visuals.cz" style="color:${G}">avm-visuals.cz</a></div>
 </div></div>`;
   try {
-    await sendMail({ to: m.mail, subject: `Vaše fotky jsou připravené k výběru${m.date ? ' – focení ' + shootDate(m.date) : ''}`, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz',
+    await sendMail({ to: m.mail, subject: `Vaše fotky jsou připravené k výběru${m.date ? ' – focení ' + shootDate(m.date) : ''}`, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz', full: true,
       text: credLines(m).join('\n') + '\n\nTěšíme se na Váš výběr,\nTým AVM Atelier\natelier@avm-visuals.cz · avm-visuals.cz', html });
     return true;
   } catch (e) { console.error('mail creds', e.message); return false; }
