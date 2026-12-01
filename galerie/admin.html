@@ -188,6 +188,7 @@ td small{display:block;font-size:12px;color:var(--muted)}
 .ev.pr{border-left-color:#4F6F8F}.ev.ji{border-left-color:#857A6F}
 .ev.c{border:1.5px dashed rgba(30,26,23,.45);border-left:3px solid var(--gold);background:rgba(255,255,255,.6)}.ev.c.pr{border-left-color:#4F6F8F}
 .ev.x{opacity:.45;text-decoration:line-through}
+.ev.gl{background:#f6efe0;border-left-color:#16130f}
 .ev b{display:flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 .pd{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.pd0{background:#c9603a}.pd1{background:#d8a72e}.pd2{background:#4b9a5a}
@@ -407,7 +408,7 @@ function stl(g){if(g.purged)return '<span class="st s4">Náhledy smazány</span>
 function go(v){['vLogin','vSet','vDash','vDet','vNew'].forEach(function(x){$(x).classList.toggle('on',x===v)});var inn=v!=='vLogin'&&v!=='vSet';$('me').hidden=!inn;$('toClient').hidden=inn;scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){dash()}});
 /* ---- přehled ---- */
-function dash(){history.replaceState(null,'',location.pathname);go('vDash');usage();loadCal();return api('t_list').then(function(r){if(!r.ok)throw 0;L=r.g;rows()}).catch(err)}
+function dash(){history.replaceState(null,'',location.pathname);go('vDash');usage();loadCal();return api('t_list').then(function(r){if(!r.ok)throw 0;L=r.g;rows();calDraw()}).catch(err)}
 function usage(){return api('t_usage').then(function(r){if(!r.ok)return;USE=r;var pct=Math.min(100,r.total/r.limit*100);$('storT').textContent=mb(r.total)+' z 10 GB zdarma ('+Math.round(pct)+' %)'+(pct>85?' – dochází místo, smažte náhledy starších galerií':'');$('storB').style.width=Math.max(1,pct)+'%';$('stor').classList.toggle('warn',pct>85)}).catch(function(){})}
 function daysTo(d){var p=d.split('-'),t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(+p[0],p[1]-1,+p[2])-t)/864e5)}
 function dueCell(g){if(!g.deadline)return '–';if(g.st===3||g.purged)return ddate(g.deadline);var n=daysTo(g.deadline);
@@ -573,13 +574,14 @@ function loadCal(){return api('t_cal').then(function(r){if(!r.ok)return;CE=r.e;C
 function appleLine(a){var e=$('cApple');if(!a||!a.on){e.hidden=false;e.className='capl';e.textContent='Apple kalendář zatím není propojený – rezervace se ukládají jen tady.';return}
   e.hidden=false;if(!a.err){e.className='capl';e.textContent='🔗 Propojeno se sdíleným Apple kalendářem „'+a.name+'“ – změny se přenášejí oběma směry.';return}
   e.className='capl bad';e.textContent=a.err.code==='apple-auth'?'Apple kalendář: nesedí Apple ID nebo heslo pro aplikace.':a.err.code==='apple-nocal'?'Apple kalendář „'+a.name+'“ jsem nenašel. Dostupné: '+((a.err.cals||[]).join(', ')||'žádné'):'Apple kalendář se teď nepodařilo načíst – zobrazuji uložené rezervace.'}
+function GE(){var linked={};CE.forEach(function(x){if(x.gal)linked[x.gal]=1});return CE.concat((L||[]).filter(function(g){return g.date&&!linked[g.id]}).map(function(g){return {g:g.id,name:g.name,kind:g.kind,date:g.date}}))}
 function calDraw(){if(!$('cGrid'))return;appleLine(CAPL);
   $('cTitle').textContent=MES[CM.getMonth()]+' '+CM.getFullYear();
   var st=new Date(CM);st.setDate(1-((CM.getDay()+6)%7));var today=iso(new Date()),h=WDN.map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
   var last=new Date(CM.getFullYear(),CM.getMonth()+1,0),cells=Math.ceil((((CM.getDay()+6)%7)+last.getDate())/7)*7;
   for(var i=0;i<cells;i++){var d=new Date(st);d.setDate(st.getDate()+i);var k=iso(d),o=d.getMonth()!==CM.getMonth();
     h+='<div class="cday'+(o?' o':'')+(k===today?' today':'')+'" data-d="'+k+'"><span class="n">'+d.getDate()+'</span>';
-    CE.filter(function(x){return x.date===k}).forEach(function(x){h+='<span class="ev '+x.ty+(x.st==='c'?' c':x.st==='x'?' x':'')+'" data-e="'+x.id+'" title="'+esc(x.name+' · '+tm(x)+(x.price?' · '+PAYN[x.pay]:''))+'"><b>'+(x.price?'<i class="pd pd'+x.pay+'"></i>':'')+esc(x.name)+'</b><small>'+tm(x)+(x.kind?' · '+esc(x.kind):'')+'</small></span>'});
+    GE().filter(function(x){return x.date===k}).forEach(function(x){if(x.g){h+='<span class="ev fo gl" data-g="'+x.g+'" title="Galerie · '+esc(x.name)+'"><b>📷 '+esc(x.name)+'</b><small>galerie · '+esc(x.kind||'')+'</small></span>';return}h+='<span class="ev '+x.ty+(x.st==='c'?' c':x.st==='x'?' x':'')+'" data-e="'+x.id+'" title="'+esc(x.name+' · '+tm(x)+(x.price?' · '+PAYN[x.pay]:''))+'"><b>'+(x.price?'<i class="pd pd'+x.pay+'"></i>':'')+esc(x.name)+'</b><small>'+tm(x)+(x.kind?' · '+esc(x.kind):'')+'</small></span>'});
     h+='</div>'}
   $('cGrid').innerHTML=h;
   var up=CE.filter(function(x){return x.date>=today&&x.st!=='x'}).slice(0,6),un=CE.filter(function(x){return x.st!=='x'&&x.price&&x.pay<2});
@@ -588,7 +590,7 @@ function calDraw(){if(!$('cGrid'))return;appleLine(CAPL);
   $('cUnp').innerHTML=un.length?un.map(li).join(''):'<p class="empty2" style="padding:6px 0">Vše zaplaceno 👍</p>'}
 $('cPrev').onclick=function(){CM.setMonth(CM.getMonth()-1);calDraw()};$('cNext').onclick=function(){CM.setMonth(CM.getMonth()+1);calDraw()};$('cToday').onclick=function(){CM=new Date();CM.setDate(1);calDraw()};
 $('cNew').onclick=function(){kOpen(null,iso(new Date()))};
-$('cGrid').onclick=function(e){var ev=e.target.closest('[data-e]');if(ev)return kOpen(ev.dataset.e);var d=e.target.closest('[data-d]');if(d)kOpen(null,d.dataset.d)};
+$('cGrid').onclick=function(e){var gg=e.target.closest('[data-g]');if(gg)return det(gg.dataset.g);var ev=e.target.closest('[data-e]');if(ev)return kOpen(ev.dataset.e);var d=e.target.closest('[data-d]');if(d)kOpen(null,d.dataset.d)};
 $('cUp').onclick=$('cUnp').onclick=function(e){var ev=e.target.closest('[data-e]');if(ev)kOpen(ev.dataset.e)};
 function rset(n,v){var r=$('kf').querySelector('[name='+n+'][value="'+v+'"]');if(r)r.checked=true}
 function rget(n){var r=$('kf').querySelector('[name='+n+']:checked');return r?r.value:''}

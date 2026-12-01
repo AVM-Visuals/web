@@ -29,10 +29,10 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .tabs button.on{background:var(--text);border-color:var(--text);color:#fff}
 .hint{font-size:13.5px;color:var(--text2);margin-left:auto}
 .hint b{color:var(--gold);font-weight:600}
-.grid{columns:4 230px;column-gap:14px}
-.ph{position:relative;break-inside:avoid;margin-bottom:14px;border-radius:10px;overflow:hidden;background:#e4dccf;cursor:zoom-in;box-shadow:0 2px 10px rgba(60,45,25,.08);outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e4dccf;cursor:zoom-in;box-shadow:0 2px 10px rgba(60,45,25,.08);outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
 .ph.sel{outline-color:var(--gold2)}
-.ph img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.ph img{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .wm span{font:600 clamp(26px,4vw,40px)/1 Teko,Montserrat,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.42);text-shadow:0 1px 6px rgba(0,0,0,.25);transform:rotate(-24deg);text-align:center}
 .wm small{display:block;font:300 11px Montserrat,sans-serif;letter-spacing:.5em;margin-top:2px}
@@ -140,12 +140,24 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 @media (max-width:640px){
   .lock{flex-wrap:wrap}.lock .ic{display:none}.lock button,.lock .demolink{margin-left:0}.tabs{gap:6px}.tabs button{padding:7px 11px;font-size:13px;white-space:nowrap}.ph .rtag{top:auto;bottom:40px;font-size:10.5px}
   header{height:64px;gap:10px}.logo{gap:7px}.logo img{height:16px}.logo i{height:26px}.logo b{font-size:10.5px;letter-spacing:.3em}.who .n{font-size:22px}.who .s{font-size:11px}.out{padding:5px 11px}
-  .grid{columns:2;column-gap:8px}.nbtn{height:36px;min-width:36px;padding:0;left:6px;top:6px}.ph:hover .nbtn span{display:none}.ph{margin-bottom:8px;border-radius:8px}.heart{width:36px;height:36px;right:6px;top:6px}
+  .grid{grid-template-columns:1fr 1fr;gap:8px}.nbtn{height:36px;min-width:36px;padding:0;left:6px;top:6px}.ph:hover .nbtn span{display:none}.ph{border-radius:8px}.heart{width:36px;height:36px;right:6px;top:6px}
   .hint{margin-left:0;width:100%}
   .bar .in{gap:4px 18px;padding-top:10px;padding-bottom:12px}.bar .k{font-size:10.5px}.bar .v b{font-size:19px}.bar .calc{order:3;width:auto;font-size:12px;align-self:flex-end;padding-bottom:3px}.go{order:4;width:100%;margin:8px 0 0;padding:12px 18px;font-size:14.5px}
   .wrap{padding-bottom:170px}
   .lb .st{padding:0 6px}.lb .nav{width:40px;height:40px;background:rgba(0,0,0,.5)}
 }
+.ph img.ld{opacity:1}
+.mysel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;margin:0 0 16px;box-shadow:0 6px 22px rgba(60,45,25,.07)}
+.msh{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:13.5px;color:var(--text2);margin-bottom:9px}
+.msh b{font-size:15px;color:var(--text)}.msh .g{color:var(--gold);font-weight:600}
+.msh button{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:500;color:var(--text2)}
+.msr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.mi{position:relative;flex:none;width:92px;height:92px;border-radius:9px;overflow:hidden;background:#e4dccf;cursor:zoom-in;scroll-snap-align:start;outline:2px solid var(--gold2);outline-offset:-2px}
+.mi img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-select:none;user-select:none}
+.mi .mx{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(20,18,16,.6);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
+.mi .mn{position:absolute;left:4px;bottom:4px;font-size:10px;color:#fff;background:rgba(20,18,16,.5);border-radius:5px;padding:1px 5px}
+@media (max-width:640px){.mi{width:76px;height:76px}.msh{font-size:12.5px}}
+#barPick .in>div:first-child{cursor:pointer}
 </style></head>
 <body>
 <header>
@@ -162,11 +174,12 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
     <div class="hint" id="hintPick">Srdíčkem vyberte fotky, které Vám zašleme <b>k finální úpravě</b>. Tužkou napíšete, co na fotce upravit. <span id="priceHint"></span></div>
   </div>
   <div class="lock" id="lock" hidden></div>
+  <div class="mysel" id="mysel" hidden><div class="msh"><b id="msT">Váš výběr</b><span id="msN"></span><button id="msAll">Zobrazit jen vybrané</button></div><div class="msr" id="msr"></div></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty">Zatím jste nevybrali žádnou fotku. Vyberte ji srdíčkem.</div>
 </div>
 <div class="bar" id="barPick"><div class="in">
-  <div><div class="k">Vybráno</div><div class="v"><b id="bN">0</b> fotek</div></div>
+  <div><div class="k">Vybráno</div><div class="v"><b id="bN">0</b> <span id="bNf">fotek</span></div></div>
   <div class="calc" id="bC">10 fotek v ceně focení</div>
   <div><div class="k">Doplatek</div><div class="v"><b id="bP">0 Kč</b></div></div>
   <button class="go" id="send" disabled>Zaslat k finální úpravě</button>
@@ -253,6 +266,15 @@ function cnt(){return keys(st.sel).length}
 function rcnt(){return keys(st.req).length}
 var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){api('c_save',{sel:st.sel,notes:st.note,req:st.req}).catch(function(){})},700)}
 
+var IO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var im=e.target.querySelector('img');if(im&&!im.src&&im.dataset.src)im.src=im.dataset.src;IO.unobserve(e.target)})},{rootMargin:'900px 0px'}):null;
+var MSK='',lbSel=false;
+function idx(k){for(var i=0;i<N;i++)if(P[i].n===k)return i;return -1}
+function strip(){var K=keys(st.sel).reverse().filter(function(k){return idx(k)>=0}),n=K.length,L=!!st.sent;
+  $('mysel').hidden=!n||filt==='sel';if(!n)return;
+  $('msT').textContent=L?'Odesláno k úpravě':'Váš výběr';
+  $('msN').innerHTML='<span class="g">'+n+' '+fotek(n)+'</span>'+(L?'':' · klepnutím listujete, křížkem odeberete');
+  var key=K.join('|')+L;if(key===MSK)return;MSK=key;
+  $('msr').innerHTML=K.map(function(k){var i=idx(k);return '<div class="mi" data-i="'+i+'"><img src="'+esc(P[i].t)+'" alt="">'+(L?'':'<button class="mx" aria-label="Odebrat z výběru">×</button>')+'<span class="mn">'+esc(name(i))+'</span></div>'}).join('')}
 function load(g){
   G=g;FREE=g.free;PRICE=g.price;P=g.photos;N=P.length;
   st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};
@@ -263,9 +285,11 @@ function load(g){
   grid.innerHTML='';ph=[];
   P.forEach(function(p,i){
     var d=document.createElement('div');d.className='ph';d.dataset.i=i;
-    d.innerHTML='<img src="'+esc(p.t)+'" alt="'+esc(p.n)+'" loading="lazy" width="600" height="400"><button class="nbtn" aria-label="Poznámka k úpravě">'+PEN+'<span>Poznámka k úpravě</span></button><button class="heart" aria-label="Vybrat">'+HEART+'</button><div class="num">'+esc(name(i))+'</div><span class="rtag">Žádost o doplnění</span>';
-    var im=d.querySelector('img');im.onload=function(){im.removeAttribute('width');im.removeAttribute('height')};
-    grid.appendChild(d);ph.push(d)});
+    d.innerHTML='<img alt="'+esc(p.n)+'"><button class="nbtn" aria-label="Poznámka k úpravě">'+PEN+'<span>Poznámka k úpravě</span></button><button class="heart" aria-label="Vybrat">'+HEART+'</button><div class="num">'+esc(name(i))+'</div><span class="rtag">Žádost o doplnění</span>';
+    var im=d.querySelector('img');im.dataset.src=p.t;im.onload=function(){im.classList.add('ld')};
+    im.onerror=function(){if(im.dataset.r)return;im.dataset.r=1;setTimeout(function(){im.src=im.dataset.src},1500)};
+    grid.appendChild(d);ph.push(d);if(IO)IO.observe(d);else im.src=p.t});
+  MSK='';
   refresh();
 }
 function refresh(){
@@ -274,11 +298,12 @@ function refresh(){
     d.classList.toggle('sel',s);d.classList.toggle('locked',L&&s);d.classList.toggle('add',L&&!s);d.classList.toggle('req',L&&q);
     d.classList.toggle('has-note',!!(st.note[k]&&(s||q)));
     d.style.display=((filt==='sel'&&!s)||(filt==='un'&&s))?'none':''});
+  strip();
   $('empty').style.display=((filt==='sel'&&!n)||(filt==='un'&&n===N))?'block':'none';
   $('empty').textContent=filt==='un'?'Vybrali jste všechny fotky.':'Zatím jste nevybrali žádnou fotku. Vyberte ji srdíčkem.';
   $('cS').textContent=n;$('cU').textContent=N-n;$('tUn').hidden=!L;
   $('hintPick').hidden=L;$('lock').hidden=!L;$('barPick').hidden=L;$('barLock').hidden=!L;
-  if(!L){$('bN').textContent=n;
+  if(!L){$('bN').textContent=n;$('bNf').textContent=fotek(n);
     $('bC').textContent=!PRICE?'':(n<=FREE?(n<FREE?'V ceně focení je '+FREE+' '+fotek(FREE)+' – můžete vybrat ještě '+(FREE-n):FREE+' '+fotek(FREE)+' v ceně focení'):FREE+' v ceně + '+extra+' × '+fmt(PRICE));
     $('bP').textContent=fmt(extra*PRICE);$('send').disabled=!n;return}
   var add=(Math.max(0,n+r-FREE)-extra)*PRICE,lk=$('lock'),pend=st.reqState==='pending';
@@ -296,15 +321,20 @@ function refresh(){
 function toggle(i){var k=S(i);
   if(st.sent){if(st.sel[k])return toast('Tato fotka už je odeslaná k úpravě.');if(st.reqState==='pending')return toast('Počkejte prosím na schválení předchozí žádosti.');
     st.req[k]=!st.req[k];if(!st.req[k]){delete st.req[k];delete st.note[k]}if(st.reqState&&st.reqState!=='pending')st.reqState=null;save();refresh();if(lb.classList.contains('on'))lbShow();return}
-  st.sel[k]=!st.sel[k];if(!st.sel[k])delete st.sel[k];save();refresh();if(lb.classList.contains('on'))lbShow()}
+  var pv=lbSel?vis().indexOf(i):-1;
+  st.sel[k]=!st.sel[k];if(!st.sel[k])delete st.sel[k];save();refresh();
+  if(lb.classList.contains('on')){if(lbSel&&!st.sel[k]&&i===cur){var v=vis();if(!v.length){close();toast('Výběr je prázdný.');return}cur=v[Math.min(pv,v.length-1)]}lbShow()}}
 grid.addEventListener('click',function(e){var d=e.target.closest('.ph');if(!d)return;var i=+d.dataset.i;if(e.target.closest('.heart')){toggle(i);return}if(e.target.closest('.nbtn')){openNote(i);return}open(i)});
+$('msr').addEventListener('click',function(e){var m=e.target.closest('.mi');if(!m)return;var i=+m.dataset.i;if(e.target.closest('.mx')){toggle(i);return}open(i,true)});
+$('msAll').onclick=function(){var b=document.querySelector('.tabs button[data-f=sel]');if(b)b.click()};
+document.querySelector('#barPick .in>div').onclick=function(){if(!cnt())return;var m=$('mysel');if(filt==='sel')return scrollTo({top:0,behavior:'smooth'});m.scrollIntoView({behavior:'smooth',block:'start'})};
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');filt=b.dataset.f;refresh()}});
 /* lightbox */
 var lb=$('lb');
-function vis(){return ph.map(function(d,i){return i}).filter(function(i){var s=st.sel[S(i)];return filt==='all'||(filt==='sel'?s:!s)})}
-function open(i){cur=i;lb.classList.add('on');document.body.style.overflow='hidden';lbShow()}
-function close(){lb.classList.remove('on');document.body.style.overflow=''}
-function lbShow(){var k=S(cur),s=!!st.sel[k];$('lbPh').querySelector('img').src=P[cur].p;$('lbN').textContent=name(cur)+' · '+(cur+1)+' / '+N;
+function vis(){var f=lbSel?'sel':filt;return ph.map(function(d,i){return i}).filter(function(i){var s=st.sel[S(i)];return f==='all'||(f==='sel'?s:!s)})}
+function open(i,sm){lbSel=!!sm;cur=i;lb.classList.add('on');document.body.style.overflow='hidden';lbShow()}
+function close(){lbSel=false;lb.classList.remove('on');document.body.style.overflow=''}
+function lbShow(){var k=S(cur),s=!!st.sel[k];$('lbPh').querySelector('img').src=P[cur].p;var vv=lbSel?vis():null;$('lbN').textContent=name(cur)+' · '+(lbSel?(vv.indexOf(cur)+1)+' / '+vv.length+' ve výběru':(cur+1)+' / '+N);
   var q=!!st.req[k],L=!!st.sent;
   $('lbPick').classList.toggle('on',s||q);$('lbPick').textContent=L?(s?'♥ Odesláno k úpravě':q?'✓ Žádost o doplnění':'+ Doplnit k úpravě'):(s?'♥ Vybráno':'♡ Vybrat');
   $('lbNb').hidden=L&&!q&&!(s&&st.note[k]);
@@ -365,7 +395,7 @@ var el=document.createElement('div');el.id='nofoto';el.innerHTML='<div class="h"
 var bt;function bust(){el.classList.add('on');document.body.classList.add('nf-blur');clearTimeout(bt);bt=setTimeout(hide,4000)}
 function hide(){clearTimeout(bt);el.classList.remove('on');document.body.classList.remove('nf-blur')}
 el.addEventListener('click',hide);
-function med(t){return t&&t.closest&&!t.closest('#done')&&(t.closest('.ph')||t.closest('#lbPh'))}
+function med(t){return t&&t.closest&&!t.closest('#done')&&(t.closest('.ph')||t.closest('#lbPh')||t.closest('.mi'))}
 document.addEventListener('contextmenu',function(e){if(med(e.target)){e.preventDefault();bust()}},true);
 document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&/^[sS]$/.test(e.key)&&$('done').style.display!=='block'){e.preventDefault();bust()}},true);
 document.addEventListener('dragstart',function(e){if(med(e.target)){e.preventDefault();bust()}},true);
