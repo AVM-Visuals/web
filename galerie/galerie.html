@@ -170,6 +170,11 @@ body.nf-blur .ph img{filter:blur(22px) brightness(.6)}
 .wel3 .st3{display:flex;justify-content:center;gap:22px;margin:14px 0 20px;font-size:13px;color:var(--muted)}.wel3 .st3 b{display:block;font-size:22px;color:var(--text)}
 .wel3 button{border:0;border-radius:999px;background:var(--gold);color:#fff;font-weight:600;padding:13px 28px;font-size:15px;cursor:pointer}
 @media (max-width:640px){.wel3 .c{padding:28px 20px 22px}.wel3 h2{font-size:40px}.wel3 img{width:140px}}
+
+/* telefony a tablety: bez přiblížení při psaní, bez vodorovného posunu */
+html{overflow-x:hidden}@supports(overflow-x:clip){body{overflow-x:clip}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:1024px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
 </style></head>
 <body>
 <header>

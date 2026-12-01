@@ -46,6 +46,11 @@ button.go:hover{filter:brightness(1.07)}
 .team:hover{background:var(--gold);color:#fff!important}
 .foot a:hover{text-decoration:underline}
 @media (max-width:440px){header{height:64px}.logo img{height:18px}.logo i{height:30px}.logo b{font-size:13px}.card{padding:32px 22px 26px}.back span{display:none}}
+
+/* telefony a tablety: bez přiblížení při psaní, bez vodorovného posunu */
+html{overflow-x:hidden}@supports(overflow-x:clip){body{overflow-x:clip}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:1024px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
 </style></head>
 <body>
 <header>

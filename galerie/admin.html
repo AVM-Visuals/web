@@ -255,6 +255,11 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(183,142,46,.18
 .dlgc .btns{margin-top:4px}.dlgc .b1,.dlgc .b2{min-width:120px}
 .dlgc .b1.red{background:#b4532e}
 .pwx{position:relative;display:block}.pwx input{padding-right:46px}.pwx .eye.on{color:var(--gold)}.pwx .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;color:var(--muted);width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+
+/* telefony a tablety: bez přiblížení při psaní, bez vodorovného posunu */
+html{overflow-x:hidden}@supports(overflow-x:clip){body{overflow-x:clip}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:1024px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
 </style></head>
 <body>
 <header>
