@@ -292,7 +292,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* průběh – tečky spojené čárou */
 .stp{display:flex;align-items:center;width:100%}
 .stp .d{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #d9cfbf;flex:none;padding:0;cursor:pointer;transition:transform .12s;position:relative;z-index:1}
-.stp .d:hover{transform:scale(1.25)}.stp .d.on{border-color:transparent}.stp .d.cur{box-shadow:0 0 0 4px rgba(0,0,0,.08)}.stp.st0 .d.cur{border:2px dashed #e08a2c;animation:phPulse 1.4s ease-in-out infinite}@keyframes phPulse{50%{box-shadow:0 0 0 5px rgba(224,138,44,.2)}}
+.stp .d:hover{transform:scale(1.25)}.stp .d.on{border-color:transparent}.stp .d.cur{}.stp.st0 .d.cur{border:2px dashed #e08a2c;animation:phPulse 1.4s ease-in-out infinite}@keyframes phPulse{50%{box-shadow:0 0 0 5px rgba(224,138,44,.2)}}
 .stp .fin{width:26px;height:26px;display:grid;place-items:center;color:transparent;font-weight:700;font-size:14px}.stp .fin.on{background:#4b9a5a!important;color:#fff}
 .stp .l{flex:1;height:4px;background:#e6ddcf;border-radius:2px;position:relative;overflow:hidden;min-width:10px}.stp .l i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
 .stp .l.run i{width:55%;background-size:17px 17px!important;animation:phRun 1s linear infinite}@keyframes phRun{to{background-position:17px 0}}
@@ -538,8 +538,8 @@ function phName(ph){return PH[Math.max(0,ph)]}function phCol(ph){return PHC[Math
 function runTxt(g,ph){ph=Math.max(0,ph);if(ph===1){if(!g.date)return 'Záloha uhrazena – čekáme na focení';var n=daysTo(g.date);if(n>0)return 'Záloha uhrazena – čekáme na focení '+ddate(g.date)+' (za '+n+(n===1?' den':n<=4?' dny':' dní')+')';if(n===0)return 'Focení je dnes 📸';return 'Záloha uhrazena – čekáme na termín focení '+ddate(g.date)}
   return ['Připravujeme – čekáme na uhrazení zálohy','','Nafoceno a doplaceno – připravujeme náhledy','Odesíláme náhledy klientovi','Klient vybírá fotky','Pracujeme na finálním editu','Hotovo – fotky jsou u klienta'][ph]}
 function stepper(ph,id,big,g){ph=Math.max(0,ph);var h='<div class="stw"><div class="stp">';for(var i=0;i<=PL;i++){var on=i<=ph;
-  h+='<button class="d'+(i===PL?' fin':'')+(on?' on':'')+(i===ph&&i<PL?' cur':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<PL?'background:'+PHC[i]:'')+'">'+(i===PL?'✓':'')+'</button>';
-  if(i<PL){var nc=PHC[i],seg='';if(i<ph)seg='<i style="width:100%;background:'+nc+'"></i>';else if(i===ph)seg='<i style="background:repeating-linear-gradient(135deg,'+nc+' 0 6px,'+nc+'66 6px 12px)"></i>';h+='<span class="l'+(i===ph?' run':'')+'">'+seg+'</span>'}}
+  var cc=PHC[ph];h+='<button class="d'+(i===PL?' fin':'')+(on?' on':'')+(i===ph&&i<PL?' cur':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<PL?'background:'+cc:'')+(i===ph&&i<PL?';box-shadow:0 0 0 4px '+cc+'33':'')+'">'+(i===PL?'✓':'')+'</button>';
+  if(i<PL){var nc=PHC[i+1],seg='';if(i<ph)seg='<i style="width:100%;background:'+cc+'"></i>';else if(i===ph)seg='<i style="background:repeating-linear-gradient(135deg,'+nc+' 0 6px,'+nc+'66 6px 12px)"></i>';h+='<span class="l'+(i===ph?' run':'')+'">'+seg+'</span>'}}
   h+='</div>';
   var PS=big?PH:['Připravujeme','Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'],SH=['Příprava','Záloha','Foceno','Náhledy','Výběr','Edit','Hotovo'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:calc(var(--dw)/2 + '+i+' * (100% - var(--dw)) / '+PL+')',t='<em class="lf">'+n+'</em><em class="ls">'+SH[i]+'</em>';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+t+'</b>':t)+'</span>'}).join('')+'</div></div>';
   var rc=PHC[ph];h+='<div class="now"><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>';return h}
@@ -550,8 +550,8 @@ document.addEventListener('click',function(e){var d=e.target.closest('.stp .d');
 /* náhled barev při najetí na kolečko */
 function stPv(stp,i){var wrap=stp.parentNode.parentNode,ds=stp.querySelectorAll('.d'),ls=stp.querySelectorAll('.l');
   if(!stp._pv){stp._pv=1;var nw=wrap.querySelector('.now');stp._now=nw?nw.innerHTML:''}
-  ds.forEach(function(d,j){var on=j<=i;d.style.background=on?(j===PL?'#4b9a5a':PHC[j]):'#fff';d.style.borderColor=on?'transparent':'';d.style.color=j===PL&&on?'#fff':'';d.classList.toggle('hov',j===i)});
-  ls.forEach(function(l,k){l.classList.add('pvh');l.style.background=k<i?PHC[k]:''});
+  ds.forEach(function(d,j){var on=j<=i;d.style.background=on?(j===PL?'#4b9a5a':PHC[i]):'#fff';d.style.borderColor=on?'transparent':'';d.style.color=j===PL&&on?'#fff':'';d.classList.toggle('hov',j===i)});
+  ls.forEach(function(l,k){l.classList.add('pvh');l.style.background=k<i?PHC[i]:''});
   var lb=wrap.querySelectorAll('.labs span');lb.forEach(function(x,j){x.classList.toggle('pvl',j===i);x.style.color=j===i?PHC[j]:''});
   var nw=wrap.querySelector('.now');if(nw)nw.innerHTML='<span style="color:'+PHC[i]+';font-weight:700">→ '+PH[i]+'</span> <span class="nx">· kliknutím nastavíte</span>'}
 function stPvOff(stp){if(!stp._pv)return;var wrap=stp.parentNode.parentNode;stp._pv=0;stp.querySelectorAll('.d').forEach(function(d){d.style.background=d.dataset.bg||'';d.style.borderColor='';d.style.color='';d.classList.remove('hov')});
