@@ -194,6 +194,24 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lb .fs{margin-left:0}
 .lb .t .pick{margin-left:auto;padding:9px 18px}.lb .t .nb{margin-left:0!important}
 @media (max-width:640px){.lb .t{flex-wrap:wrap;gap:8px}.lb .t #lbN{width:100%}.lb .t .pick{margin-left:0}.lb .st .ph img{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}}
+/* zvětšená fotka: ukotvená, bez přibližování a posouvání stránky */
+html{touch-action:manipulation}
+.lb{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.lb .st .ph img{-webkit-user-drag:none;-webkit-touch-callout:none}
+body.lbo{position:fixed;left:0;right:0;overflow:hidden}
+.go .gs{display:none}.lb .nbs{display:none}
+@media (max-width:640px){.lb .t{flex-wrap:wrap;gap:8px;padding:10px 12px}.lb .t #lbN{width:100%;font-size:12.5px}
+ .lb .t .pick{margin-left:0!important;padding:8px 14px!important;font-size:13.5px}.lb .t .nb{padding:8px 12px!important;font-size:13.5px;margin-left:0!important}
+ .lb .nbl{display:none}.lb .nbs{display:inline}.lb .t .x{width:38px;height:38px;flex:none}.lb .t #lbX{margin-left:auto}
+ .lb .st .ph img{max-height:calc(100dvh - 120px)!important}}
+@media (max-width:640px){
+ .bar .in{flex-wrap:nowrap;gap:14px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important}
+ .bar .k{font-size:9.5px;letter-spacing:.06em}.bar .v{font-size:12px;white-space:nowrap}.bar .v b{font-size:17px}
+ .bar .calc{display:none}
+ .bar .go{order:0;width:auto;margin:0 0 0 auto!important;padding:10px 16px!important;font-size:13.5px!important;white-space:nowrap;flex:none}
+ .go .gl{display:none}.go .gs{display:inline}
+ .wrap{padding-bottom:90px!important}
+}
 </style></head>
 <body>
 <header>
@@ -219,7 +237,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div><div class="k">Vybráno</div><div class="v"><b id="bN">0</b> <span id="bNf">fotek</span></div></div>
   <div class="calc" id="bC">10 fotek v ceně focení</div>
   <div><div class="k">Doplatek</div><div class="v"><b id="bP">0 Kč</b></div></div>
-  <button class="go" id="send" disabled>Zaslat k finální úpravě</button>
+  <button class="go" id="send" disabled><span class="gl">Zaslat k finální úpravě</span><span class="gs">Odeslat výběr</span></button>
 </div></div>
 <div class="bar" id="barLock" hidden><div class="in">
   <div><div class="k">Odesláno k úpravě</div><div class="v"><b id="lN">0</b> fotek</div></div>
@@ -379,13 +397,16 @@ document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function
 /* lightbox */
 var lb=$('lb');
 function vis(){var f=lbSel?'sel':filt;return ph.map(function(d,i){return i}).filter(function(i){var s=st.sel[S(i)];return f==='all'||(f==='sel'?s:!s)})}
-function open(i,sm){lbSel=!!sm;cur=i;lb.classList.add('on');document.body.style.overflow='hidden';lbShow()}
-function close(){lbSel=false;lb.classList.remove('on');document.body.style.overflow=''}
+var SY=0;function open(i,sm){lbSel=!!sm;cur=i;if(!lb.classList.contains('on')){SY=scrollY;document.body.style.top=(-SY)+'px';document.body.classList.add('lbo')}lb.classList.add('on');document.body.style.overflow='hidden';lbShow()}
+function close(){lbSel=false;lb.classList.remove('on');document.body.style.overflow='';if(document.body.classList.contains('lbo')){document.body.classList.remove('lbo');document.body.style.top='';scrollTo(0,SY)}}
+/* ve zvětšené fotce zakázat přiblížení dvěma prsty i posouvání stránky */
+['gesturestart','gesturechange'].forEach(function(t){document.addEventListener(t,function(e){if(lb.classList.contains('on'))e.preventDefault()},{passive:false})});
+lb.addEventListener('touchmove',function(e){if(e.touches.length>1||!e.target.closest('.ta,textarea,.md'))e.preventDefault()},{passive:false});
 function lbShow(){var k=S(cur),s=!!st.sel[k];$('lbPh').querySelector('img').src=P[cur].p;var vv=lbSel?vis():null;$('lbN').textContent=name(cur)+' · '+(lbSel?(vv.indexOf(cur)+1)+' / '+vv.length+' ve výběru':(cur+1)+' / '+N);
   var q=!!st.req[k],L=!!st.sent;
   $('lbPick').classList.toggle('on',s||q);$('lbPick').textContent=L?(s?'♥ Odesláno k úpravě':q?'✓ Žádost o doplnění':'+ Doplnit k úpravě'):(s?'♥ Vybráno':'♡ Vybrat');
   $('lbNb').hidden=L&&!q&&!(s&&st.note[k]);
-  var hn=!!(st.note[k]&&(s||q));$('lbNb').classList.toggle('has',hn);$('lbNb').innerHTML=PEN+(hn?'Poznámka ✓':'Poznámka k úpravě');
+  var hn=!!(st.note[k]&&(s||q));$('lbNb').classList.toggle('has',hn);$('lbNb').innerHTML=PEN+'<span class="nbl">'+(hn?'Poznámka ✓':'Poznámka k úpravě')+'</span><span class="nbs">'+(hn?'Poznámka ✓':'Poznámka')+'</span>';
   [cur+1,cur-1].forEach(function(j){if(P[j]){var im=new Image();im.src=P[j].p}})}
 function step(k){var v=vis(),p=v.indexOf(cur);if(!v.length)return;if(p<0)p=0;cur=v[(p+k+v.length)%v.length];lbShow()}
 $('lbX').onclick=close;$('lbP').onclick=function(){step(-1)};$('lbN2').onclick=function(){step(1)};$('lbPick').onclick=function(){toggle(cur)};

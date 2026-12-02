@@ -135,15 +135,16 @@ function credLines(m) {
 async function mailCreds(m, testTok) {
   if (!m.mail) return false;
   const link = `${SITE()}/galerie/`, G = '#B78E2E';
-  const row = (k, v) => `<tr><td style="padding:6px 14px 6px 0;color:#857A6F;font-size:14px">${k}</td><td style="padding:6px 0;font-size:16px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace;-webkit-user-select:all;user-select:all">${esc(v)}</td></tr>`;
-  const html = `<div style="background:#F2ECE3;padding:28px 12px;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#1E1A17">
+  const CPI = `<img src="${SITE()}/a/email_copy.png" width="16" height="16" alt="Kopírovat" style="display:block;border:0;width:16px;height:16px">`;
+  const row = (k, v, last, key) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;${last ? '' : 'border-bottom:1px solid #eee3d3;'}"><tr><td style="padding:10px 0 10px 16px"><div style="color:#857A6F;font-size:12.5px;margin:0 0 2px">${k}</div><div style="font-size:15.5px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace;word-break:break-all;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all">${esc(v)}</div></td><td style="padding:10px 12px;width:1%;white-space:nowrap;vertical-align:middle"><a href="${SITE()}/galerie/kopirovat.html#k=${key}&v=${encodeURIComponent(v)}" title="Kopírovat" style="display:inline-block;border:1.5px solid ${G};border-radius:999px;padding:7px 14px;text-decoration:none">${CPI}</a></td></tr></table>`;
+  const html = `<div style="background:#F2ECE3;padding:16px 8px;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#1E1A17">
 <div style="max-width:560px;margin:0 auto;background:#FBF8F3;border:1px solid #e3d9c9;border-radius:16px;overflow:hidden">
-<div style="padding:20px 28px;border-bottom:2px solid ${G}"><img src="${SITE()}/a/email_logo.png" width="190" height="41" alt="AVM Atelier" style="display:block;border:0;width:190px;height:auto"></div>
-<div style="padding:26px 28px 8px;font-size:15px;line-height:1.6">
+<div style="padding:18px 20px;border-bottom:2px solid ${G}"><img src="${SITE()}/a/email_logo.png" width="170" alt="AVM Atelier" style="display:block;border:0;width:170px;max-width:60%;height:auto"></div>
+<div style="padding:22px 20px 8px;font-size:15px;line-height:1.6;overflow-wrap:break-word">
 <p style="margin:0 0 12px">Dobrý den,</p>
 <p style="margin:0 0 18px">Vaše fotky ${m.date ? `z focení <b>${shootDate(m.date)}</b> (${esc(m.kind)})` : `(${esc(m.kind)})`} jsou připravené k výběru.</p>
-<table style="border-collapse:collapse;background:#fff;border:1px solid #e3d9c9;border-radius:12px;padding:10px 16px;display:block;margin:0 0 20px">${row('Přihlašovací jméno', m.user)}${row('Heslo', m.pass)}</table>
-<p style="margin:0 0 22px;text-align:center"><a href="${link}#u=${encodeURIComponent(m.user)}&p=${encodeURIComponent(m.pass)}${testTok ? '&t=' + testTok : ''}" style="display:inline-block;background:${G};color:#fff;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:999px">Otevřít Moje fotky</a></p>
+<div style="background:#fff;border:1px solid #e3d9c9;border-radius:12px;margin:0 0 20px;overflow:hidden">${row('Přihlašovací jméno', m.user, false, 'u')}${row('Heslo', m.pass, true, 'p')}</div>
+<p style="margin:0 0 22px;text-align:center"><a href="${link}#u=${encodeURIComponent(m.user)}&p=${encodeURIComponent(m.pass)}${testTok ? '&t=' + testTok : ''}" style="display:inline-block;background:${G};color:#fff;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:999px;max-width:100%;box-sizing:border-box">Otevřít Moje fotky</a></p>
 <p style="margin:0 0 10px">Srdíčkem označte fotky, které Vám upravíme. Ke každé můžete napsat poznámku, co na ní upravit. Pak nám výběr odešlete.</p>
 <ul style="margin:0 0 16px;padding-left:20px;color:#4F453C">
 <li>${m.price ? `V ceně focení je ${fotek(m.free)}, každá další stojí ${kc(m.price)}.` : `V ceně focení je ${fotek(m.free)}.`}</li>
@@ -151,7 +152,7 @@ async function mailCreds(m, testTok) {
 <li>Galerie bude dostupná do <b>${fmtDate(m.expires)}</b>.</li></ul>
 <p style="margin:0 0 4px">Těšíme se na Váš výběr,<br><b>Tým AVM Atelier</b></p>
 </div>
-<div style="padding:14px 28px 20px;font-size:12.5px;color:#857A6F;border-top:1px solid #eee3d3;margin-top:14px">AVM Atelier · Dělnická 15, Most · <a href="mailto:atelier@avm-visuals.cz" style="color:${G}">atelier@avm-visuals.cz</a> · <a href="https://avm-visuals.cz" style="color:${G}">avm-visuals.cz</a></div>
+<div style="padding:14px 20px 20px;font-size:12.5px;color:#857A6F;border-top:1px solid #eee3d3;margin-top:14px">AVM Atelier · Dělnická 15, Most · <a href="mailto:atelier@avm-visuals.cz" style="color:${G}">atelier@avm-visuals.cz</a> · <a href="https://avm-visuals.cz" style="color:${G}">avm-visuals.cz</a></div>
 </div></div>`;
   try {
     await sendMail({ to: m.mail, subject: `Vaše fotky jsou připravené k výběru${m.date ? ' – focení ' + shootDate(m.date) : ''}`, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz', full: true,
