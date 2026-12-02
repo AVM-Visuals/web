@@ -214,12 +214,19 @@ body.lbo{position:fixed;left:0;right:0;overflow:hidden}
 }
 /* malé dlaždice: menší ikony, bez překrývání */
 .ph:hover .nbtn span{display:none}
-.grid .ph{container-type:inline-size}@container (min-width:280px){.ph:hover .nbtn span{display:inline}}@container (max-width:150px){.nbtn,.heart{width:24px!important;height:24px!important;min-width:24px!important;top:4px!important}.nbtn{left:4px!important;padding:0!important}.heart{right:4px!important}.nbtn svg{width:12px;height:12px}.heart svg{width:13px;height:13px}.num{display:none}}
+.grid .ph{container-type:inline-size}@container (min-width:280px){.ph:hover .nbtn span{display:inline}}@container (max-width:160px){.nbtn,.heart{width:22px!important;height:22px!important;min-width:22px!important;top:3px!important}.nbtn{left:3px!important;padding:0!important}.heart{right:3px!important}.nbtn svg{width:11px;height:11px}.heart svg{width:12px;height:12px}.num{font-size:9px!important;padding:1px 4px!important;left:3px!important;bottom:3px!important;max-width:calc(100% - 6px)}}
 .grid[data-z=s] .nbtn{height:28px;min-width:28px;padding:0;left:5px;top:5px}.grid[data-z=s] .nbtn svg{width:13px;height:13px}
 .grid[data-z=s] .heart{width:28px;height:28px;right:5px;top:5px}.grid[data-z=s] .heart svg{width:15px;height:15px}
-.grid[data-z=s] .num{font-size:10px;padding:2px 6px;left:5px;bottom:5px;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid .num{max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid[data-z=s] .num{font-size:10px;padding:2px 6px;left:5px;bottom:5px}
 .grid[data-z=s] .rtag{display:none}
-@media (max-width:640px){.grid[data-z=s] .num{display:none}.grid[data-z=s] .nbtn,.grid[data-z=s] .heart{width:26px;height:26px;min-width:26px}}
+
+.grid[data-z=l]{--h:min(380px,calc(100vh - 170px))}
+@media (max-width:640px){.grid[data-z=l]{--h:min(900px,calc(100vh - 220px))}}
+@media (orientation:landscape) and (max-height:600px){.grid[data-z=l]{--h:calc(100vh - 150px)}.grid[data-z=m]{--h:calc(50vh - 50px)}.grid[data-z=s]{--h:80px}
+ .bar .in{flex-wrap:nowrap!important;padding:6px 16px!important}.bar .calc{display:none}.bar .v b{font-size:16px!important}.bar .go{padding:8px 16px!important;font-size:13px!important;margin-left:auto!important}
+ .go .gl{display:none}.go .gs{display:inline}}
+@media (max-width:640px){.grid[data-z=s]{--h:62px;gap:4px}}.grid .ph{min-width:66px}
+.wel3 .wish{font:400 26px/1.2 'Great Vibes',cursive;color:var(--gold);margin:4px 0 6px}
 </style></head>
 <body>
 <header>
@@ -234,7 +241,7 @@ body.lbo{position:fixed;left:0;right:0;overflow:hidden}
   <div id="welBox"></div>
   <div class="intro">
     <div class="tabs"><button class="on" data-f="all">Všechny (<span id="cA">0</span>)</button><button data-f="sel">Vybrané (<span id="cS">0</span>)</button><button data-f="un" id="tUn" hidden>Nevybrané (<span id="cU">0</span>)</button></div><div class="gsz" id="gsz" aria-label="Velikost náhledů"><button data-z="s" title="Malé náhledy" aria-label="Malé náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/></svg></button><button data-z="m" title="Střední náhledy" aria-label="Střední náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="7" height="7" rx="1.5"/><rect x="0" y="9" width="7" height="7" rx="1.5"/><rect x="9" y="0" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg></button><button data-z="l" title="Velké náhledy" aria-label="Velké náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="16" height="16" rx="2.5"/></svg></button></div>
-    <div class="hint" id="hintPick">Srdíčkem vyberte fotky, které Vám zašleme <b>k finální úpravě</b>. Tužkou napíšete, co na fotce upravit. <span id="priceHint"></span></div>
+    <div class="hint" id="hintPick">Srdíčkem označte fotografie <b>k finální úpravě</b>. Pomocí ikony tužky můžete doplnit svá přání k úpravě jednotlivých snímků.<br><span id="priceHint"></span></div>
   </div>
   <div class="lock" id="lock" hidden></div>
   <div class="mysel" id="mysel" hidden><div class="msh"><b id="msT">Váš výběr</b><span id="msN"></span><button id="msAll">Zobrazit jen vybrané</button></div><div class="msr" id="msr"></div></div>
@@ -343,15 +350,15 @@ function welcome(){var box=$('welBox');box.innerHTML='';if(st.sent)return;var K=
   try{if(!PV&&localStorage.getItem(K))return}catch(e){}
   function hide(){try{if(!PV)localStorage.setItem(K,'1')}catch(e){}box.innerHTML='';document.removeEventListener('keydown',esc1)}
   function esc1(e){if(e.key==='Escape')hide()}
-  var T='Děkujeme, že jste si na focení vybrali právě nás. Fotky jsme pro Vás pečlivě připravili. Projděte si je v klidu a srdíčkem označte ty, které Vám upravíme. Pak nám svůj výběr pošlete – už se na něj moc těšíme!';
-  box.innerHTML='<div class="wel3" role="dialog" aria-modal="true" aria-label="Děkujeme za důvěru"><div class="c"><img src="../a/at_stack_k.svg" alt="AVM Atelier"><h2>Děkujeme za důvěru</h2><p>'+T+'</p><div class="st3"><div><b>'+N+'</b>'+fotek(N)+' k výběru</div><div><b>'+FREE+'</b>v ceně focení</div><div><b>'+dstr(G.expires).replace(/ \d{4}$/,'')+'</b>přístup do</div></div><button class="wx">Začít vybírat</button></div></div>';
+  var T='Děkujeme, že jste si pro focení vybrali právě nás. Srdíčkem označte fotografie, které si přejete upravit, a svůj výběr nám odešlete.';
+  box.innerHTML='<div class="wel3" role="dialog" aria-modal="true" aria-label="Vaše galerie je připravena"><div class="c"><img src="../a/at_stack_k.svg" alt="AVM Atelier"><h2>Vaše galerie je připravena</h2><p>'+T+'</p><p class="wish">Přejeme příjemné vybírání! ♡</p><div class="st3"><div><b>'+N+'</b>'+fotek(N)+' k výběru</div><div><b>'+FREE+'</b>v ceně focení</div><div><b>'+dstr(G.expires).replace(/ \d{4}$/,'')+'</b>přístup do</div></div><button class="wx">Začít vybírat</button></div></div>';
   box.querySelector('.wx').onclick=hide;document.addEventListener('keydown',esc1)}
 function load(g){
   G=g;FREE=g.free;PRICE=g.price;P=g.photos;N=P.length;
   st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};
   $('gName').textContent=g.name;
   $('gSub').textContent=g.kind+' · '+N+' '+fotek(N)+' · přístup do '+dstr(g.expires);
-  $('priceHint').textContent=PRICE?('V ceně je '+FREE+' '+fotek(FREE)+', každá další '+fmt(PRICE)+'.'):'';
+  $('priceHint').textContent=PRICE?('V ceně focení je '+FREE+' '+(FREE===1?'fotografie':FREE>=2&&FREE<=4?'fotografie':'fotografií')+', každá další za '+fmt(PRICE)+'.'):'';
   $('cA').textContent=N;$('loading').style.display='none';
   grid.innerHTML='';ph=[];
   P.forEach(function(p,i){
