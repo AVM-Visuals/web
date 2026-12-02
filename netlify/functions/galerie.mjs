@@ -135,7 +135,7 @@ function credLines(m) {
 async function mailCreds(m, testTok) {
   if (!m.mail) return false;
   const link = `${SITE()}/galerie/`, G = '#B78E2E';
-  const row = (k, v, last) => `<div style="padding:10px 16px;${last ? '' : 'border-bottom:1px solid #eee3d3;'}"><div style="color:#857A6F;font-size:12.5px;margin:0 0 2px">${k}</div><div style="font-size:16px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace;word-break:break-all;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all">${esc(v)}</div></div>`;
+  const row = (k, v, last) => `<div style="padding:12px 16px;text-align:center;${last ? '' : 'border-bottom:1px solid #eee3d3;'}"><div style="color:#857A6F;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px">${k}</div><div style="font-size:18px;font-weight:700;color:#1E1A17;font-family:Menlo,Consolas,monospace;word-break:break-all;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all">${esc(v)}</div></div>`;
   const html = `<div style="background:#F2ECE3;padding:16px 8px;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#1E1A17">
 <div style="max-width:560px;margin:0 auto;background:#FBF8F3;border:1px solid #e3d9c9;border-radius:16px;overflow:hidden">
 <div style="padding:18px 20px;border-bottom:2px solid ${G}"><img src="${SITE()}/a/email_logo.png" width="170" alt="AVM Atelier" style="display:block;border:0;width:170px;max-width:60%;height:auto"></div>
