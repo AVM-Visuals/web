@@ -212,6 +212,14 @@ body.lbo{position:fixed;left:0;right:0;overflow:hidden}
  .go .gl{display:none}.go .gs{display:inline}
  .wrap{padding-bottom:90px!important}
 }
+/* malé dlaždice: menší ikony, bez překrývání */
+.ph:hover .nbtn span{display:none}
+.grid .ph{container-type:inline-size}@container (min-width:280px){.ph:hover .nbtn span{display:inline}}@container (max-width:150px){.nbtn,.heart{width:24px!important;height:24px!important;min-width:24px!important;top:4px!important}.nbtn{left:4px!important;padding:0!important}.heart{right:4px!important}.nbtn svg{width:12px;height:12px}.heart svg{width:13px;height:13px}.num{display:none}}
+.grid[data-z=s] .nbtn{height:28px;min-width:28px;padding:0;left:5px;top:5px}.grid[data-z=s] .nbtn svg{width:13px;height:13px}
+.grid[data-z=s] .heart{width:28px;height:28px;right:5px;top:5px}.grid[data-z=s] .heart svg{width:15px;height:15px}
+.grid[data-z=s] .num{font-size:10px;padding:2px 6px;left:5px;bottom:5px;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid[data-z=s] .rtag{display:none}
+@media (max-width:640px){.grid[data-z=s] .num{display:none}.grid[data-z=s] .nbtn,.grid[data-z=s] .heart{width:26px;height:26px;min-width:26px}}
 </style></head>
 <body>
 <header>
