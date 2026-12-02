@@ -29,10 +29,10 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .tabs button.on{background:var(--text);border-color:var(--text);color:#fff}
 .hint{font-size:13.5px;color:var(--text2);margin-left:auto}
 .hint b{color:var(--gold);font-weight:600}
-.grid{display:flex;flex-wrap:wrap;gap:10px;--h:230px}.grid::after{content:'';flex-grow:999999}
+.grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;--h:230px}.grid::after{content:'';flex-grow:999999}
 .grid[data-z=s]{--h:150px}.grid[data-z=l]{--h:380px}
 .grid .ph{flex:var(--r,1.5) 1 calc(var(--r,1.5) * var(--h));aspect-ratio:var(--r,1.5);min-width:0}
-.grid .ph img{height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.grid .ph{position:relative;border-radius:10px;overflow:hidden;background:#e4dccf;cursor:zoom-in;box-shadow:0 2px 10px rgba(60,45,25,.08);outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
+.grid .ph img{height:100%;object-fit:contain;opacity:0;transition:opacity .25s}.grid .ph{position:relative;border-radius:10px;overflow:hidden;background:#e4dccf;cursor:zoom-in;box-shadow:0 2px 10px rgba(60,45,25,.08);outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
 .ph.sel{outline-color:var(--gold2)}
 .ph img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
@@ -357,7 +357,7 @@ function load(g){
   P.forEach(function(p,i){
     var d=document.createElement('div');d.className='ph';d.dataset.i=i;if(p.w&&p.h)d.style.setProperty('--r',(p.w/p.h).toFixed(4));
     d.innerHTML='<img alt="'+esc(p.n)+'"><button class="nbtn" aria-label="Poznámka k úpravě">'+PEN+'<span>Poznámka k úpravě</span></button><button class="heart" aria-label="Vybrat">'+HEART+'</button><div class="num">'+esc(name(i))+'</div><span class="rtag">Žádost o doplnění</span>';
-    var im=d.querySelector('img');im.dataset.src=p.t;im.onload=function(){im.classList.add('ld');if(!(p.w&&p.h)&&im.naturalWidth)d.style.setProperty('--r',(im.naturalWidth/im.naturalHeight).toFixed(4))};
+    var im=d.querySelector('img');im.dataset.src=p.t;im.onload=function(){im.classList.add('ld');if(im.naturalWidth)d.style.setProperty('--r',(im.naturalWidth/im.naturalHeight).toFixed(4))};
     im.onerror=function(){if(im.dataset.r)return;im.dataset.r=1;setTimeout(function(){im.src=im.dataset.src},1500)};
     grid.appendChild(d);ph.push(d);if(IO)IO.observe(d);else im.src=p.t});
   MSK='';
