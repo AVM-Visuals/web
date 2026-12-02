@@ -688,12 +688,17 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
   return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.84)})}
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
+/* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
+var BUILD='b202612021806';
+function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
+function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
 function upload(id,files,kind){
   files=[].slice.call(files).filter(function(f){return kind==='i'?(/^(application\/pdf|image\/)/.test(f.type)||/\.(pdf|jpe?g|png|heic)$/i.test(f.name)):kind==='f'?/^image\//.test(f.type)||/\.(jpe?g|png|webp|tiff?|heic)$/i.test(f.name):/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)});
   if(!files.length){toast(kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
   var DIM={},done=0,failed=[],last=null,N=files.length,label=kind==='i'?'Nahrávám fakturu':kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
   progress(label,0,N);
-  return WM_READY.then(function(){if(kind==='p'&&!(LOGO.naturalWidth&&LOGO_H.naturalWidth&&LOGO_M.naturalWidth)){$('prog').classList.remove('on');dlg({title:'Vodoznak se nenačetl',msg:'Fotky jsem nenahrál, aby nebyly bez vodoznaku. Obnovte prosím stránku (Cmd + Option + R) a zkuste to znovu.',info:true,ok:'OK',icon:'no'});throw new Error('wm')}var i=0;
+  return freshCheck().then(function(ok){if(!ok){$('prog').classList.remove('on');stale();throw new Error('wm')}return WM_READY}).then(function(){if(kind==='p'&&!(LOGO.naturalWidth&&LOGO_H.naturalWidth&&LOGO_M.naturalWidth)){$('prog').classList.remove('on');dlg({title:'Vodoznak se nenačetl',msg:'Fotky jsem nenahrál, aby nebyly bez vodoznaku. Obnovte prosím stránku (Cmd + Option + R) a zkuste to znovu.',info:true,ok:'OK',icon:'no'});throw new Error('wm')}var i=0;
     function batch(){if(i>=N)return Promise.resolve();var part=files.slice(i,i+6);i+=6;
       return api('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
         return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);return}
