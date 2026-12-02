@@ -638,8 +638,9 @@ $('aTest').onclick=function(){var b=this;dlg({kicker:'Zkušební e-mail',title:'
   api('t_testmail',{id:G.id,to:to}).then(function(r){b.disabled=false;b.textContent=t0;
     if(r.ok)info('Zkušební e-mail odeslán\n\nNa '+to+' právě odešel e-mail s přístupem do galerie „'+G.name+'“. Pokud nedorazí do pár minut, mrkněte i do spamu.','ok');
     else info(r.error==='mail'?'Neplatná e-mailová adresa\n\nZkontrolujte ji prosím a zkuste to znovu.':'E-mail se nepodařilo odeslat\n\nZkuste to prosím za chvíli znovu.','no')}).catch(function(e){b.disabled=false;b.textContent=t0;err(e)})})};
-$('aPrev').onclick=function(){var w=window.open('about:blank','_blank');
-  api('t_preview',{id:G.id}).then(function(r){if(!r.ok){if(w)w.close();return toast('Náhled se nepodařilo otevřít.')}var u='galerie.html?nahled#t='+r.token;if(w)w.location.href=u;else location.href=u}).catch(function(){if(w)w.close();toast('Náhled se nepodařilo otevřít.')})};
+$('aPrev').onclick=function(){var mob=matchMedia('(pointer:coarse)').matches||innerWidth<900,w=mob?null:window.open('about:blank','_blank');
+  api('t_preview',{id:G.id}).then(function(r){if(!r.ok){if(w)w.close();return toast('Náhled se nepodařilo otevřít.')}
+    var u=new URL('galerie.html?nahled#t='+r.token,location.href).href;if(w&&!w.closed){try{w.location.replace(u);return}catch(e){}}location.href=u}).catch(function(){if(w)w.close();toast('Náhled se nepodařilo otevřít.')})};
 $('dGen').onclick=function(){if(!okOr('Vygenerovat nové heslo pro „'+G.name+'“? Staré heslo přestane platit.',arguments.callee,this,arguments))return;var p=pw();
   api('t_update',{id:G.id,newPass:p}).then(function(r){if(!r.ok)return err();show(r.g);clip(p);toast('Nové heslo '+p+' je zkopírované. Pošlete ho klientovi přes „Přihlašovací údaje pro klienta“.')}).catch(err)};
 $('aLr').onclick=function(){var t=G.selList.map(base).join(', ');clip(t);toast('Zkopírováno '+G.selList.length+' názvů – v Lightroomu je vložte do filtru Text (Název souboru, Obsahuje).')};
