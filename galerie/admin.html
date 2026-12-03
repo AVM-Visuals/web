@@ -536,14 +536,17 @@ var PH=['Připravujeme','Záloha','Nafoceno a doplaceno','Odeslání náhledů',
 function phOf(g){return typeof g.ph==='number'?g.ph:0}
 function phName(ph){return PH[Math.max(0,ph)]}function phCol(ph){return PHC[Math.max(0,ph)]}
 function runTxt(g,ph){ph=Math.max(0,ph);if(ph===1){if(!g.date)return 'Záloha uhrazena – čekáme na focení';var n=daysTo(g.date);if(n>0)return 'Záloha uhrazena – čekáme na focení '+ddate(g.date)+' (za '+n+(n===1?' den':n<=4?' dny':' dní')+')';if(n===0)return 'Focení je dnes 📸';return 'Záloha uhrazena – čekáme na termín focení '+ddate(g.date)}
-  return ['Připravujeme – čekáme na uhrazení zálohy','','Nafoceno a doplaceno – připravujeme náhledy','Odesíláme náhledy klientovi','Klient vybírá fotky','Pracujeme na finálním editu','Hotovo – fotky jsou u klienta'][ph]}
+  return ['Připravujeme – čekáme na uhrazení zálohy','','Nafoceno a doplaceno – připravujeme náhledy','Náhledy odeslány – čekáme na výběr klienta','Klient vybral – připravujeme finální edit','Pracujeme na finálním editu','Hotovo – fotky jsou u klienta'][ph]}
 function stepper(ph,id,big,g){ph=Math.max(0,ph);var h='<div class="stw"><div class="stp">';for(var i=0;i<=PL;i++){var on=i<=ph;
   var cc=PHC[ph];h+='<button class="d'+(i===PL?' fin':'')+(on?' on':'')+(i===ph&&i<PL?' cur':'')+'" data-ph="'+i+'" data-id="'+id+'" title="'+PH[i]+'" aria-label="'+PH[i]+'" style="'+(on&&i<PL?'background:'+cc:'')+(i===ph&&i<PL?';box-shadow:0 0 0 4px '+cc+'33':'')+'">'+(i===PL?'✓':'')+'</button>';
   if(i<PL){var nc=PHC[i+1],seg='';if(i<ph)seg='<i style="width:100%;background:'+cc+'"></i>';else if(i===ph)seg='<i style="background:repeating-linear-gradient(135deg,'+nc+' 0 6px,'+nc+'66 6px 12px)"></i>';h+='<span class="l'+(i===ph?' run':'')+'">'+seg+'</span>'}}
   h+='</div>';
   var PS=big?PH:['Připravujeme','Záloha','Nafoceno','Náhledy','Výběr','Edit','Odesláno'],SH=['Příprava','Záloha','Foceno','Náhledy','Výběr','Edit','Hotovo'];h+='<div class="labs">'+PS.map(function(n,i){var st='left:calc(var(--dw)/2 + '+i+' * (100% - var(--dw)) / '+PL+')',t='<em class="lf">'+n+'</em><em class="ls">'+SH[i]+'</em>';return '<span style="'+st+'">'+(i===ph?'<b style="color:'+PHC[i]+'">'+t+'</b>':t)+'</span>'}).join('')+'</div></div>';
   var rc=PHC[ph];h+='<div class="now"><span style="color:'+rc+';font-weight:600">'+runTxt(g||{},ph)+'</span></div>';return h}
-function setPh(id,ph){api('t_update',{id:id,ph:ph}).then(function(r){if(!r.ok)return toast('Nepodařilo se uložit.');var x=L.filter(function(q){return q.id===id})[0];if(x)x.ph=r.g.ph;if(G&&G.id===id)show(r.g);rows();toast('Průběh: '+phName(ph))}).catch(err)}
+function setPh(id,ph){var x=L.filter(function(q){return q.id===id})[0],old=x?x.ph:null,gOld=G&&G.id===id?G.ph:null;
+  function paint(v){if(x)x.ph=v;if(G&&G.id===id){G.ph=v;$('phBig').innerHTML='<div class="big">'+stepper(phOf(G),G.id,true,G)+'</div>';var t=$('dTags').querySelector('.gp');if(t){t.style.background=phCol(phOf(G));t.textContent=phName(phOf(G))}}if($('vDash').classList.contains('on'))rows()}
+  paint(ph);toast('Průběh: '+phName(ph));
+  api('t_update',{id:id,ph:ph}).then(function(r){if(!r.ok){paint(old!=null?old:gOld);return toast('Nepodařilo se uložit – zkuste to znovu.')}if(x)x.ph=r.g.ph;if(G&&G.id===id)G.ph=r.g.ph}).catch(function(e){paint(old!=null?old:gOld);err(e)})}
 document.addEventListener('click',function(e){var d=e.target.closest('.stp .d');if(!d)return;e.preventDefault();e.stopPropagation();var id=d.dataset.id||(G&&G.id),ph=+d.dataset.ph;
   var cur=(id===(G&&G.id)?G.ph:(L.filter(function(q){return q.id===id})[0]||{}).ph);if(typeof cur!=='number')cur=0;if(ph===cur&&ph>0)ph=ph-1;setPh(id,ph)},true);
 
