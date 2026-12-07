@@ -62,7 +62,7 @@ const phaseOf = (m) => {
   return p; };
 const PARTNERS = ['adam', 'vasek', 'michal'];
 const nopodOf = (v) => (Array.isArray(v) ? PARTNERS.filter((k) => v.includes(k)) : []);
-const oneP = (v) => nopodOf(Array.isArray(v) ? v : [v]);
+const oneP = (v) => nopodOf(Array.isArray(v) ? v : [v]).filter((k) => k !== 'adam'); // Adam je investor – nefotí ani nenatáčí
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
