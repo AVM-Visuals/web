@@ -683,9 +683,9 @@ var BF={};function backfill(g){if(!g||g.purged||BF[g.id])return;var miss=(g.phot
 function watermark(x,w,h){var m=Math.min(w,h);
   function put(img,a,lw,X,Y,sh){if(!img.naturalWidth)return;var lh=Math.round(lw*img.naturalHeight/img.naturalWidth);x.save();x.globalAlpha=a;if(sh){x.shadowColor='rgba(0,0,0,'+(sh===2?.55:.3)+')';x.shadowBlur=Math.round(m*(sh===2?.006:.01))}x.drawImage(img,Math.round(X(lw)),Math.round(Y(lh)),lw,lh);x.restore()}
   var pad=Math.round(m*.035);
-  put(LOGO,.22,Math.round(m*.45),function(lw){return (w-lw)/2},function(lh){return (h-lh)/2},true);   // střed – AVM Visuals
-  put(LOGO_H,.5,Math.round(m*.30),function(){return pad},function(lh){return h-pad-lh},2);        // vlevo dole – vodorovné logo
-  put(LOGO_M,.5,Math.round(m*.09),function(lw){return w-pad-lw},function(){return pad},2)}       // vpravo nahoře – malé AVM
+  put(LOGO,.37,Math.round(m*.45),function(lw){return (w-lw)/2},function(lh){return (h-lh)/2},true);   // střed – AVM Visuals
+  put(LOGO_H,.65,Math.round(m*.30),function(){return pad},function(lh){return h-pad-lh},2);        // vlevo dole – vodorovné logo
+  put(LOGO_M,.65,Math.round(m*.09),function(lw){return w-pad-lw},function(){return pad},2)}       // vpravo nahoře – malé AVM
 function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
   if(wm)watermark(x,w,h);
@@ -693,7 +693,7 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612021806';
+var BUILD='b202612072145';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
