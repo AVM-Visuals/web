@@ -62,10 +62,11 @@ const phaseOf = (m) => {
   return p; };
 const PARTNERS = ['adam', 'vasek', 'michal'];
 const nopodOf = (v) => (Array.isArray(v) ? PARTNERS.filter((k) => v.includes(k)) : []);
+const oneP = (v) => nopodOf(Array.isArray(v) ? v : [v]);
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web } : { st: '' }, created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web } : { st: '' }, created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
@@ -288,7 +289,7 @@ const T = {
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
     const m = { id: rid(10), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days, total: Math.max(0, parseInt(b.total, 10) || 0),
-      nopod: nopodOf(b.nopod), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
+      nopod: nopodOf(b.nopod), foto: oneP(b.foto), vid: oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
   },
@@ -306,6 +307,9 @@ const T = {
     if (b.price !== undefined) m.price = Math.max(0, parseInt(b.price, 10) || 0);
     if (b.days !== undefined) m.days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30));
     if (b.nopod !== undefined) m.nopod = nopodOf(b.nopod);
+    if (b.foto !== undefined) m.foto = oneP(b.foto);
+    if (b.vid !== undefined) m.vid = oneP(b.vid);
+    if (b.video !== undefined) m.video = Math.max(0, Math.min(10_000_000, parseInt(b.video, 10) || 0));
     if (b.deadline !== undefined) { const d = String(b.deadline); if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return { ok: false, error: 'date' }; m.deadline = d; m.dl5 = m.dl0 = false; }
     if (b.date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) m.date = String(b.date);
     if (b.mail !== undefined) { const e = str(b.mail, 120); if (!isMail(e)) return { ok: false, error: 'mail' }; m.mail = e; }
