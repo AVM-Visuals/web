@@ -600,8 +600,9 @@ function split(g){var np=g.nopod||[],n=np.length,ad=np.indexOf('adam')<0,P={},to
   function add(k,v){if(k&&v)P[k]=(P[k]||0)+v}
   function share(list,amt){if(!list.length)return add('?',amt);list.forEach(function(k,i){add(k,Math.round(amt/list.length))})}
   var aF=ad&&n<3?Math.round(tot/(3-n)):0;add('adam',aF);share(F,tot-aF);
-  var aV=ad?Math.round(vd/3):0;add('adam',aV);if(vd)share(V,vd-aV);return P}
-function podLines(g){var P=split(g),F=arr(g.foto),V=arr(g.vid),o=[];['adam','vasek','michal','?'].forEach(function(k){if(!P[k])return;var r=[];if(F.indexOf(k)>=0)r.push('foto');if(V.indexOf(k)>=0&&g.video)r.push('video');
+  var aV=ad&&n<3?Math.round(vd/(3-n)):0;add('adam',aV);if(vd)share(V,vd-aV);
+  var ex=g.extra||0,aE=ad?Math.round(ex/3):0;add('adam',aE);if(ex)share(F,ex-aE);return P}
+function podLines(g){var P=split(g),F=arr(g.foto),V=arr(g.vid),o=[];['adam','vasek','michal','?'].forEach(function(k){if(!P[k])return;var r=[];if(F.indexOf(k)>=0)r.push(g.extra?'foto + fotky navíc':'foto');if(V.indexOf(k)>=0&&g.video)r.push('video');
   o.push({k:k,t:(k==='?'?'Fotograf (nevybráno)':PN[k])+(r.length?' <small>('+r.join(' + ')+')</small>':''),v:P[k]})});return o}
 function podTxt(g,det){var np=g.nopod||[],L2=podLines(g),h;
   if(det){h=L2.map(function(x){return '<span style="display:block">'+x.t+' · <span style="white-space:nowrap">'+fmt(x.v)+'</span></span>'}).join('')||'–';
@@ -616,10 +617,10 @@ function podWire(x,form){var box=$(x+'Pods'),prev=0,tf=function(){return form().
   function cur(){var f=form();return {nopod:podGet(x+'Pods'),foto:podGet(x+'Foto'),vid:podGet(x+'Vid'),video:parseInt(f.video.value,10)||0,total:parseInt(f.total.value,10)||0}}
   function hint(){$(x+'VidP').hidden=!podGet(x+'Vid').length;$(x+'PodsH').innerHTML=podTxt(cur())}
   [x+'Foto',x+'Vid'].forEach(function(id){$(id).onchange=hint});
-  box.onchange=function(){var n=podGet(x+'Pods').length,t=tf(),v=parseInt(t.value,10)||0,base=box.dataset.base?+box.dataset.base:0;
-    if(3-prev>0&&v)base=v*3/(3-prev);if(base){box.dataset.base=base;t.value=Math.round(base*(3-n)/3)}prev=n;hint()};
-  tf().addEventListener('input',function(){box.dataset.base='';hint()});form().video.addEventListener('input',hint);
-  box.reset=function(){prev=podGet(x+'Pods').length;box.dataset.base='';hint()};box.reset()}
+  var B={};function adj(name,n){var t=form()[name],v=parseInt(t.value,10)||0;if(3-prev>0&&v)B[name]=v*3/(3-prev);if(B[name])t.value=Math.round(B[name]*(3-n)/3)}
+  box.onchange=function(){var n=podGet(x+'Pods').length;adj('total',n);adj('video',n);prev=n;hint()};
+  ['total','video'].forEach(function(k){form()[k].addEventListener('input',function(){B[k]=0;hint()})});
+  box.reset=function(){prev=podGet(x+'Pods').length;B={};hint()};box.reset()}
 function metaRow(g){var ex=g.extra||0,tot=(g.total||0)+(arr(g.vid).length?g.video||0:0)+ex;var sp=g.purged?'<span class="st s4">Náhledy smazány</span>':(g.shared&&g.expires&&g.expires<Date.now())?'<span class="st s4">Přístup ukončen</span>':g.req?'<span class="st s2">Žádost o doplnění · '+g.req+'</span>':'';return '<div class="meta">'+sp+podChip(g)+'<span class="chip">Cena celkem <b>'+(g.total?fmt(tot):'–')+'</b></span><span class="chip">Doplatek <b>'+(ex?fmt(ex):'–')+'</b></span>'+dueChip(g)+'<span class="chip">Přístup do <b>'+(g.shared&&g.expires?dstr(g.expires):'–')+'</b></span>'+'</div>'}
 var SORT={k:'date',up:false};try{var _s=JSON.parse(localStorage.getItem('avm-sort')||'null');if(_s&&_s.k)SORT=_s}catch(e){}
 function sortKey(g,k){var big=8.64e15;switch(k){case 'date':return g.date||'';case 'name':return (g.name||'').toLocaleLowerCase('cs');case 'n':return g.n||0;case 'total':return (g.total||0)+(g.extra||0);case 'ph':return phOf(g);
@@ -744,7 +745,7 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612072325';
+var BUILD='b202612072335';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
