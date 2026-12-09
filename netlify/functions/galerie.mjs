@@ -13,10 +13,10 @@ import * as DAV from '../lib/caldav.mjs';
 
 // Tým – kdo se smí přihlásit do správy galerií
 const TEAM = [
-  { email: 'koudelka@avm-visuals.cz', name: 'Adam', role: 'Správce' },
-  { email: 'atelier@avm-visuals.cz', name: 'Atelier', role: 'Správa galerií' },
-  { email: 'ploc@avm-visuals.cz', name: 'Michal', role: 'Nahrává fotky' },
-  { email: 'zajicek@avm-visuals.cz', name: 'Zajíček', role: 'Nahrává fotky' },
+  { email: 'koudelka@avm-visuals.cz', name: 'Adam', role: 'Správce', p: 'adam' },
+  { email: 'atelier@avm-visuals.cz', name: 'Janča', role: 'Správa galerií' },
+  { email: 'ploc@avm-visuals.cz', name: 'Michal', role: 'Nahrává fotky', p: 'michal' },
+  { email: 'zajicek@avm-visuals.cz', name: 'Zajíček', role: 'Nahrává fotky', p: 'vasek' },
 ];
 const NOTIFY = (process.env.GALERIE_NOTIFY || 'atelier@avm-visuals.cz').split(',').map((s) => s.trim()).filter(Boolean);
 const SITE = () => (process.env.URL || 'https://avm-visuals.cz').replace(/\/$/, '');
@@ -63,10 +63,14 @@ const phaseOf = (m) => {
 const PARTNERS = ['adam', 'vasek', 'michal'];
 const nopodOf = (v) => (Array.isArray(v) ? PARTNERS.filter((k) => v.includes(k)) : []);
 const oneP = (v) => nopodOf(Array.isArray(v) ? v : [v]).filter((k) => k !== 'adam'); // Adam je investor – nefotí ani nenatáčí
+// číslo zakázky AVM + rok focení (2 číslice) + pořadí v roce, např. AVM26001
+const nextNo = (ix, date) => { const pre = 'AVM' + String(date || new Date().toISOString()).slice(2, 4);
+  const max = ix.g.reduce((a, x) => (x.no && x.no.startsWith(pre) ? Math.max(a, parseInt(x.no.slice(5), 10) || 0) : a), 0);
+  return pre + String(max + 1).padStart(3, '0'); };
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web } : { st: '' }, created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web, note: m.consent.note || '' } : { st: '' }, no: m.no || '', note: m.note || '', gift: !!m.gift, xn: Math.max(0, selCount(m) - m.free), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
@@ -272,7 +276,12 @@ const T = {
     k.e = k.e.filter((y) => y.id !== b.id); await S3.putJSON(c, CAL, k); return { ok: true, e: k.e, apple: appleInfo(err) };
   },
   async t_list(c) {
-    const ix = await loadIndex(c);
+    let ix = await loadIndex(c);
+    const miss = ix.g.filter((x) => !x.no).sort((a, z) => (a.date || '').localeCompare(z.date || '') || a.created - z.created);
+    if (miss.length) { // jednorázové doplnění čísel u starších zakázek (podle data focení)
+      for (const x of miss) { const m = await S3.getJSON(c, metaKey(x.id)); if (!m || m.no) continue; m.no = nextNo(await loadIndex(c), m.date); await saveMeta(c, m); }
+      ix = await loadIndex(c);
+    }
     return { ok: true, g: ix.g };
   },
   async t_get(c, b) {
@@ -287,9 +296,9 @@ const T = {
     const ix = await loadIndex(c);
     if (ix.g.some((x) => x.user === user)) return { ok: false, error: 'user-taken' };
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
-    const m = { id: rid(10), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
+    const m = { id: rid(10), no: nextNo(ix, date), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days, total: Math.max(0, parseInt(b.total, 10) || 0),
-      nopod: nopodOf(b.nopod), foto: oneP(b.foto), vid: oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
+      nopod: nopodOf(b.nopod), foto: oneP(b.foto), vid: oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
   },
@@ -307,6 +316,10 @@ const T = {
     if (b.price !== undefined) m.price = Math.max(0, parseInt(b.price, 10) || 0);
     if (b.days !== undefined) m.days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30));
     if (b.nopod !== undefined) m.nopod = nopodOf(b.nopod);
+    if (b.note !== undefined) m.note = str(b.note, 1000);
+    if (b.no !== undefined && b.no !== m.no) { const v = str(b.no, 12).toUpperCase(); if (!/^AVM\d{5}$/.test(v)) return { ok: false, error: 'no' };
+      if ((await loadIndex(c)).g.some((x) => x.no === v && x.id !== m.id)) return { ok: false, error: 'no-taken' }; m.no = v; }
+    if (b.gift !== undefined) m.gift = !!b.gift;
     if (b.foto !== undefined) m.foto = oneP(b.foto);
     if (b.vid !== undefined) m.vid = oneP(b.vid);
     if (b.video !== undefined) m.video = Math.max(0, Math.min(10_000_000, parseInt(b.video, 10) || 0));
@@ -316,7 +329,7 @@ const T = {
     if (b.pay !== undefined && ['none', 'dep', 'paid', 'wait', ''].includes(b.pay)) { m.pay = b.pay; m.payAt = Date.now(); m.payBy = who; }
     if (b.ph !== undefined) { const v = parseInt(b.ph, 10); if (v >= 0 && v <= 6) { m.ph = v; m.phv = 4; m.phAt = Date.now(); m.phBy = who; } }
     if (b.total !== undefined) m.total = Math.max(0, Math.min(10_000_000, parseInt(b.total, 10) || 0));
-    if (b.consent && typeof b.consent === 'object') { const k = b.consent; m.consent = { st: ['yes', 'no', ''].includes(k.st) ? k.st : '', soc: !!k.soc, web: !!k.web, at: Date.now(), by: who }; }
+    if (b.consent && typeof b.consent === 'object') { const k = b.consent; m.consent = { st: ['yes', 'no', ''].includes(k.st) ? k.st : '', soc: !!k.soc, web: !!k.web, note: str(k.note, 400), at: Date.now(), by: who }; }
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
   },
