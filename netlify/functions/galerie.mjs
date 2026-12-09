@@ -16,7 +16,7 @@ const TEAM = [
   { email: 'koudelka@avm-visuals.cz', name: 'Adam', role: 'Správce', p: 'adam' },
   { email: 'atelier@avm-visuals.cz', name: 'Janča', role: 'Správa galerií' },
   { email: 'ploc@avm-visuals.cz', name: 'Michal', role: 'Nahrává fotky', p: 'michal' },
-  { email: 'zajicek@avm-visuals.cz', name: 'Zajíček', role: 'Nahrává fotky', p: 'vasek' },
+  { email: 'zajicek@avm-visuals.cz', name: 'Vašek', role: 'Nahrává fotky', p: 'vasek' },
 ];
 const NOTIFY = (process.env.GALERIE_NOTIFY || 'atelier@avm-visuals.cz').split(',').map((s) => s.trim()).filter(Boolean);
 const SITE = () => (process.env.URL || 'https://avm-visuals.cz').replace(/\/$/, '');
@@ -70,7 +70,7 @@ const nextNo = (ix, date) => { const pre = 'AVM' + String(date || new Date().toI
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web, note: m.consent.note || '' } : { st: '' }, no: m.no || '', note: m.note || '', gift: !!m.gift, xn: Math.max(0, selCount(m) - m.free), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web, note: m.consent.note || '' } : { st: '' }, no: m.no || '', note: m.note || '', gift: !!m.gift, fr: m.fr || '', fval: m.fval || 0, fpct: m.fpct || 0, xn: Math.max(0, selCount(m) - m.free), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
@@ -298,7 +298,7 @@ const T = {
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
     const m = { id: rid(10), no: nextNo(ix, date), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days, total: Math.max(0, parseInt(b.total, 10) || 0),
-      nopod: nopodOf(b.nopod), foto: oneP(b.foto), vid: oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
+      nopod: nopodOf(b.nopod), foto: oneP(b.foto), vid: oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), fr: ['soutez', 'dar'].includes(b.fr) ? b.fr : '', fval: Math.max(0, parseInt(b.fval, 10) || 0), fpct: Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
   },
@@ -320,6 +320,7 @@ const T = {
     if (b.no !== undefined && b.no !== m.no) { const v = str(b.no, 12).toUpperCase(); if (!/^AVM\d{5}$/.test(v)) return { ok: false, error: 'no' };
       if ((await loadIndex(c)).g.some((x) => x.no === v && x.id !== m.id)) return { ok: false, error: 'no-taken' }; m.no = v; }
     if (b.gift !== undefined) m.gift = !!b.gift;
+    if (b.fr !== undefined) { m.fr = ['soutez', 'dar'].includes(b.fr) ? b.fr : ''; m.fval = m.fr ? Math.max(0, parseInt(b.fval, 10) || 0) : 0; m.fpct = m.fr ? Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)) : 0; }
     if (b.foto !== undefined) m.foto = oneP(b.foto);
     if (b.vid !== undefined) m.vid = oneP(b.vid);
     if (b.video !== undefined) m.video = Math.max(0, Math.min(10_000_000, parseInt(b.video, 10) || 0));
