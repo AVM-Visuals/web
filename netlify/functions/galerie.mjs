@@ -67,6 +67,7 @@ const oneP = (v) => nopodOf(Array.isArray(v) ? v : [v]).filter((k) => k !== 'ada
 const nextNo = (ix, date) => { const pre = 'AVM' + String(date || new Date().toISOString()).slice(2, 4);
   const max = ix.g.reduce((a, x) => (x.no && x.no.startsWith(pre) ? Math.max(a, parseInt(x.no.slice(5), 10) || 0) : a), 0);
   return pre + String(max + 1).padStart(3, '0'); };
+const todayStr = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
@@ -298,7 +299,7 @@ const T = {
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
     const m = { id: rid(10), no: nextNo(ix, date), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days, total: Math.max(0, parseInt(b.total, 10) || 0),
-      nopod: nopodOf(b.nopod), foto: oneP(b.foto), vid: oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), fr: ['soutez', 'dar'].includes(b.fr) ? b.fr : '', fval: Math.max(0, parseInt(b.fval, 10) || 0), fpct: Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
+      nopod: nopodOf(b.nopod), foto: date > todayStr() ? [] : oneP(b.foto), vid: date > todayStr() ? [] : oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), fr: ['soutez', 'dar'].includes(b.fr) ? b.fr : '', fval: Math.max(0, parseInt(b.fval, 10) || 0), fpct: Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
   },
@@ -323,6 +324,7 @@ const T = {
     if (b.fr !== undefined) { m.fr = ['soutez', 'dar'].includes(b.fr) ? b.fr : ''; m.fval = m.fr ? Math.max(0, parseInt(b.fval, 10) || 0) : 0; m.fpct = m.fr ? Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)) : 0; }
     if (b.foto !== undefined) m.foto = oneP(b.foto);
     if (b.vid !== undefined) m.vid = oneP(b.vid);
+    if (m.date > todayStr()) { m.foto = []; m.vid = []; } // kdo fotil/natáčel se vyplňuje až po focení
     if (b.video !== undefined) m.video = Math.max(0, Math.min(10_000_000, parseInt(b.video, 10) || 0));
     if (b.deadline !== undefined) { const d = String(b.deadline); if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return { ok: false, error: 'date' }; m.deadline = d; m.dl5 = m.dl0 = false; }
     if (b.date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) m.date = String(b.date);

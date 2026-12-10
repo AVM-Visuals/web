@@ -480,7 +480,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="row4"><label>Fotek v ceně<input name="free" type="number" value="10" min="0"></label><label>Každá další (Kč)<input name="price" type="number" value="170" min="0"></label><label>Cena focení (Kč)<input name="total" type="number" min="0" step="100"></label><label>Přístup pro klienta (dní)<input name="days" type="number" value="30" min="1"></label></div>
       <label class="gck"><input type="checkbox" name="gift"> 🎁 Na dárkový poukaz</label>
       <div class="frw"><div class="frc" id="nFr"><label><input type="radio" name="fr" value="" checked> Placené</label><label><input type="radio" name="fr" value="soutez"> 🏆 Soutěž</label><label><input type="radio" name="fr" value="dar"> 💝 Dar</label></div><div class="frx" id="nFrX" hidden><label>Hodnota focení (Kč)<input name="fval" type="number" min="0" step="100"></label><label>Sleva<select name="fpct"><option value="100">100 % – zdarma</option><option value="75">75 %</option><option value="50">50 %</option><option value="25">25 %</option></select></label></div></div>
-      <div class="podw pbox"><div class="prow"><span class="pl">📷 Fotil</span><div class="pods" id="nFoto"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="prow"><span class="pl">🎥 Natáčel</span><div class="pods" id="nVid"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div><label class="vpr" id="nVidP">Cena videa (Kč)<input name="video" type="number" min="0" step="100"></label></div><div class="prow"><span class="pl">Platí společník – bez podílu</span><div class="pods" id="nPods"><label><input type="checkbox" value="adam"> Adam</label><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="podh" id="nPodsH"></div></div>
+      <div class="podw pbox"><div class="podh" id="nFotoH" hidden style="margin:0 0 8px">Kdo fotil a natáčel se vyplní až po focení.</div><div class="prow"><span class="pl">📷 Fotil</span><div class="pods" id="nFoto"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="prow"><span class="pl">🎥 Natáčel</span><div class="pods" id="nVid"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div><label class="vpr" id="nVidP">Cena videa (Kč)<input name="video" type="number" min="0" step="100"></label></div><div class="prow"><span class="pl">Platí společník – bez podílu</span><div class="pods" id="nPods"><label><input type="checkbox" value="adam"> Adam</label><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="podh" id="nPodsH"></div></div>
       <div class="drop" id="ndrop"><b>Nahrát fotky z focení</b> – přetáhněte je sem nebo klikněte<small>Vodoznak s logem AVM Visuals a zmenšení pro prohlížení se vytvoří automaticky. Originály zůstanou u Vás.</small><input type="file" id="nin" multiple accept="image/jpeg,image/png,image/webp" hidden></div>
       <div class="fold"><button class="b2" type="button" id="nFold">Vybrat celou složku</button><input type="file" id="nfin" webkitdirectory multiple hidden></div>
       <div class="msg" id="nmsg"></div>
@@ -524,7 +524,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <label>Odevzdat hotové do<input name="deadline" type="date"></label>
     <label class="gck"><input type="checkbox" name="gift"> 🎁 Na dárkový poukaz</label>
       <div class="frw"><div class="frc" id="eFr"><label><input type="radio" name="fr" value="" checked> Placené</label><label><input type="radio" name="fr" value="soutez"> 🏆 Soutěž</label><label><input type="radio" name="fr" value="dar"> 💝 Dar</label></div><div class="frx" id="eFrX" hidden><label>Hodnota focení (Kč)<input name="fval" type="number" min="0" step="100"></label><label>Sleva<select name="fpct"><option value="100">100 % – zdarma</option><option value="75">75 %</option><option value="50">50 %</option><option value="25">25 %</option></select></label></div></div>
-      <div class="podw pbox"><div class="prow"><span class="pl">📷 Fotil</span><div class="pods" id="eFoto"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="prow"><span class="pl">🎥 Natáčel</span><div class="pods" id="eVid"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div><label class="vpr" id="eVidP">Cena videa (Kč)<input name="video" type="number" min="0" step="100"></label></div><div class="prow"><span class="pl">Platí společník – bez podílu</span><div class="pods" id="ePods"><label><input type="checkbox" value="adam"> Adam</label><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="podh" id="ePodsH"></div></div>
+      <div class="podw pbox"><div class="podh" id="eFotoH" hidden style="margin:0 0 8px">Kdo fotil a natáčel se vyplní až po focení.</div><div class="prow"><span class="pl">📷 Fotil</span><div class="pods" id="eFoto"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="prow"><span class="pl">🎥 Natáčel</span><div class="pods" id="eVid"><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div><label class="vpr" id="eVidP">Cena videa (Kč)<input name="video" type="number" min="0" step="100"></label></div><div class="prow"><span class="pl">Platí společník – bez podílu</span><div class="pods" id="ePods"><label><input type="checkbox" value="adam"> Adam</label><label><input type="checkbox" value="vasek"> Vašek</label><label><input type="checkbox" value="michal"> Michal</label></div></div><div class="podh" id="ePodsH"></div></div>
     <div class="msg" id="emsg"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="b2" type="button" id="efN">Zrušit</button><button class="b1" type="submit">Uložit změny</button></div>
   </form>
@@ -615,6 +615,8 @@ function podGet(id){return [].slice.call($(id).querySelectorAll('input:checked')
 function podSet(id,v){[].forEach.call($(id).querySelectorAll('input'),function(i){i.checked=(v||[]).indexOf(i.value)>=0})}
 // rozdělení: Adam (investor) má vždy svou třetinu z focení i z videa (pokud není "bez podílu");
 // zbytek za focení má ten, kdo fotil, zbytek za video ten, kdo natáčel
+function today(){var t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function future(g){return (g.date||'')>today()}
 function arr(v){return Array.isArray(v)?v:(v?[v]:[])}
 function split(g){var np=g.nopod||[],n=np.length,ad=np.indexOf('adam')<0,P={},tot=g.total||0,F=arr(g.foto),V=arr(g.vid),vd=V.length?(g.video||0):0;
   function add(k,v){if(k&&v)P[k]=(P[k]||0)+v}
@@ -630,9 +632,11 @@ function podTxt(g,det){var np=g.nopod||[],L2=podLines(g),h;
   h=L2.length?'Rozdělení: '+L2.map(function(x){return '<b>'+x.t+'</b> '+fmt(x.v)}).join(' · '):'Zadejte cenu focení – rozdělení se spočítá samo.';
   return h+(np.length?'<br>Bez podílu: '+np.map(function(k){return PN[k]}).join(' a ')+'.':'')}
 function nm(v){return arr(v).map(function(k){return PN[k]}).join(' + ')}
-function podChip(g){var np=g.nopod||[],h='';if(arr(g.foto).length)h+='<span class="chip">📷 <b>'+nm(g.foto)+'</b></span>';if(arr(g.vid).length)h+='<span class="chip">🎥 <b>'+nm(g.vid)+'</b></span>';
+function podChip(g){var np=g.nopod||[],h='';if(future(g))return '<span class="chip">📷 kdo fotí – doplní se po focení</span>';if(arr(g.foto).length)h+='<span class="chip">📷 <b>'+nm(g.foto)+'</b></span>';if(arr(g.vid).length)h+='<span class="chip">🎥 <b>'+nm(g.vid)+'</b></span>';
   return h}
 // x = 'n' (nová galerie) nebo 'e' (úprava); zaškrtnutí "bez podílu" sníží cenu focení o třetinu
+function fotoLock(x,form){var f=form(),fut=(f.date.value||'')>today();['Foto','Vid'].forEach(function(k){[].forEach.call($(x+k).querySelectorAll('input'),function(i){if(fut)i.checked=false;i.disabled=fut});$(x+k).style.opacity=fut?.45:1});
+  var h=$(x+'FotoH');if(h)h.hidden=!fut}
 function podWire(x,form){var box=$(x+'Pods'),prev=0,tf=function(){return form().total};
   function cur(){var f=form();return {nopod:podGet(x+'Pods'),foto:podGet(x+'Foto'),vid:podGet(x+'Vid'),video:parseInt(f.video.value,10)||0,total:parseInt(f.total.value,10)||0}}
   function hint(){$(x+'VidP').hidden=!podGet(x+'Vid').length;$(x+'PodsH').innerHTML=podTxt(cur())}
@@ -674,7 +678,7 @@ function det(id){history.replaceState(null,'',location.pathname+'#g='+id);return
 function tile(src,n,note,rm){return '<div class="ph"><img src="'+esc(src)+'" alt="" loading="lazy">'+(note?'<div class="nt"><b>Poznámka:</b> '+esc(note)+'</div>':'')+'<div class="num">'+esc(base(n))+'</div>'+(rm?'<button class="rm" data-rm="'+rm+'" data-n="'+esc(n)+'" title="Odebrat">×</button>':'')+'</div>'}
 function show(g){G=g;payCons(g);setTimeout(function(){backfill(g)},1500);var byN={};g.photos.forEach(function(p){byN[p.n]=p});
   $('dKind').textContent=g.kind;$('dName').textContent=g.name;$('dUser').textContent=g.user;$('dPass').textContent=g.pass;$('dMail').textContent=g.mail||'–';
-  $('dTot').value=g.total||'';$('dPod').innerHTML=podTxt(g,true);$('dWho').innerHTML='📷 '+(nm(g.foto)||'–')+'<br>'+(arr(g.vid).length?'🎥 '+nm(g.vid)+(g.video?' · <span style="white-space:nowrap">'+fmt(g.video)+'</span>':''):'🎥 bez videa');$('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dDate').textContent=ddate(g.date);$('dDl').value=g.deadline||'';var noDl=!g.deadline&&g.st<2;$('dDl').hidden=noDl;$('dDlT').textContent=noDl?'14 dní od výběru':'';var dn=!noDl&&g.deadline&&!(g.st===3||phOf(g)>=PL)&&daysTo(g.deadline)<=7;$('dDlW').innerHTML=dn?dueTag(g.deadline,false):'';
+  $('dTot').value=g.total||'';$('dPod').innerHTML=podTxt(g,true);$('dWho').innerHTML=future(g)?'Doplní se po focení':'📷 '+(nm(g.foto)||'–')+'<br>'+(arr(g.vid).length?'🎥 '+nm(g.vid)+(g.video?' · <span style="white-space:nowrap">'+fmt(g.video)+'</span>':''):'🎥 bez videa');$('dPrice').textContent=g.free+' '+fotek(g.free)+' / '+fmt(g.price);$('dDate').textContent=ddate(g.date);$('dDl').value=g.deadline||'';var noDl=!g.deadline&&g.st<2;$('dDl').hidden=noDl;$('dDlT').textContent=noDl?'14 dní od výběru':'';var dn=!noDl&&g.deadline&&!(g.st===3||phOf(g)>=PL)&&daysTo(g.deadline)<=7;$('dDlW').innerHTML=dn?dueTag(g.deadline,false):'';
   $('dExp').textContent=g.shared&&g.expires?dstr(g.expires)+(g.expires<Date.now()?' (ukončen)':''):'po odeslání '+g.days+' dní';
   $('aPrev').hidden=g.purged||!g.n;$('aTest').hidden=g.purged||!g.n;$('aSend').hidden=g.shared||g.purged;$('aSend').disabled=!g.n;$('aCred').hidden=!g.shared||g.purged;$('aExt').hidden=!g.shared||g.purged;$('aDel').hidden=g.purged||!g.n;
   $('dSize').textContent=g.purged?'Náhledy jsou smazané, evidence zůstává.':(USE&&USE.per[g.id]?'Galerie zabírá '+mb(USE.per[g.id])+'.':'');
@@ -777,7 +781,7 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612092200';
+var BUILD='b202612092230';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
@@ -819,7 +823,7 @@ function slug(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 function autoUser(){if(userEdited)return;var f=$('nf'),n=slug(f.name.value),d=f.date.value.split('-');
   f.user.value=n?(n+(d.length===3?'_'+d[2]+d[1]+d[0]:'')):''}
 $('nf').name.oninput=autoUser;$('nf').date.onchange=autoUser;
-$('newBtn').onclick=function(){LINKCAL=null;$('nf').reset();NF=[];userEdited=false;var t=new Date();$('nf').date.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');$('nPods').reset();$('nFr').sync();go('vNew')};
+$('newBtn').onclick=function(){LINKCAL=null;$('nf').reset();NF=[];userEdited=false;var t=new Date();$('nf').date.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');$('ndrop').querySelector('b').textContent='Nahrát fotky z focení';$('nf').pass.value=pw();$('nmsg').classList.remove('on');$('nPods').reset();$('nFr').sync();fotoLock('n',function(){return $('nf')});go('vNew')};
 $('gen').onclick=function(){$('nf').pass.value=pw()};
 $('nf').user.oninput=function(){userEdited=true;var v=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_').replace(/[^a-z0-9._-]/g,'');if(v!==this.value)this.value=v};
 $('nf').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('nmsg'),em=f.mail.value.trim(),sb=f.querySelector('[type=submit]');
@@ -841,12 +845,12 @@ function frWire(x,form){var box=$(x+'Fr');function upd(set){var f=form(),v=f.que
   box.onchange=function(){upd(true)};var f=form();f.fval.addEventListener('input',function(){upd(true)});f.fpct.addEventListener('change',function(){upd(true)});box.sync=function(){upd(false)};upd(false)}
 frWire('n',function(){return $('nf')});
 function edOpen(){var g=G,f=$('ef');if(!g)return;f.name.value=g.name||'';f.no.value=g.no||'';f.date.value=g.date||'';f.mail.value=g.mail||'';f.kind.value=g.kind||'';f.user.value=g.user||'';f.pass.value=g.pass||'';
-  f.free.value=g.free;f.price.value=g.price;f.total.value=g.total||'';f.days.value=g.days||30;f.deadline.value=g.deadline||'';podSet('ePods',g.nopod);f.gift.checked=!!g.gift;f.querySelector('[name=fr][value="'+(g.fr||'')+'"]').checked=true;f.fval.value=g.fval||'';f.fpct.value=String(g.fpct||100);$('eFr').sync();podSet('eFoto',arr(g.foto));podSet('eVid',arr(g.vid));f.video.value=g.video||'';$('ePods').reset();
+  f.free.value=g.free;f.price.value=g.price;f.total.value=g.total||'';f.days.value=g.days||30;f.deadline.value=g.deadline||'';podSet('ePods',g.nopod);f.gift.checked=!!g.gift;f.querySelector('[name=fr][value="'+(g.fr||'')+'"]').checked=true;f.fval.value=g.fval||'';f.fpct.value=String(g.fpct||100);$('eFr').sync();fotoLock('e',function(){return $('ef')});podSet('eFoto',arr(g.foto));podSet('eVid',arr(g.vid));f.video.value=g.video||'';$('ePods').reset();
   $('efUH').hidden=!g.shared;$('emsg').classList.remove('on');$('em').classList.add('on');setTimeout(function(){f.name.focus()},50)}
 function edClose(){$('em').classList.remove('on')}
 $('aEdit').onclick=edOpen;$('efN').onclick=edClose;$('em').onclick=function(e){if(e.target===this)edClose()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('em').classList.contains('on'))edClose()});
-podWire('e',function(){return $('ef')});frWire('e',function(){return $('ef')});
+podWire('e',function(){return $('ef')});$('ef').date.addEventListener('input',function(){fotoLock('e',function(){return $('ef')})});$('nf').date.addEventListener('input',function(){fotoLock('n',function(){return $('nf')})});frWire('e',function(){return $('ef')});
 $('ef').onsubmit=function(e){e.preventDefault();var f=e.target,m=$('emsg'),em=f.mail.value.trim(),sb=f.querySelector('[type=submit]');
   function bad(t){m.textContent=t;m.classList.add('on')}
   if(!f.name.value.trim())return bad('Vyplňte prosím jméno klienta.');
@@ -949,7 +953,7 @@ $('kf').onsubmit=function(e){e.preventDefault();var f=$('kf'),m=$('kmsg');
 $('kDel').onclick=function(){if(!CX||!okOr('Smazat „'+CX.name+'“ ('+ddate(CX.date)+')?'+(CAPL&&CAPL.on?' Smaže se i ze sdíleného Apple kalendáře.':'')+'\n\nPokud se akce jen nekoná, můžete místo smazání zvolit stav „Zrušené“.',arguments.callee,this,arguments))return;
   api('t_cal_del',{id:CX.id}).then(function(r){if(!r.ok)return;CE=r.e;$('km').classList.remove('on');calDraw();if(L.length)rows();toast('Smazáno.')}).catch(err)};
 $('kOpen').onclick=function(){$('km').classList.remove('on');det(CX.gal)};
-$('kGal').onclick=function(){var x=CX;$('km').classList.remove('on');$('newBtn').onclick();LINKCAL=x.id;var f=$('nf');f.name.value=x.name;f.date.value=x.date;f.mail.value=x.mail||'';if(x.price)f.total.value=x.price;if(x.kind)f.kind.value=x.kind;autoUser();$('nPods').reset()};
+$('kGal').onclick=function(){var x=CX;$('km').classList.remove('on');$('newBtn').onclick();LINKCAL=x.id;var f=$('nf');f.name.value=x.name;f.date.value=x.date;f.mail.value=x.mail||'';if(x.price)f.total.value=x.price;if(x.kind)f.kind.value=x.kind;autoUser();$('nPods').reset();fotoLock('n',function(){return $('nf')})};
 /* ---- přihlášení ---- */
 var lf=$('lf'),lm=$('lmsg');
 function mailOf(){var v=lf.mail.value.trim().toLowerCase().replace(/\s+/g,'');return !v?'':v.indexOf('@')>=0?v:v+'@avm-visuals.cz'}
