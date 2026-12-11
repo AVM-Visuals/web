@@ -64,6 +64,8 @@ const PARTNERS = ['adam', 'vasek', 'michal'];
 const nopodOf = (v) => (Array.isArray(v) ? PARTNERS.filter((k) => v.includes(k)) : []);
 const oneP = (v) => nopodOf(Array.isArray(v) ? v : [v]).filter((k) => k !== 'adam'); // Adam je investor – nefotí ani nenatáčí
 // číslo zakázky AVM + rok focení (2 číslice) + pořadí v roce, např. AVM26001
+const EMRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ccOf = (v, main) => [...new Set((Array.isArray(v) ? v : String(v || '').split(/[\s,;]+/)).map((x) => String(x).trim().toLowerCase()).filter((x) => EMRE.test(x) && x !== (main || '').toLowerCase()))].slice(0, 8);
 const nextNo = (ix, date) => { const pre = 'AVM' + String(date || new Date().toISOString()).slice(2, 4);
   const max = ix.g.reduce((a, x) => (x.no && x.no.startsWith(pre) ? Math.max(a, parseInt(x.no.slice(5), 10) || 0) : a), 0);
   return pre + String(max + 1).padStart(3, '0'); };
@@ -299,7 +301,7 @@ const T = {
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
     const m = { id: rid(10), no: nextNo(ix, date), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days, total: Math.max(0, parseInt(b.total, 10) || 0),
-      nopod: nopodOf(b.nopod), foto: date > todayStr() ? [] : oneP(b.foto), vid: date > todayStr() ? [] : oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), fr: ['soutez', 'dar'].includes(b.fr) ? b.fr : '', fval: Math.max(0, parseInt(b.fval, 10) || 0), fpct: Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
+      nopod: nopodOf(b.nopod), foto: date > todayStr() ? [] : oneP(b.foto), vid: date > todayStr() ? [] : oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), cc: ccOf(b.cc, mail), fr: ['soutez', 'dar'].includes(b.fr) ? b.fr : '', fval: Math.max(0, parseInt(b.fval, 10) || 0), fpct: Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
   },
@@ -318,6 +320,7 @@ const T = {
     if (b.days !== undefined) m.days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30));
     if (b.nopod !== undefined) m.nopod = nopodOf(b.nopod);
     if (b.note !== undefined) m.note = str(b.note, 1000);
+    if (b.cc !== undefined) m.cc = ccOf(b.cc, m.mail);
     if (b.no !== undefined && b.no !== m.no) { const v = str(b.no, 12).toUpperCase(); if (!/^AVM\d{5}$/.test(v)) return { ok: false, error: 'no' };
       if ((await loadIndex(c)).g.some((x) => x.no === v && x.id !== m.id)) return { ok: false, error: 'no-taken' }; m.no = v; }
     if (b.gift !== undefined) m.gift = !!b.gift;
