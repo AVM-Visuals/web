@@ -703,8 +703,8 @@ function show(g){G=g;payCons(g);setTimeout(function(){backfill(g)},1500);var byN
   $('delAll').hidden=!g.n||g.st>=2||g.purged;$('multi').hidden=$('delAll').hidden;MS={};msUpd();$('allHint').hidden=!g.n||g.shared;$('aKill').hidden=!!g.shared;
   $('aFold').parentNode.hidden=$('adrop').hidden;
 }
-var ai=0,AL=null;function alen(){return AL?AL.length:G.photos.length}
-function albShow(){var p=AL?G.photos.filter(function(q){return q.n===AL[ai]})[0]:G.photos[ai];if(!p)return closeAlb();$('albI').src=p.p;var nt=AL&&G.notes&&G.notes[p.n];$('albN').textContent=(AL?'♡ ':'')+base(p.n)+' · '+(ai+1)+' / '+alen()+(nt?' · „'+nt+'“':'');$('albDel').hidden=G.st>=2||!!AL}
+var ai=0,AL=null,AF=null;function alen(){return AF?AF.length:AL?AL.length:G.photos.length}
+function albShow(){if(AF){var f=AF[ai];if(!f)return closeAlb();$('albI').src=f.v;$('albN').textContent='✓ '+base(f.n)+' · '+(ai+1)+' / '+AF.length+' · hotová fotka';$('albDel').hidden=true;return}var p=AL?G.photos.filter(function(q){return q.n===AL[ai]})[0]:G.photos[ai];if(!p)return closeAlb();$('albI').src=p.p;var nt=AL&&G.notes&&G.notes[p.n];$('albN').textContent=(AL?'♡ ':'')+base(p.n)+' · '+(ai+1)+' / '+alen()+(nt?' · „'+nt+'“':'');$('albDel').hidden=G.st>=2||!!AL}
 // doplnění malých náhledů k hotovým fotkám nahraným dřív (jednorázově, na pozadí)
 var FTB={};function ftFill(g){var miss=(g.finals||[]).filter(function(f){return f.v&&!f.t&&!/\.(arw|cr2|cr3|nef|nrw|raf|orf|rw2|dng|pef|srw|x3f|3fr|iiq)$/i.test(f.n)});if(!miss.length||FTB[g.id])return;FTB[g.id]=1;var id=g.id,i=0,okN=[];
   function next(){if(i>=miss.length||!G||G.id!==id)return fin();var f=miss[i++];
@@ -712,8 +712,8 @@ var FTB={};function ftFill(g){var miss=(g.finals||[]).filter(function(f){return 
       return api('t_upload',{id:id,kind:'ft',files:[f.n]}).then(function(r){if(!r.ok||!r.urls[0])throw 0;return put(r.urls[0].ft,t)}).then(function(){okN.push(f.n);var im=[].filter.call($('finGrid').querySelectorAll('.ph'),function(e){return e.querySelector('.rm')&&e.querySelector('.rm').dataset.n===f.n})[0];if(im)im.querySelector('img').src=URL.createObjectURL(t)})})}).catch(function(){}).then(next)}
   function fin(){if(okN.length)api('t_add',{id:id,kind:'ft',files:okN})}
   next();next()}
-$('finGrid').addEventListener('click',function(e){if(e.target.closest('.rm'))return;var t=e.target.closest('.ph');if(!t)return;var n=t.querySelector('.rm')&&t.querySelector('.rm').dataset.n,f=(G.finals||[]).filter(function(x){return x.n===n})[0];if(f&&f.v)window.open(f.v,'_blank','noopener')});
-function closeAlb(){AL=null;$('alb').classList.remove('on');document.body.style.overflow=''}
+$('finGrid').addEventListener('click',function(e){if(e.target.closest('.rm'))return;var t=e.target.closest('.ph');if(!t)return;var n=t.querySelector('.rm')&&t.querySelector('.rm').dataset.n,f=(G.finals||[]).filter(function(x){return x.n===n})[0];if(!f||!f.v)return;AF=(G.finals||[]).filter(function(x){return x.v&&!/\.(arw|cr2|cr3|nef|nrw|raf|orf|rw2|dng|pef|srw|x3f|3fr|iiq)$/i.test(x.n)});ai=Math.max(0,AF.indexOf(f));AL=null;$('alb').classList.add('on');document.body.style.overflow='hidden';albShow()});
+function closeAlb(){AL=null;AF=null;$('alb').classList.remove('on');document.body.style.overflow=''}
 $('allGrid').addEventListener('click',function(e){if(e.target.closest('.rm'))return;var t=e.target.closest('.ph');if(!t||G.purged)return;if(MON){var nn=t.querySelector('.rm');if(nn){var k=nn.dataset.n;MS[k]=!MS[k];if(!MS[k])delete MS[k];t.classList.toggle('pk',!!MS[k]);msUpd()}return}AL=null;ai=[].indexOf.call($('allGrid').children,t);$('alb').classList.add('on');document.body.style.overflow='hidden';albShow()});
 $('albX').onclick=closeAlb;$('albP').onclick=function(){ai=(ai-1+alen())%alen();albShow()};$('albN2').onclick=function(){ai=(ai+1)%alen();albShow()};
 // náhled vybraných fotek (výběr klienta / žádost o doplnění) – listuje se jen mezi nimi
@@ -793,7 +793,7 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612111045';
+var BUILD='b202612111100';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});

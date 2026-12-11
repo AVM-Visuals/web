@@ -114,14 +114,14 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .sum div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .sum div:last-child{border:0;font-weight:600}
 .sum div:last-child span:last-child{color:var(--gold)}
-.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.dtop{margin:6px 0 18px}.b1s{background:#16130f!important;color:#fff!important}
 .b1{border:0;border-radius:999px;background:var(--gold);color:#fff;font-weight:600;padding:13px 24px}
 .b2{border:1px solid var(--line);border-radius:999px;background:none;color:var(--text2);font-weight:500;padding:12px 22px}
 .b2:hover{border-color:var(--gold);color:var(--gold)}
 .screen{display:none;max-width:1100px;margin:0 auto;padding:36px clamp(14px,4vw,56px) 70px}
 .screen .card{width:100%;max-width:1100px;margin:0 auto}
 .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:22px 0 24px}
-.dl .ph{cursor:default;margin:0;aspect-ratio:3/4}
+.dl .ph{cursor:default;margin:0;aspect-ratio:3/4;position:relative;border-radius:10px;overflow:hidden;background:#e4dccf}.dl .ph img{width:100%;height:100%;object-fit:cover}
 .dl .ph img{width:100%;height:100%;object-fit:cover}
 .dl .ph .num{left:6px;bottom:6px}
 .dl .get{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold2);color:#16130f;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s}
@@ -272,9 +272,11 @@ body.lbo{position:fixed;left:0;right:0;overflow:hidden}
 <section class="screen" id="done"><div class="card">
   <div class="kicker">Hotovo</div><h2>Vaše upravené fotky</h2><i class="rule"></i>
   <p id="dTxt"></p>
+  <div class="btns dtop"><button class="b1" id="zip">⬇ Stáhnout vše (ZIP)</button><button class="b1 b1s" id="sav" hidden>📱 Uložit vše do galerie telefonu</button></div>
+  <p class="dlh" id="savH" hidden></p>
   <div class="dl" id="dl"></div>
-  <p class="dlh">Jednotlivou fotku stáhnete zlatým tlačítkem se šipkou, všechny najednou tlačítkem níže.</p>
-  <div class="btns"><button class="b1" id="zip">⬇ Stáhnout vše (ZIP)</button><button class="b2" id="back2">Zpět do galerie</button></div>
+  <p class="dlh">Jednotlivou fotku stáhnete zlatým tlačítkem se šipkou.</p>
+  <div class="btns"><button class="b2" id="back2">Zpět do galerie</button></div>
 </div></section>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">
@@ -472,9 +474,21 @@ function show(v){$('pick').style.display=v==='pick'?'':'none';['thanks','done'].
   var n=cnt(),extra=Math.max(0,n-FREE);
   if(v==='thanks')$('tTxt').innerHTML='Vybrali jste <b>'+n+'</b> '+fotek(n)+(extra?', doplatek za fotky navíc je <b>'+fmt(extra*PRICE)+'</b>. Platební údaje Vám pošleme e-mailem.':(PRICE?'. Vše je v ceně focení.':'.'));
   if(v==='done'){var F=G.finals||[];$('dTxt').textContent=F.length+' '+fotek(F.length)+' v plném rozlišení, bez vodoznaku. Stáhněte si je prosím do '+dstr(G.expires)+', poté galerii smažeme.';
-    var dl=$('dl');dl.innerHTML='';F.forEach(function(f){var d=document.createElement('div');d.className='ph';d.innerHTML='<img src="'+esc(f.t||f.v)+'" alt="" loading="lazy"><div class="num">'+esc(f.n.replace(/\.[a-z0-9]+$/i,''))+'</div><a class="get" href="'+esc(f.u)+'" title="Stáhnout '+esc(f.n)+'" aria-label="Stáhnout '+esc(f.n)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg></a>';dl.appendChild(d)})}
+    $('sav').hidden=!CANSH||!F.length;if(CANSH){SV={i:0,f:null,busy:false};$('sav').disabled=false;savLbl()}var dl=$('dl');dl.innerHTML='';F.forEach(function(f){var d=document.createElement('div');d.className='ph';d.innerHTML='<img src="'+esc(f.t||f.v)+'" alt="" loading="lazy"><div class="num">'+esc(f.n.replace(/\.[a-z0-9]+$/i,''))+'</div><a class="get" href="'+esc(f.u)+'" title="Stáhnout '+esc(f.n)+'" aria-label="Stáhnout '+esc(f.n)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg></a>';dl.appendChild(d)})}
 }
 $('back1').onclick=$('back2').onclick=function(){show('pick');refresh()};
+// uložení do galerie telefonu přes systémové sdílení (iPhone: „Uložit obrázky“); po dávkách, protože sdílení musí začít klepnutím
+var CANSH=false;try{CANSH=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.jpg',{type:'image/jpeg'})]}))}catch(e){}
+var SV={i:0,f:null,busy:false},SVB=10;
+function savLbl(){var F=G.finals||[],b=$('sav');if(SV.i>=F.length){b.textContent='✓ Všechny fotky uložené';b.disabled=true;$('savH').hidden=true;return}
+  if(SV.f){var a=SV.i+1,z=SV.i+SV.f.length;b.textContent='📱 Uložit '+(F.length>SVB?'fotky '+a+'–'+z:'vše ('+F.length+')')+' do galerie';$('savH').hidden=false;$('savH').textContent='V nabídce, která se otevře, zvolte „Uložit obrázky“.'+(F.length>SVB?' Fotky se ukládají po '+SVB+'.':'')}
+  else b.textContent=SV.i?'📱 Připravit další fotky ('+(SV.i+1)+'–'+Math.min(F.length,SV.i+SVB)+')':'📱 Uložit vše do galerie telefonu'}
+$('sav').onclick=function(){var F=G.finals||[],b=this;if(SV.busy)return;
+  if(SV.f){var files=SV.f;navigator.share({files:files}).then(function(){SV.i+=files.length;SV.f=null;savLbl()}).catch(function(e){if(e&&e.name==='NotAllowedError'){SV.f=null;toast('Klepněte prosím na tlačítko ještě jednou.')}savLbl()});return}
+  var part=F.slice(SV.i,SV.i+SVB),done=0;SV.busy=true;b.disabled=true;b.textContent='Připravuji 0 / '+part.length+'…';
+  Promise.all(part.map(function(f){return fetch(f.v).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){done++;b.textContent='Připravuji '+done+' / '+part.length+'…';return new File([bl],f.n,{type:bl.type&&bl.type!=='application/octet-stream'?bl.type:'image/jpeg'})})}))
+    .then(function(files){SV.busy=false;b.disabled=false;if(!navigator.canShare({files:files})){toast('Tento telefon neumí fotky uložit najednou. Použijte prosím Stáhnout vše (ZIP) nebo stahujte jednotlivě.');savLbl();return}SV.f=files;savLbl()})
+    .catch(function(){SV.busy=false;b.disabled=false;savLbl();toast('Fotky se nepodařilo připravit. Zkontrolujte připojení a zkuste to znovu.')})};
 $('zip').onclick=function(){var F=G.finals||[],b=$('zip');if(!F.length)return;b.disabled=true;var t0=b.textContent;
   window.avmZip(F.map(function(f){return{name:f.n,url:f.v}}),function(i,n){b.textContent='Připravuji '+i+' / '+n+'…'}).then(function(blob){
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(G.name||'fotky').replace(/[^\wÀ-ž -]+/g,'').trim()+' – AVM Atelier.zip';document.body.appendChild(a);a.click();
