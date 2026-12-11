@@ -98,7 +98,7 @@ function teamView(c, m) {
     photos: m.purged ? m.photos.map((p) => ({ n: p.n })) : m.photos.map((p) => ({ n: p.n, w: p.w || 0, h: p.h || 0, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
     selList: keys(m.sel), notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
     reqState: m.reqState || null, sentAt: m.sentAt || null, done: !!m.done,
-    finals: (m.finals || []).map((n) => (m.finalsPurged ? { n } : { n, u: url(c, m, 'f', n, 4 * 3600, true) })),
+    finals: (m.finals || []).map((n) => (m.finalsPurged ? { n } : { n, u: url(c, m, 'f', n, 4 * 3600, true), v: url(c, m, 'f', n, 4 * 3600), t: (m.fth || []).includes(n) ? url(c, m, 'ft', n, 4 * 3600) : '' })),
     invoices: (m.invoices || []).map((x) => ({ ...x, u: url(c, m, 'i', x.n, 3600, true), v: url(c, m, 'i', x.n, 3600) })),
   };
 }
@@ -110,7 +110,7 @@ function clientView(c, m) {
     date: m.date || '', sel: m.sel || {}, notes: m.notes || {}, sent, req: m.reqState === 'pending' ? m.req : (m.draftReq || {}),
     reqState: m.reqState || null, done: !!m.done,
     delivered: !!m.deliveredAt,
-    finals: m.deliveredAt && !m.finalsPurged ? (m.finals || []).map((n) => ({ n, u: url(c, m, 'f', n, 6 * 3600, true), v: url(c, m, 'f', n, 6 * 3600) })) : [],
+    finals: m.deliveredAt && !m.finalsPurged ? (m.finals || []).map((n) => ({ n, u: url(c, m, 'f', n, 6 * 3600, true), v: url(c, m, 'f', n, 6 * 3600), t: (m.fth || []).includes(n) ? url(c, m, 'ft', n, 6 * 3600) : '' })) : [],
   };
 }
 
@@ -339,7 +339,7 @@ const T = {
   async t_upload(c, b) { // předem podepsané adresy pro nahrání
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m) return { ok: false, error: 'notfound' };
-    const kinds = b.kind === 'f' ? ['f'] : b.kind === 'i' ? ['i'] : ['t', 'p'];
+    const kinds = b.kind === 'f' ? ['f', 'ft'] : b.kind === 'ft' ? ['ft'] : b.kind === 'i' ? ['i'] : ['t', 'p'];
     const files = (Array.isArray(b.files) ? b.files : []).slice(0, 50).map(fname).filter(Boolean);
     return { ok: true, urls: files.map((n) => ({ n, ...Object.fromEntries(kinds.map((k) => [k, S3.presign(c, 'PUT', `g/${m.id}/${k}/${n}`, 1800)])) })) };
   },
@@ -348,7 +348,9 @@ const T = {
     if (!m) return { ok: false, error: 'notfound' };
     const files = (Array.isArray(b.files) ? b.files : []).map(fname).filter(Boolean);
     if (b.kind === 'i') { const have = new Set((m.invoices || []).map((x) => x.n)); m.invoices = (m.invoices || []).filter((x) => !files.includes(x.n)).concat(files.map((n) => ({ n, at: Date.now(), by: who }))); }
-    else if (b.kind === 'f') { m.finals = [...new Set([...(m.finals || []), ...files])].sort((a, z) => a.localeCompare(z, 'cs', { numeric: true })); }
+    else if (b.kind === 'f') { m.finals = [...new Set([...(m.finals || []), ...files])].sort((a, z) => a.localeCompare(z, 'cs', { numeric: true }));
+      const th = (Array.isArray(b.th) ? b.th : []).map(fname).filter((n) => files.includes(n)); m.fth = [...new Set([...(m.fth || []).filter((n) => !files.includes(n) || th.includes(n)), ...th])]; }
+    else if (b.kind === 'ft') { m.fth = [...new Set([...(m.fth || []), ...files.filter((n) => (m.finals || []).includes(n))])]; }
     else {
       const have = new Set(m.photos.map((p) => p.n)), D = b.dims || {};
       files.forEach((n) => { if (!have.has(n)) m.photos.push({ n }); });
@@ -376,7 +378,7 @@ const T = {
     }
     if (!m || !n) return { ok: false, error: 'notfound' };
     if (b.kind === 'i') { m.invoices = (m.invoices || []).filter((x) => x.n !== n); await S3.del(c, `g/${m.id}/i/${n}`); }
-    else if (b.kind === 'f') { m.finals = (m.finals || []).filter((x) => x !== n); await S3.del(c, `g/${m.id}/f/${n}`); }
+    else if (b.kind === 'f') { m.finals = (m.finals || []).filter((x) => x !== n); m.fth = (m.fth || []).filter((x) => x !== n); await S3.delMany(c, [`g/${m.id}/f/${n}`, `g/${m.id}/ft/${n}`]); }
     else { m.photos = m.photos.filter((p) => p.n !== n); delete m.sel[n]; delete (m.notes || {})[n]; await S3.delMany(c, [`g/${m.id}/t/${n}`, `g/${m.id}/p/${n}`]); }
     await saveMeta(c, m);
     return { ok: true, g: teamView(c, m) };
@@ -439,7 +441,7 @@ const T = {
   async t_purge(c, b) { // uvolnit místo: smazat fotky, evidence zůstává
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
     if (!m) return { ok: false, error: 'notfound' };
-    const what = b.finals ? ['t', 'p', 'f'] : ['t', 'p'];
+    const what = b.finals ? ['t', 'p', 'f', 'ft'] : ['t', 'p'];
     const objs = (await S3.list(c, `g/${m.id}/`)).filter((o) => what.includes(o.key.split('/')[2]));
     if (objs.length) await S3.delMany(c, objs.map((o) => o.key));
     m.purged = true; m.purgedAt = Date.now(); if (b.finals) m.finalsPurged = true;
