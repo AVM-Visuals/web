@@ -71,7 +71,7 @@ const todayStr = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web, note: m.consent.note || '' } : { st: '' }, no: m.no || '', note: m.note || '', gift: !!m.gift, fr: m.fr || '', fval: m.fval || 0, fpct: m.fpct || 0, xn: Math.max(0, selCount(m) - m.free), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web, note: m.consent.note || '' } : { st: '' }, no: m.no || '', cc: m.cc || [], note: m.note || '', gift: !!m.gift, fr: m.fr || '', fval: m.fval || 0, fpct: m.fpct || 0, xn: Math.max(0, selCount(m) - m.free), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
@@ -123,11 +123,11 @@ async function notifyTeam(subject, lines, m) {
       html: lines.map((l) => `<p>${esc(l)}</p>`).join('') + `<p><a href="${link}" style="display:inline-block;background:#B78E2E;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px">Otevřít ve správě galerií</a></p>` });
   } catch (e) { console.error('mail team', e.message); }
 }
-async function mailClient(m, subject, lines, cta = true) {
-  if (!m.mail) return false;
+async function mailClient(m, subject, lines, cta = true, to = m.mail) {
+  if (!to) return false;
   const link = `${SITE()}/galerie/`;
   try {
-    await sendMail({ to: m.mail, subject, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz',
+    await sendMail({ to, subject, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz',
       text: lines.join('\n') + (cta ? `\n\n${link}` : '') + '\n\nTým AVM Atelier',
       html: lines.map((l) => `<p>${esc(l)}</p>`).join('') + (cta ? `<p><a href="${link}" style="display:inline-block;background:#B78E2E;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px">Otevřít Moje fotky</a></p>` : '') + '<p>Tým AVM Atelier</p>' });
     return true;
@@ -422,11 +422,18 @@ const T = {
     m.done = true; m.ph = 6; m.phv = 4; m.deliveredAt = Date.now(); m.reqState = m.reqState === 'pending' ? m.reqState : null; m.reminded = false;
     if ((m.expires || 0) - Date.now() < 14 * DAY) m.expires = Date.now() + 14 * DAY; // aspoň 14 dní na stažení
     await saveMeta(c, m);
-    const mailed = await mailClient(m, 'Vaše hotové fotky jsou připravené ke stažení',
-      ['Dobrý den,', `Vaše upravené fotky (${fotek(m.finals.length)}) jsou hotové. Stáhnete si je v galerii Moje fotky v plném rozlišení.`,
-        `Přihlašovací jméno: ${m.user}`, `Galerie je dostupná do ${fmtDate(m.expires)}. Stáhněte si prosím fotky do té doby.`,
-        'Pokud byste si chtěli ještě některou fotku z focení dokoupit, označte ji v galerii plusem a pošlete nám žádost.']);
-    return { ok: true, mailed, g: teamView(c, m) };
+    // příjemci: klient + případně další e-maily (rodina apod.) – ti dostanou i heslo, protože ho nemají
+    const EM = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const list = Array.isArray(b.to) ? [...new Set(b.to.map((x) => str(x, 120).toLowerCase()).filter((x) => EM.test(x)))].slice(0, 8) : (m.mail ? [m.mail] : []);
+    const cc = list.filter((x) => x !== (m.mail || '').toLowerCase());
+    m.cc = cc; await saveMeta(c, m);
+    const subj = 'Vaše hotové fotky jsou připravené ke stažení';
+    const body = (extra) => ['Dobrý den,', `${extra ? `fotky z focení ${m.name}` : 'Vaše upravené fotky'} (${fotek(m.finals.length)}) jsou hotové. Stáhnete si je v galerii Moje fotky v plném rozlišení.`,
+      `Přihlašovací jméno: ${m.user}`, ...(extra ? [`Heslo: ${m.pass}`] : []), `Galerie je dostupná do ${fmtDate(m.expires)}. Stáhněte si prosím fotky do té doby.`,
+      'Pokud byste si chtěli ještě některou fotku z focení dokoupit, označte ji v galerii plusem a pošlete nám žádost.'];
+    const sent = [];
+    for (const to of list) { if (await mailClient(m, subj, body(to !== (m.mail || '').toLowerCase()), true, to)) sent.push(to); }
+    return { ok: true, mailed: sent.length > 0, sent, g: teamView(c, m) };
   },
   async t_delete(c, b) { // smazat celou galerii – jen dokud nebyla odeslána klientovi
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));
