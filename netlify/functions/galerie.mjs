@@ -8,7 +8,7 @@
 //   g/<id>/f/<soubor>     – hotová fotka v plném rozlišení
 import * as S3 from '../lib/s3.mjs';
 import { sign, verify, hashPw, checkPw, sameStr, rid } from '../lib/auth.mjs';
-import { sendMail, esc } from '../lib/mail.mjs';
+import { sendMail, sendMails, esc } from '../lib/mail.mjs';
 import * as DAV from '../lib/caldav.mjs';
 
 // Tým – kdo se smí přihlásit do správy galerií
@@ -125,15 +125,15 @@ async function notifyTeam(subject, lines, m) {
       html: lines.map((l) => `<p>${esc(l)}</p>`).join('') + `<p><a href="${link}" style="display:inline-block;background:#B78E2E;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px">Otevřít ve správě galerií</a></p>` });
   } catch (e) { console.error('mail team', e.message); }
 }
+function clientMsg(subject, lines, cta, to) {
+  const link = `${SITE()}/galerie/`;
+  return { to, subject, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz',
+    text: lines.join('\n') + (cta ? `\n\n${link}` : '') + '\n\nTým AVM Atelier',
+    html: lines.map((l) => `<p>${esc(l)}</p>`).join('') + (cta ? `<p><a href="${link}" style="display:inline-block;background:#B78E2E;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px">Otevřít Moje fotky</a></p>` : '') + '<p>Tým AVM Atelier</p>' };
+}
 async function mailClient(m, subject, lines, cta = true, to = m.mail) {
   if (!to) return false;
-  const link = `${SITE()}/galerie/`;
-  try {
-    await sendMail({ to, subject, sender: 'AVM Atelier', replyTo: 'atelier@avm-visuals.cz',
-      text: lines.join('\n') + (cta ? `\n\n${link}` : '') + '\n\nTým AVM Atelier',
-      html: lines.map((l) => `<p>${esc(l)}</p>`).join('') + (cta ? `<p><a href="${link}" style="display:inline-block;background:#B78E2E;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px">Otevřít Moje fotky</a></p>` : '') + '<p>Tým AVM Atelier</p>' });
-    return true;
-  } catch (e) { console.error('mail client', e.message); return false; }
+  try { await sendMail(clientMsg(subject, lines, cta, to)); return true; } catch (e) { console.error('mail client', e.message); return false; }
 }
 const shootDate = (d) => (d ? d.split('-').reverse().map((x, i) => (i < 2 ? +x : x)).join('. ') : '');
 function credLines(m) {
@@ -434,9 +434,14 @@ const T = {
     const body = (extra) => ['Dobrý den,', `${extra ? `fotky z focení ${m.name}` : 'Vaše upravené fotky'} (${fotek(m.finals.length)}) jsou hotové. Stáhnete si je v galerii Moje fotky v plném rozlišení.`,
       `Přihlašovací jméno: ${m.user}`, ...(extra ? [`Heslo: ${m.pass}`] : []), `Galerie je dostupná do ${fmtDate(m.expires)}. Stáhněte si prosím fotky do té doby.`,
       'Pokud byste si chtěli ještě některou fotku z focení dokoupit, označte ji v galerii plusem a pošlete nám žádost.'];
-    const sent = [];
-    for (const to of list) { if (await mailClient(m, subj, body(to !== (m.mail || '').toLowerCase()), true, to)) sent.push(to); }
-    return { ok: true, mailed: sent.length > 0, sent, g: teamView(c, m) };
+    const msgs = list.map((to) => clientMsg(subj, body(to !== (m.mail || '').toLowerCase()), true, to));
+    let sent = [], failed = [];
+    try { if (msgs.length) await sendMails(msgs); sent = list; } // vše jedním spojením
+    catch (e) { // záloha: po jednom s pauzou
+      console.error('mail batch', e.message);
+      for (const mm of msgs) { try { await sendMail(mm); sent.push(mm.to); } catch (e2) { console.error('mail', mm.to, e2.message); failed.push(mm.to); } await new Promise((r) => setTimeout(r, 1200)); }
+    }
+    return { ok: true, mailed: sent.length > 0, sent, failed, g: teamView(c, m) };
   },
   async t_delete(c, b) { // smazat celou galerii – jen dokud nebyla odeslána klientovi
     const m = await S3.getJSON(c, metaKey(str(b.id, 40)));

@@ -2,7 +2,8 @@
 import tls from 'node:tls';
 import net from 'node:net';
 
-function smtpSend({ host, port, secure, user, pass, from, to, raw }) {
+function smtpSend({ host, port, secure, user, pass, from, to, raw, msgs }) {
+  msgs = msgs || [{ to, raw }];
   return new Promise((resolve, reject) => {
     const sock = secure ? tls.connect({ host, port, servername: host }) : net.connect({ host, port });
     sock.setEncoding('utf8'); sock.setTimeout(15000, () => { sock.destroy(); reject(new Error('timeout')); });
@@ -10,8 +11,8 @@ function smtpSend({ host, port, secure, user, pass, from, to, raw }) {
     const b64 = (x) => Buffer.from(x, 'utf8').toString('base64');
     const steps = [
       [220, () => `EHLO avm-visuals.cz`], [250, () => `AUTH LOGIN`], [334, () => b64(user)], [334, () => b64(pass)],
-      [235, () => `MAIL FROM:<${from}>`], ...to.map((a) => [250, () => `RCPT TO:<${a}>`]), [250, () => `DATA`],
-      [354, () => raw.replace(/\r?\n/g, '\r\n').replace(/^\./gm, '..') + '\r\n.'], [250, () => `QUIT`],
+      ...msgs.flatMap((mm, i) => [[i ? 250 : 235, () => `MAIL FROM:<${from}>`], ...mm.to.map((a) => [250, () => `RCPT TO:<${a}>`]), [250, () => `DATA`],
+        [354, () => mm.raw.replace(/\r?\n/g, '\r\n').replace(/^\./gm, '..') + '\r\n.']]), [250, () => `QUIT`],
     ];
     sock.on('data', (d) => {
       buf += d; let m;
@@ -34,10 +35,8 @@ const wrap64 = (s) => Buffer.from(s, 'utf8').toString('base64').replace(/.{76}/g
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // html: obsah těla (odstavce), text: prostá verze
-export async function sendMail({ to, subject, text, html, replyTo, sender = 'AVM Atelier', full = false }) {
-  const { SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_USER || !SMTP_PASS) throw new Error('smtp-not-configured');
-  if (process.env.MAIL_DRYRUN) { (globalThis.__mails ||= []).push({ to, subject, text, html }); return; }
+function build({ to, subject, text, html, replyTo, sender = 'AVM Atelier', full = false }) {
+  const { SMTP_USER } = process.env;
   const rcpt = (Array.isArray(to) ? to : [to]).map((a) => String(a).replace(/[\r\n<>]/g, '')).filter(Boolean);
   const port = Number(process.env.SMTP_PORT || 465), bnd = 'avm' + Date.now().toString(36);
   const body = full ? html : `<div style="font:15px/1.6 Arial,sans-serif;color:#1e1a17;max-width:560px">${html}<p style="margin-top:28px;font-size:12px;color:#999">AVM Atelier · Dělnická 15, Most · avm-visuals.cz</p></div>`;
@@ -51,6 +50,23 @@ export async function sendMail({ to, subject, text, html, replyTo, sender = 'AVM
     `--${bnd}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap64(body),
     `--${bnd}--`, '',
   ].join('\r\n');
-  await smtpSend({ host: process.env.SMTP_HOST || 'smtp.forpsi.com', port, secure: process.env.SMTP_SECURE !== 'false' && port !== 2525,
-    user: SMTP_USER, pass: SMTP_PASS, from: SMTP_USER, to: rcpt, raw });
+  return { to: rcpt, raw };
+}
+const smtpOpts = () => { const port = Number(process.env.SMTP_PORT || 465);
+  return { host: process.env.SMTP_HOST || 'smtp.forpsi.com', port, secure: process.env.SMTP_SECURE !== 'false' && port !== 2525, user: process.env.SMTP_USER, pass: process.env.SMTP_PASS, from: process.env.SMTP_USER }; };
+
+export async function sendMail(o) {
+  const { SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_USER || !SMTP_PASS) throw new Error('smtp-not-configured');
+  if (process.env.MAIL_DRYRUN) { (globalThis.__mails ||= []).push({ to: o.to, subject: o.subject, text: o.text, html: o.html }); return; }
+  const mm = build(o);
+  await smtpSend({ ...smtpOpts(), to: mm.to, raw: mm.raw });
+}
+
+// víc e-mailů najednou v jednom SMTP spojení (Forpsi nemá rádo rychlá opakovaná přihlášení)
+export async function sendMails(list) {
+  const { SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_USER || !SMTP_PASS) throw new Error('smtp-not-configured');
+  if (process.env.MAIL_DRYRUN) { for (const o of list) (globalThis.__mails ||= []).push({ to: o.to, subject: o.subject, text: o.text, html: o.html }); return; }
+  await smtpSend({ ...smtpOpts(), msgs: list.map(build) });
 }
