@@ -99,7 +99,7 @@ function teamView(c, m) {
   return {
     ...summary(m), mail: m.mail, pass: m.pass, free: m.free, price: m.price, days: m.days, sharedAt: m.sharedAt || null, deliveredAt: m.deliveredAt || null,
     photos: m.purged ? m.photos.map((p) => ({ n: p.n })) : m.photos.map((p) => ({ n: p.n, w: p.w || 0, h: p.h || 0, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
-    selList: keys(m.sel), by: m.by || {}, notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
+    selList: keys(m.sel), by: m.by || {}, whos: m.whos || [], notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
     reqState: m.reqState || null, sentAt: m.sentAt || null, done: !!m.done,
     finals: (m.finals || []).map((n) => (m.finalsPurged ? { n } : { n, u: url(c, m, 'f', n, 4 * 3600, true), v: url(c, m, 'f', n, 4 * 3600), t: (m.fth || []).includes(n) ? url(c, m, 'ft', n, 4 * 3600) : '' })),
     invoices: (m.invoices || []).map((x) => ({ ...x, u: url(c, m, 'i', x.n, 3600, true), v: url(c, m, 'i', x.n, 3600) })),

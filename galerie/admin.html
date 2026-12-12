@@ -678,6 +678,7 @@ function team(){api('t_team').then(function(r){if(!r.ok)return;$('tM').innerHTML
   $('tM').querySelectorAll('.tpw').forEach(function(b){b.onclick=function(){api('t_reset',{email:b.dataset.e}).then(function(){toast('Odkaz na nastavení hesla odešel na '+b.dataset.e+'.')}).catch(err)}})}).catch(err)}
 /* ---- detail ---- */
 function det(id){history.replaceState(null,'',location.pathname+'#g='+id);return api('t_get',{id:id}).then(function(r){if(!r.ok){toast('Galerie nenalezena.');return dash()}show(r.g);go('vDet')}).catch(err)}
+var PAL=['#c0392b','#1f6fb2','#2e8b57','#8e44ad','#d35400','#0f766e','#b8327a','#5b6abf'];function pcol(n){var W=(G&&G.whos)||[],i=W.indexOf(n);if(i<0){var h=0,t=String(n);for(var j=0;j<t.length;j++)h=(h*31+t.charCodeAt(j))>>>0;i=h}return PAL[i%PAL.length]}
 function tile(src,n,note,rm){return '<div class="ph"><img src="'+esc(src)+'" alt="" loading="lazy">'+(note?'<div class="nt"><b>Poznámka:</b> '+esc(note)+'</div>':'')+'<div class="num">'+esc(base(n))+'</div>'+(rm?'<button class="rm" data-rm="'+rm+'" data-n="'+esc(n)+'" title="Odebrat">×</button>':'')+'</div>'}
 function show(g){G=g;payCons(g);setTimeout(function(){backfill(g)},1500);var byN={};g.photos.forEach(function(p){byN[p.n]=p});
   $('dKind').textContent=g.kind;$('dName').textContent=g.name;$('dUser').textContent=g.user;$('dPass').textContent=g.pass;$('dMail').textContent=g.mail||'–';$('dCc').textContent=(g.cc||[]).join(', ');$('dCcR').hidden=!(g.cc||[]).length;
@@ -690,7 +691,7 @@ function show(g){G=g;payCons(g);setTimeout(function(){backfill(g)},1500);var byN
   var sel=g.selList,ex=Math.max(0,sel.length-g.free);
   if(sel.length&&g.st>=2){$('mTitle').textContent='Vybrané fotky ('+sel.length+')';$('mSum').innerHTML=g.price?g.free+' v ceně + '+ex+' × '+fmt(g.price)+' = <b>'+fmt(g.extra)+'</b>':''}
   else{$('mTitle').textContent=!g.n?'Nahrajte fotky z focení':g.st===0?'Galerie je připravená':'Klient zatím nic neodeslal';$('mSum').textContent='';}
-  $('dSel').innerHTML=g.st>=2?sel.map(function(n){var w=(g.by||{})[n]||[];return tile(byN[n]?byN[n].t:'',n,g.notes[n]).replace(/<\/div>$/,(w.length?'<span class="byw" title="Vybral(a): '+esc(w.join(', '))+'">'+w.map(function(x){return '<b>'+esc(x)+'</b>'}).join('')+'</span>':'')+'</div>')}).join(''):'<p class="empty2" style="grid-column:1/-1">'+(!g.n?'Fotky přidáte dole v části „Všechny fotky z focení“.':g.st===0?'Až budou fotky nahrané, klikněte nahoře na „Odeslat klientovi k výběru“.':'Jakmile klient odešle výběr, přijde e-mail na atelier@avm-visuals.cz a fotky se objeví tady.')+'</p>';
+  $('dSel').innerHTML=g.st>=2?sel.map(function(n){var w=(g.by||{})[n]||[];return tile(byN[n]?byN[n].t:'',n,g.notes[n]).replace(/<\/div>$/,(w.length?'<span class="byw" title="Vybral(a): '+esc(w.join(', '))+'">'+w.map(function(x){return '<b style="background:'+pcol(x)+'">'+esc(x)+'</b>'}).join('')+'</span>':'')+'</div>')}).join(''):'<p class="empty2" style="grid-column:1/-1">'+(!g.n?'Fotky přidáte dole v části „Všechny fotky z focení“.':g.st===0?'Až budou fotky nahrané, klikněte nahoře na „Odeslat klientovi k výběru“.':'Jakmile klient odešle výběr, přijde e-mail na atelier@avm-visuals.cz a fotky se objeví tady.')+'</p>';
   $('aLr').hidden=!(g.st>=2&&sel.length);
   var R=g.reqList||[];$('rqb').hidden=!R.length;
   if(R.length){var ex2=(Math.max(0,sel.length+R.length-g.free)-ex)*g.price;$('rqS').innerHTML=R.length+' '+fotek(R.length)+' · doplatek <b>'+fmt(ex2)+'</b>';$('rqM').textContent=g.reqMsg?'„'+g.reqMsg+'“':'';$('rqM').hidden=!g.reqMsg;
@@ -799,7 +800,7 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
 function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612120930';
+var BUILD='b202612120925';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});

@@ -18,6 +18,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .logo img{height:22px}.logo i{width:1.5px;height:36px;background:linear-gradient(transparent,var(--gold),transparent)}
 .logo b{font:300 14px Montserrat,sans-serif;letter-spacing:.42em}
 .who{margin-left:auto;text-align:right;min-width:0}
+.byleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:13px}.byleg .lt{color:var(--muted)}.byleg .lg{display:inline-flex;align-items:center;gap:6px;font-weight:600}.byleg .lg i{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:999px;color:#fff;font-size:11px;line-height:22px;text-align:center;box-sizing:border-box}.byleg em{font-style:normal;color:var(--muted);font-weight:500}
 .byw{position:absolute;right:6px;bottom:6px;display:none;gap:3px;z-index:2}.ph.sel .byw,.ph.req .byw{display:flex}.byw b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(20,18,16,.72);color:#fff;font:700 11px/22px Montserrat,sans-serif;text-align:center;letter-spacing:.3px}
 .grid .ph{container-type:inline-size}@container (max-width:160px){.byw b{min-width:18px;height:18px;line-height:18px;font-size:9.5px;padding:0 4px}}
 .wmod{position:fixed;inset:0;z-index:300;background:rgba(20,18,16,.55);display:none;align-items:center;justify-content:center;padding:18px}.wmod.on{display:flex}
@@ -250,6 +251,7 @@ body.lbo{position:fixed;left:0;right:0;overflow:hidden}
   <div id="welBox"></div>
   <div class="intro">
     <div class="tabs"><button class="on" data-f="all">Všechny (<span id="cA">0</span>)</button><button data-f="sel">Vybrané (<span id="cS">0</span>)</button><button data-f="un" id="tUn" hidden>Nevybrané (<span id="cU">0</span>)</button></div><div class="gsz" id="gsz" aria-label="Velikost náhledů"><button data-z="s" title="Malé náhledy" aria-label="Malé náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/></svg></button><button data-z="m" title="Střední náhledy" aria-label="Střední náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="7" height="7" rx="1.5"/><rect x="0" y="9" width="7" height="7" rx="1.5"/><rect x="9" y="0" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg></button><button data-z="l" title="Velké náhledy" aria-label="Velké náhledy"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="16" height="16" rx="2.5"/></svg></button></div>
+    <div class="byleg" id="byLeg" hidden></div>
     <div class="hint" id="hintPick">Srdíčkem označte fotografie <b>k finální úpravě</b>. Pomocí ikony tužky můžete doplnit svá přání k úpravě jednotlivých snímků.<br><span id="priceHint"></span></div>
   </div>
   <div class="lock" id="lock" hidden></div>
@@ -357,11 +359,15 @@ function sync(){if(PV||!G)return;if(syncing){again=true;return}var sn=snap(),d=d
     var nw={sel:S2.sel||{},note:S2.notes||{},req:S2.req||{}};
     ['sel','req','note'].forEach(function(x){var u={};for(var k in st[x])u[k]=1;for(var k2 in nw[x])u[k2]=1;for(var k3 in sn[x])u[k3]=1;
       for(var k4 in u){var same=x==='note'?(st[x][k4]||'')===(sn[x][k4]||''):!!st[x][k4]===!!sn[x][k4];if(same){if(nw[x][k4])st[x][k4]=nw[x][k4];else delete st[x][k4]}}});
-    st.reqState=S2.reqState;BY=S2.by||{};srv={sel:cl(nw.sel),note:cl(nw.note),req:cl(nw.req)};refresh();if(lb.classList.contains('on'))lbShow();
+    st.reqState=S2.reqState;BY=S2.by||{};WHOS=S2.whos||WHOS;srv={sel:cl(nw.sel),note:cl(nw.note),req:cl(nw.req)};refresh();if(lb.classList.contains('on'))lbShow();
     if(again){again=false;sync()}}).catch(function(){syncing=false})}
 function save(){clearTimeout(saveT);saveT=setTimeout(sync,400)}
 setInterval(function(){if(document.visibilityState==='visible'&&G&&!PV&&!st.done)sync()},8000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&G&&!PV)sync()});
+var PAL=['#c0392b','#1f6fb2','#2e8b57','#8e44ad','#d35400','#0f766e','#b8327a','#5b6abf'];
+var WHOS=[];function col(n){var i=WHOS.indexOf(n);if(i<0){var h=0,t=String(n);for(var j=0;j<t.length;j++)h=(h*31+t.charCodeAt(j))>>>0;i=h}return PAL[i%PAL.length]}
+function legend(){var L2=$('byLeg'),wl=document.querySelector('.whoL');if(wl&&WHO)wl.style.color=col(WHO);if(!L2)return;var c={};for(var k in BY){if(!(st.sel[k]||st.req[k]))continue;(BY[k]||[]).forEach(function(n){c[n]=(c[n]||0)+1})}
+  var ks=Object.keys(c);if(WHO&&!c[WHO])ks.unshift(WHO);L2.hidden=!ks.length||(ks.length===1&&!c[ks[0]]);L2.innerHTML='<span class="lt">Kdo co vybral:</span>'+ks.map(function(n){return '<span class="lg"><i style="background:'+col(n)+'">'+esc(ini(n))+'</i>'+esc(n)+(n===WHO?' (vy)':'')+' <em>'+(c[n]||0)+'</em></span>'}).join('')}
 function ini(n){var p=String(n).trim().split(/\s+/);return (p[0]||'?').slice(0,1).toUpperCase()+(p.length>1?p[p.length-1].slice(0,1).toUpperCase():'')}
 // kdo vybírá
 function wkey(){return 'avm-who-'+(G&&G.name||'')+(G&&G.date||'')}
@@ -370,7 +376,7 @@ function askWho(force){if(PV||!G||st.done)return;try{WHO=localStorage.getItem(wk
   $('wmIn').value=WHO||'';$('wm').classList.add('on');setTimeout(function(){$('wmIn').focus()},60)}
 $('wmOk').onclick=function(){var v=$('wmIn').value.trim().replace(/\s+/g,' ').slice(0,40);if(!v){$('wmIn').focus();return}WHO=v;try{localStorage.setItem(wkey(),v)}catch(e){}$('wm').classList.remove('on');whoLbl();sync()};
 $('wmIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('wmOk').click()});
-function whoLbl(){var s=$('gSub');if(!s||!WHO)return;var b=s.querySelector('.whoL');if(!b){s.appendChild(document.createTextNode(' · Vybírá: '));b=document.createElement('span');b.className='whoL';b.title='Změnit jméno';b.onclick=function(){askWho(true)};s.appendChild(b)}b.textContent=WHO}
+function whoLbl(){var s=$('gSub');if(!s||!WHO)return;var b=s.querySelector('.whoL');if(!b){s.appendChild(document.createTextNode(' · Vybírá: '));b=document.createElement('span');b.className='whoL';b.title='Změnit jméno';b.onclick=function(){askWho(true)};s.appendChild(b)}b.textContent=WHO;b.style.color=col(WHO);legend()}
 
 var IO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var im=e.target.querySelector('img');if(im&&!im.src&&im.dataset.src)im.src=im.dataset.src;IO.unobserve(e.target)})},{rootMargin:'900px 0px'}):null;
 var MSK='',lbSel=false;
@@ -392,7 +398,7 @@ function welcome(){var box=$('welBox');box.innerHTML='';if(st.sent)return;var K=
   box.querySelector('.wx').onclick=hide;document.addEventListener('keydown',esc1)}
 function load(g){
   G=g;FREE=g.free;PRICE=g.price;P=g.photos;N=P.length;
-  st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};BY=g.by||{};srv=snap();
+  st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};BY=g.by||{};WHOS=g.whos||[];srv=snap();
   $('gName').textContent=g.name;
   $('gSub').textContent=g.kind+' · '+N+' '+fotek(N)+' · přístup do '+dstr(g.expires);
   $('priceHint').textContent=PRICE?('V ceně focení je '+FREE+' '+(FREE===1?'fotografie':FREE>=2&&FREE<=4?'fotografie':'fotografií')+', každá další za '+fmt(PRICE)+'.'):'';
@@ -412,9 +418,9 @@ function refresh(){
   ph.forEach(function(d,i){var k=S(i),s=!!st.sel[k],q=!!st.req[k];
     d.classList.toggle('sel',s);d.classList.toggle('locked',L&&s);d.classList.toggle('add',L&&!s);d.classList.toggle('req',L&&q);
     d.classList.toggle('has-note',!!(st.note[k]&&(s||q)));
-    var bw=d.querySelector('.byw'),bb=(s||q)&&BY[k]||[];if(bw){var hh=bb.map(function(n){return '<b title="'+esc(n)+'">'+esc(ini(n))+'</b>'}).join('');if(bw.innerHTML!==hh)bw.innerHTML=hh}
+    var bw=d.querySelector('.byw'),bb=(s||q)&&BY[k]||[];if(bw){var hh=bb.map(function(n){return '<b title="'+esc(n)+'" style="background:'+col(n)+'">'+esc(ini(n))+'</b>'}).join('');if(bw.innerHTML!==hh)bw.innerHTML=hh}
     d.style.display=((filt==='sel'&&!s)||(filt==='un'&&s))?'none':''});
-  strip();
+  strip();legend();
   $('empty').style.display=((filt==='sel'&&!n)||(filt==='un'&&n===N))?'block':'none';
   $('empty').textContent=filt==='un'?'Vybrali jste všechny fotky.':'Zatím jste nevybrali žádnou fotku. Vyberte ji srdíčkem.';
   $('cS').textContent=n;$('cU').textContent=N-n;$('tUn').hidden=!L;
