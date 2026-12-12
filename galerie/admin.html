@@ -626,7 +626,7 @@ function split(g){var np=g.nopod||[],n=np.length,ad=np.indexOf('adam')<0,P={},to
   function share(list,amt){if(!list.length)return add('?',amt);list.forEach(function(k,i){add(k,Math.round(amt/list.length))})}
   var aF=ad&&n<3?Math.round(tot/(3-n)):0;add('adam',aF);share(F,tot-aF);
   var aV=ad&&n<3?Math.round(vd/(3-n)):0;add('adam',aV);if(vd)share(V,vd-aV);
-  var ex=g.st===undefined||g.st>=2?g.extra||0:0,aE=Math.round(ex/3); // z fotek navíc má Adam třetinu vždy, i když je bez podíluadd('adam',aE);if(ex)share(F,ex-aE);return P}
+  var ex=g.st===undefined||g.st>=2?g.extra||0:0,aE=Math.round(ex/3);/* z fotek navíc má Adam třetinu vždy */add('adam',aE);if(ex)share(F,ex-aE);return P}
 function podLines(g){var P=split(g),F=arr(g.foto),V=arr(g.vid),o=[];['adam','vasek','michal','?'].forEach(function(k){if(!P[k])return;var r=[];if(F.indexOf(k)>=0)r.push(g.extra?'foto + fotky navíc':'foto');if(k==='adam'&&!r.length&&g.extra)r.push('fotky navíc');if(V.indexOf(k)>=0&&g.video)r.push('video');
   o.push({k:k,t:(k==='?'?'Fotograf (nevybráno)':PN[k])+(r.length?' <small>('+r.join(' + ')+')</small>':''),v:P[k]})});return o}
 function podTxt(g,det){var np=g.nopod||[],L2=podLines(g),h;
