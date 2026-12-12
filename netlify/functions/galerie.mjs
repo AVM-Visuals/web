@@ -74,7 +74,7 @@ const todayStr = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
 const bumpPh = (m, v) => { const cur = phaseOf(m); if (v > cur) { m.ph = v; m.phv = 4; } };
 function summary(m) {
   return { id: m.id, name: m.name, kind: m.kind, user: m.user, date: m.date || '', deadline: m.deadline || '', n: m.photos.length, st: status(m), sel: selCount(m),
-    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web, note: m.consent.note || '' } : { st: '' }, no: m.no || '', cc: m.cc || [], note: m.note || '', gift: !!m.gift, fr: m.fr || '', fval: m.fval || 0, fpct: m.fpct || 0, xn: Math.max(0, selCount(m) - m.free), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
+    req: m.reqState === 'pending' ? reqCount(m) : 0, extra: extra(m), inv: (m.invoices || []).length, pay: m.pay || '', ph: phaseOf(m), total: m.total || 0, deliveredAt: m.deliveredAt || null, purgedAt: m.purgedAt || null, nopod: m.nopod || [], foto: oneP(m.foto), vid: oneP(m.vid), video: m.video || 0, cons: m.consent ? { st: m.consent.st, soc: m.consent.soc, web: m.consent.web, note: m.consent.note || '' } : { st: '' }, no: m.no || '', cc: m.cc || [], base: m.base || 0, note: m.note || '', gift: !!m.gift, fr: m.fr || '', fval: m.fval || 0, fpct: m.fpct || 0, xn: Math.max(0, selCount(m) - m.free), created: m.created, expires: m.expires || null, shared: !!m.shared, purged: !!m.purged };
 }
 async function saveMeta(c, m) {
   m.updated = Date.now();
@@ -302,7 +302,7 @@ const T = {
     const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), now = Date.now();
     const m = { id: rid(10), no: nextNo(ix, date), name, user, pass, mail, date, deadline, kind: str(b.kind, 60) || 'Focení',
       free: Math.max(0, parseInt(b.free, 10) || 0), price: Math.max(0, parseInt(b.price, 10) || 0), days, total: Math.max(0, parseInt(b.total, 10) || 0),
-      nopod: nopodOf(b.nopod), foto: date > todayStr() ? [] : oneP(b.foto), vid: date > todayStr() ? [] : oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, note: str(b.note, 1000), cc: ccOf(b.cc, mail), fr: ['soutez', 'dar'].includes(b.fr) ? b.fr : '', fval: Math.max(0, parseInt(b.fval, 10) || 0), fpct: Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
+      nopod: nopodOf(b.nopod), foto: date > todayStr() ? [] : oneP(b.foto), vid: date > todayStr() ? [] : oneP(b.vid), video: Math.max(0, parseInt(b.video, 10) || 0), gift: !!b.gift, base: Math.max(0, parseInt(b.base, 10) || 0), note: str(b.note, 1000), cc: ccOf(b.cc, mail), fr: ['soutez', 'dar'].includes(b.fr) ? b.fr : '', fval: Math.max(0, parseInt(b.fval, 10) || 0), fpct: Math.min(100, Math.max(0, parseInt(b.fpct, 10) || 0)), created: now, expires: null, photos: [], sel: {}, notes: {}, req: {}, finals: [] };
     await saveMeta(c, m);
     return { ok: true, id: m.id };
   },
@@ -321,6 +321,7 @@ const T = {
     if (b.days !== undefined) m.days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30));
     if (b.nopod !== undefined) m.nopod = nopodOf(b.nopod);
     if (b.note !== undefined) m.note = str(b.note, 1000);
+    if (b.base !== undefined) m.base = Math.max(0, parseInt(b.base, 10) || 0);
     if (b.cc !== undefined) m.cc = ccOf(b.cc, m.mail);
     if (b.no !== undefined && b.no !== m.no) { const v = str(b.no, 12).toUpperCase(); if (!/^AVM\d{5}$/.test(v)) return { ok: false, error: 'no' };
       if ((await loadIndex(c)).g.some((x) => x.no === v && x.id !== m.id)) return { ok: false, error: 'no-taken' }; m.no = v; }
