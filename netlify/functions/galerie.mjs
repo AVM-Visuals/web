@@ -37,6 +37,7 @@ const kc = (n) => n.toLocaleString('cs-CZ') + ' Kč';
 const fotek = (n) => `${n} ${n === 1 ? 'fotka' : n >= 2 && n <= 4 ? 'fotky' : 'fotek'}`;
 
 const hits = new Map();
+function tooMany(key, max, minutes) { const now = Date.now(); return (hits.get(key) || []).filter((t) => now - t < minutes * 60e3).length >= max; }
 function limited(key, max, minutes) {
   const now = Date.now(), l = (hits.get(key) || []).filter((t) => now - t < minutes * 60e3);
   if (l.length >= max) return true;
@@ -98,7 +99,7 @@ function teamView(c, m) {
   return {
     ...summary(m), mail: m.mail, pass: m.pass, free: m.free, price: m.price, days: m.days, sharedAt: m.sharedAt || null, deliveredAt: m.deliveredAt || null,
     photos: m.purged ? m.photos.map((p) => ({ n: p.n })) : m.photos.map((p) => ({ n: p.n, w: p.w || 0, h: p.h || 0, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
-    selList: keys(m.sel), notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
+    selList: keys(m.sel), by: m.by || {}, notes: m.notes || {}, reqList: m.reqState === 'pending' ? keys(m.req) : [], reqMsg: m.reqMsg || '',
     reqState: m.reqState || null, sentAt: m.sentAt || null, done: !!m.done,
     finals: (m.finals || []).map((n) => (m.finalsPurged ? { n } : { n, u: url(c, m, 'f', n, 4 * 3600, true), v: url(c, m, 'f', n, 4 * 3600), t: (m.fth || []).includes(n) ? url(c, m, 'ft', n, 4 * 3600) : '' })),
     invoices: (m.invoices || []).map((x) => ({ ...x, u: url(c, m, 'i', x.n, 3600, true), v: url(c, m, 'i', x.n, 3600) })),
@@ -108,9 +109,9 @@ function clientView(c, m) {
   const sent = !!m.sent;
   return {
     name: m.name, kind: m.kind, free: m.free, price: m.price, expires: m.expires,
-    photos: m.photos.map((p) => ({ n: p.n, w: p.w || 0, h: p.h || 0, t: url(c, m, 't', p.n), p: url(c, m, 'p', p.n) })),
+    photos: m.photos.map((p) => ({ n: p.n, w: p.w || 0, h: p.h || 0, t: url(c, m, 't', p.n, 12 * 3600), p: url(c, m, 'p', p.n, 12 * 3600) })),
     date: m.date || '', sel: m.sel || {}, notes: m.notes || {}, sent, req: m.reqState === 'pending' ? m.req : (m.draftReq || {}),
-    reqState: m.reqState || null, done: !!m.done,
+    reqState: m.reqState || null, done: !!m.done, by: m.by || {}, whos: m.whos || [],
     delivered: !!m.deliveredAt,
     finals: m.deliveredAt && !m.finalsPurged ? (m.finals || []).map((n) => ({ n, u: url(c, m, 'f', n, 6 * 3600, true), v: url(c, m, 'f', n, 6 * 3600), t: (m.fth || []).includes(n) ? url(c, m, 'ft', n, 6 * 3600) : '' })) : [],
   };
@@ -489,15 +490,26 @@ const C = {
     const names = new Set(m.photos.map((p) => p.n));
     const pick = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => v && names.has(k)).map(([k]) => [k, true]));
     const notes = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => names.has(k) && str(v, 300)).map(([k, v]) => [k, str(v, 300)]));
-    if (!m.sent) { m.sel = pick(b.sel); m.notes = notes(b.notes); }
+    if (b.d && typeof b.d === 'object') { // změny po jednotlivých fotkách – víc lidí v jedné galerii si nepřepisuje výběr
+      const d = b.d, ok = (k) => names.has(k), who = str(d.who, 40);
+      m.by ||= {}; m._whosBefore = [...(m.whos || [])];
+      if (who) { m.whos = [...new Set([...(m.whos || []), who])].slice(-12); }
+      const mark = (k, v) => { if (v) { if (who) m.by[k] = [...new Set([...(m.by[k] || []), who])]; } else delete m.by[k]; };
+      if (!m.sent) for (const [k, v] of Object.entries(d.sel || {})) { if (!ok(k)) continue; if (v) m.sel[k] = true; else delete m.sel[k]; mark(k, v); }
+      else if (m.reqState !== 'pending') { m.draftReq ||= {}; for (const [k, v] of Object.entries(d.req || {})) { if (!ok(k) || m.sel[k]) continue; if (v) m.draftReq[k] = true; else { delete m.draftReq[k]; delete m.notes[k]; } mark(k, v); } }
+      if (!m.sent || m.reqState !== 'pending') for (const [k, v] of Object.entries(d.note || {})) { if (!ok(k) || (m.sent && m.sel[k])) continue; const t = str(v, 300); if (t) m.notes[k] = t; else delete m.notes[k]; }
+    }
+    else if (!m.sent) { m.sel = pick(b.sel); m.notes = notes(b.notes); }
     else if (m.reqState !== 'pending') {
       m.draftReq = Object.fromEntries(Object.keys(pick(b.req)).filter((k) => !m.sel[k]).map((k) => [k, true]));
       const nn = notes(b.notes); for (const k of Object.keys(m.notes)) if (!m.sel[k] && !m.draftReq[k]) delete m.notes[k];
       for (const [k, v] of Object.entries(nn)) if (m.draftReq[k]) m.notes[k] = v;
       for (const k of Object.keys(m.draftReq)) if (!nn[k]) delete m.notes[k];
     }
-    await saveMeta(c, m);
-    return { ok: true };
+    const newWho = b.d && str(b.d.who, 40) && !(m._whosBefore || []).includes(str(b.d.who, 40));
+    if (b.d && !newWho && !Object.keys(b.d.sel || {}).length && !Object.keys(b.d.req || {}).length && !Object.keys(b.d.note || {}).length) {} else { delete m._whosBefore; await saveMeta(c, m); }
+    delete m._whosBefore;
+    return { ok: true, s: { sel: m.sel, notes: m.notes, req: m.sent ? (m.reqState === 'pending' ? m.req : (m.draftReq || {})) : {}, sent: !!m.sent, reqState: m.reqState || null, by: m.by || {}, whos: m.whos || [] } };
   },
   async c_submit(c, b, m) {
     if (m.sent) return { ok: false, error: 'sent' };
@@ -535,10 +547,11 @@ export default async (req, context) => {
   try {
     // --- přihlášení klienta ---
     if (a === 'c_login') {
-      if (limited('c' + ip, 10, 15)) return fail(429, 'rate');
+      // počítají se jen špatná hesla – celá rodina na jedné Wi-Fi se může přihlašovat opakovaně
+      if (tooMany('cf' + ip, 15, 15)) return fail(429, 'rate');
       const user = str(b.user, 60).toLowerCase(), ix = await loadIndex(c), hit = ix.g.find((x) => x.user === user);
       const m = hit && (await S3.getJSON(c, metaKey(hit.id)));
-      if (!m || !sameStr(str(b.pass, 60), m.pass)) return fail(401, 'login');
+      if (!m || !sameStr(str(b.pass, 60), m.pass)) { limited('cf' + ip, 1e6, 15); return fail(401, 'login'); }
       const tl = b.test ? verify(String(b.test)) : null;
       if (tl && tl.k === 'tl' && tl.id === m.id && !m.purged) // zkušební přístup z testovacího e-mailu – jen náhled, nic se neukládá
         return json(200, { ok: true, test: true, token: sign({ k: 'c', id: m.id, pv: 1, exp: Date.now() + 12 * 3600e3 }) });

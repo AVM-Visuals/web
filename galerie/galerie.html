@@ -18,6 +18,15 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 .logo img{height:22px}.logo i{width:1.5px;height:36px;background:linear-gradient(transparent,var(--gold),transparent)}
 .logo b{font:300 14px Montserrat,sans-serif;letter-spacing:.42em}
 .who{margin-left:auto;text-align:right;min-width:0}
+.byw{position:absolute;right:6px;bottom:6px;display:none;gap:3px;z-index:2}.ph.sel .byw,.ph.req .byw{display:flex}.byw b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(20,18,16,.72);color:#fff;font:700 11px/22px Montserrat,sans-serif;text-align:center;letter-spacing:.3px}
+.grid .ph{container-type:inline-size}@container (max-width:160px){.byw b{min-width:18px;height:18px;line-height:18px;font-size:9.5px;padding:0 4px}}
+.wmod{position:fixed;inset:0;z-index:300;background:rgba(20,18,16,.55);display:none;align-items:center;justify-content:center;padding:18px}.wmod.on{display:flex}
+.wmod .c{background:#faf7f2;border-radius:22px;max-width:420px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.wmod h3{margin:0 0 6px;font-size:20px}.wmod p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.wmod .ch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}.wmod .ch button{border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:9px 16px;font:600 14px Montserrat,sans-serif;cursor:pointer}
+.wmod input{width:100%;box-sizing:border-box;border:1px solid #e4dccf;border-radius:12px;padding:12px 14px;font:16px Montserrat,sans-serif;margin-bottom:12px}
+.wmod .ok{width:100%;border:0;border-radius:999px;padding:13px;background:#B78E2E;color:#fff;font:700 15px Montserrat,sans-serif;cursor:pointer}
+.whoL{color:var(--gold,#B78E2E);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .who .n{font:400 30px/1.1 'Great Vibes',cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .out{flex:none;font-size:13px;font-weight:500;color:var(--text2);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none}
@@ -306,6 +315,7 @@ body.lbo{position:fixed;left:0;right:0;overflow:hidden}
 <div class="toast" id="toast"></div>
 
 <script src="zip.js"></script>
+<div class="wmod" id="wm"><div class="c"><h3>Kdo vybírá?</h3><p>Galerii si můžete prohlížet a vybírat společně s rodinou. Podle jména uvidíte, kdo kterou fotku označil.</p><div class="ch" id="wmCh"></div><input id="wmIn" maxlength="40" placeholder="Vaše jméno, např. Jana" autocomplete="given-name"><button class="ok" id="wmOk">Pokračovat</button></div></div>
 <script>
 (function(){
 var PV=/[?&]nahled\b/.test(location.search),TK=null;
@@ -335,7 +345,32 @@ function fotek(n){return n===1?'fotka':(n>=2&&n<=4?'fotky':'fotek')}
 function S(i){return P[i].n}
 function cnt(){return keys(st.sel).length}
 function rcnt(){return keys(st.req).length}
-var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){api('c_save',{sel:st.sel,notes:st.note,req:st.req}).catch(function(){})},700)}
+// ---- společný výběr více lidí: posílají se jen změny, ostatní se průběžně načítají ----
+var WHO='',BY={},srv={sel:{},note:{},req:{}},syncing=false,again=false,saveT;
+function cl(o){var r={};for(var k in o)r[k]=o[k];return r}
+function snap(){return {sel:cl(st.sel),note:cl(st.note),req:cl(st.req)}}
+function delta(a,b){var d={sel:{},note:{},req:{}};['sel','req'].forEach(function(x){var u={};for(var k in a[x])u[k]=1;for(var k2 in b[x])u[k2]=1;for(var k3 in u)if(!!a[x][k3]!==!!b[x][k3])d[x][k3]=!!b[x][k3]});
+  var u={};for(var k in a.note)u[k]=1;for(var k2 in b.note)u[k2]=1;for(var k3 in u)if((a.note[k3]||'')!==(b.note[k3]||''))d.note[k3]=b.note[k3]||'';return d}
+function sync(){if(PV||!G)return;if(syncing){again=true;return}var sn=snap(),d=delta(srv,sn);d.who=WHO;syncing=true;
+  api('c_save',{d:d}).then(function(r){syncing=false;if(!r||!r.ok||!r.s)return;var S2=r.s;
+    if(S2.sent&&!st.sent){api('c_get').then(function(r2){if(r2.ok){load(r2.g);toast('Výběr už odeslal někdo z vás – děkujeme!')}});return}
+    var nw={sel:S2.sel||{},note:S2.notes||{},req:S2.req||{}};
+    ['sel','req','note'].forEach(function(x){var u={};for(var k in st[x])u[k]=1;for(var k2 in nw[x])u[k2]=1;for(var k3 in sn[x])u[k3]=1;
+      for(var k4 in u){var same=x==='note'?(st[x][k4]||'')===(sn[x][k4]||''):!!st[x][k4]===!!sn[x][k4];if(same){if(nw[x][k4])st[x][k4]=nw[x][k4];else delete st[x][k4]}}});
+    st.reqState=S2.reqState;BY=S2.by||{};srv={sel:cl(nw.sel),note:cl(nw.note),req:cl(nw.req)};refresh();if(lb.classList.contains('on'))lbShow();
+    if(again){again=false;sync()}}).catch(function(){syncing=false})}
+function save(){clearTimeout(saveT);saveT=setTimeout(sync,400)}
+setInterval(function(){if(document.visibilityState==='visible'&&G&&!PV&&!st.done)sync()},8000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&G&&!PV)sync()});
+function ini(n){var p=String(n).trim().split(/\s+/);return (p[0]||'?').slice(0,1).toUpperCase()+(p.length>1?p[p.length-1].slice(0,1).toUpperCase():'')}
+// kdo vybírá
+function wkey(){return 'avm-who-'+(G&&G.name||'')+(G&&G.date||'')}
+function askWho(force){if(PV||!G||st.done)return;try{WHO=localStorage.getItem(wkey())||''}catch(e){}if(WHO&&!force){whoLbl();return}
+  var ch=$('wmCh');ch.innerHTML='';(G.whos||[]).forEach(function(n){var b=document.createElement('button');b.textContent=n;b.onclick=function(){$('wmIn').value=n;$('wmOk').click()};ch.appendChild(b)});
+  $('wmIn').value=WHO||'';$('wm').classList.add('on');setTimeout(function(){$('wmIn').focus()},60)}
+$('wmOk').onclick=function(){var v=$('wmIn').value.trim().replace(/\s+/g,' ').slice(0,40);if(!v){$('wmIn').focus();return}WHO=v;try{localStorage.setItem(wkey(),v)}catch(e){}$('wm').classList.remove('on');whoLbl();sync()};
+$('wmIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('wmOk').click()});
+function whoLbl(){var s=$('gSub');if(!s||!WHO)return;var b=s.querySelector('.whoL');if(!b){s.appendChild(document.createTextNode(' · Vybírá: '));b=document.createElement('span');b.className='whoL';b.title='Změnit jméno';b.onclick=function(){askWho(true)};s.appendChild(b)}b.textContent=WHO}
 
 var IO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var im=e.target.querySelector('img');if(im&&!im.src&&im.dataset.src)im.src=im.dataset.src;IO.unobserve(e.target)})},{rootMargin:'900px 0px'}):null;
 var MSK='',lbSel=false;
@@ -350,14 +385,14 @@ function strip(){var K=keys(st.sel).reverse().filter(function(k){return idx(k)>=
 /* uvítání */
 function welcome(){var box=$('welBox');box.innerHTML='';if(st.sent)return;var K='avm-wel-'+(G&&G.name||'')+(G&&G.date||'');
   try{if(!PV&&localStorage.getItem(K))return}catch(e){}
-  function hide(){try{if(!PV)localStorage.setItem(K,'1')}catch(e){}box.innerHTML='';document.removeEventListener('keydown',esc1)}
+  function hide(){try{if(!PV)localStorage.setItem(K,'1')}catch(e){}box.innerHTML='';document.removeEventListener('keydown',esc1);askWho()}
   function esc1(e){if(e.key==='Escape')hide()}
   var T='Děkujeme, že jste si pro focení vybrali právě nás. Srdíčkem označte fotografie, které si přejete upravit, a svůj výběr nám odešlete.';
   box.innerHTML='<div class="wel3" role="dialog" aria-modal="true" aria-label="Vaše galerie je připravena"><div class="c"><img src="../a/at_stack_k.svg" alt="AVM Atelier"><h2>Vaše galerie je připravena</h2><p>'+T+'</p><p class="wish">Přejeme příjemné vybírání! ♡</p><div class="st3"><div><b>'+N+'</b>'+fotek(N)+' k výběru</div><div><b>'+FREE+'</b>v ceně focení</div><div><b>'+dstr(G.expires).replace(/ \d{4}$/,'')+'</b>přístup do</div></div><button class="wx">Začít vybírat</button></div></div>';
   box.querySelector('.wx').onclick=hide;document.addEventListener('keydown',esc1)}
 function load(g){
   G=g;FREE=g.free;PRICE=g.price;P=g.photos;N=P.length;
-  st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};
+  st={sel:g.sel||{},note:g.notes||{},sent:g.sent,req:g.req||{},reqState:g.reqState,done:g.done,delivered:g.delivered};BY=g.by||{};srv=snap();
   $('gName').textContent=g.name;
   $('gSub').textContent=g.kind+' · '+N+' '+fotek(N)+' · přístup do '+dstr(g.expires);
   $('priceHint').textContent=PRICE?('V ceně focení je '+FREE+' '+(FREE===1?'fotografie':FREE>=2&&FREE<=4?'fotografie':'fotografií')+', každá další za '+fmt(PRICE)+'.'):'';
@@ -365,18 +400,19 @@ function load(g){
   grid.innerHTML='';ph=[];
   P.forEach(function(p,i){
     var d=document.createElement('div');d.className='ph';d.dataset.i=i;if(p.w&&p.h)d.style.setProperty('--r',(p.w/p.h).toFixed(4));
-    d.innerHTML='<img alt="'+esc(p.n)+'"><button class="nbtn" aria-label="Poznámka k úpravě">'+PEN+'<span>Poznámka k úpravě</span></button><button class="heart" aria-label="Vybrat">'+HEART+'</button><div class="num">'+esc(name(i))+'</div><span class="rtag">Žádost o doplnění</span>';
+    d.innerHTML='<img alt="'+esc(p.n)+'"><button class="nbtn" aria-label="Poznámka k úpravě">'+PEN+'<span>Poznámka k úpravě</span></button><button class="heart" aria-label="Vybrat">'+HEART+'</button><div class="num">'+esc(name(i))+'</div><span class="byw"></span><span class="rtag">Žádost o doplnění</span>';
     var im=d.querySelector('img');im.dataset.src=p.t;im.onload=function(){im.classList.add('ld');if(im.naturalWidth)d.style.setProperty('--r',(im.naturalWidth/im.naturalHeight).toFixed(4))};
-    im.onerror=function(){if(im.dataset.r)return;im.dataset.r=1;setTimeout(function(){im.src=im.dataset.src},1500)};
+    im.onerror=function(){if(im.dataset.r)return;im.dataset.r=1;freshUrls().then(function(){setTimeout(function(){im.src=im.dataset.src},300)})};
     grid.appendChild(d);ph.push(d);if(IO)IO.observe(d);else im.src=p.t});
   MSK='';
-  refresh();welcome();
+  refresh();welcome();if(!$('welBox').innerHTML)askWho();
 }
 function refresh(){
   var n=cnt(),extra=Math.max(0,n-FREE),L=!!st.sent,r=rcnt();
   ph.forEach(function(d,i){var k=S(i),s=!!st.sel[k],q=!!st.req[k];
     d.classList.toggle('sel',s);d.classList.toggle('locked',L&&s);d.classList.toggle('add',L&&!s);d.classList.toggle('req',L&&q);
     d.classList.toggle('has-note',!!(st.note[k]&&(s||q)));
+    var bw=d.querySelector('.byw'),bb=(s||q)&&BY[k]||[];if(bw){var hh=bb.map(function(n){return '<b title="'+esc(n)+'">'+esc(ini(n))+'</b>'}).join('');if(bw.innerHTML!==hh)bw.innerHTML=hh}
     d.style.display=((filt==='sel'&&!s)||(filt==='un'&&s))?'none':''});
   strip();
   $('empty').style.display=((filt==='sel'&&!n)||(filt==='un'&&n===N))?'block':'none';
@@ -419,7 +455,13 @@ function close(){lbSel=false;lb.classList.remove('on');document.body.style.overf
 /* ve zvětšené fotce zakázat přiblížení dvěma prsty i posouvání stránky */
 ['gesturestart','gesturechange'].forEach(function(t){document.addEventListener(t,function(e){if(lb.classList.contains('on'))e.preventDefault()},{passive:false})});
 lb.addEventListener('touchmove',function(e){if(e.touches.length>1||!e.target.closest('.ta,textarea,.md'))e.preventDefault()},{passive:false});
-function lbShow(){var k=S(cur),s=!!st.sel[k];$('lbPh').querySelector('img').src=P[cur].p;var vv=lbSel?vis():null;$('lbN').textContent=name(cur)+' · '+(lbSel?(vv.indexOf(cur)+1)+' / '+vv.length+' ve výběru':(cur+1)+' / '+N);
+// odkazy na fotky platí omezeně dlouho – když vypršely (galerie otevřená dlouho), načtou se nové
+var urlT=0;function freshUrls(){if(Date.now()-urlT<60e3)return Promise.resolve(false);urlT=Date.now();
+  return api('c_get').then(function(r){if(!r.ok||!r.g||!r.g.photos)return false;var m={};r.g.photos.forEach(function(q){m[q.n]=q});
+    P.forEach(function(p,i){var q=m[p.n];if(q&&q.p){p.p=q.p;p.t=q.t;var im=ph[i]&&ph[i].querySelector('img');if(im){im.dataset.src=q.t;if(im.getAttribute('src'))im.src=q.t}}});return true}).catch(function(){return false})}
+var LOADED=Date.now();setInterval(function(){if(document.visibilityState==='visible'&&Date.now()-LOADED>3*3600e3){LOADED=Date.now();urlT=0;freshUrls()}},10*60e3);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-LOADED>3*3600e3){LOADED=Date.now();urlT=0;freshUrls()}});
+function lbShow(){var k=S(cur),s=!!st.sel[k],li=$('lbPh').querySelector('img'),ci=cur;li.onerror=function(){if(li.dataset.e==ci)return;li.dataset.e=ci;freshUrls().then(function(){if(cur===ci)li.src=P[ci].p})};li.onload=function(){delete li.dataset.e};li.src=P[cur].p;var vv=lbSel?vis():null;$('lbN').textContent=name(cur)+((BY[k]||[]).length&&(st.sel[k]||st.req[k])?' · ♡ '+BY[k].join(', '):'')+' · '+(lbSel?(vv.indexOf(cur)+1)+' / '+vv.length+' ve výběru':(cur+1)+' / '+N);
   var q=!!st.req[k],L=!!st.sent;
   $('lbPick').classList.toggle('on',s||q);$('lbPick').textContent=L?(s?'♥ Odesláno k úpravě':q?'✓ Žádost o doplnění':'+ Doplnit k úpravě'):(s?'♥ Vybráno':'♡ Vybrat');
   $('lbNb').hidden=L&&!q&&!(s&&st.note[k]);
@@ -466,7 +508,7 @@ $('send').onclick=function(){var n=cnt(),extra=Math.max(0,n-FREE),notes=Object.k
   $('md').classList.add('on')};
 $('no').onclick=function(){$('md').classList.remove('on')};
 $('ok').onclick=function(){var b=$('ok');b.disabled=true;clearTimeout(saveT);
-  api('c_submit',{sel:st.sel,notes:st.note}).then(function(r){b.disabled=false;
+  api('c_submit',(function(){var d=delta(srv,snap());d.who=WHO;return {d:d}})()).then(function(r){b.disabled=false;
     if(!r.ok)return toast('Výběr se nepodařilo odeslat. Zkuste to prosím znovu.');
     $('md').classList.remove('on');load(r.g);show('thanks')
   }).catch(function(){b.disabled=false;toast('Výběr se nepodařilo odeslat. Zkontrolujte připojení.')})};
