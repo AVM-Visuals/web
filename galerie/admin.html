@@ -798,10 +798,16 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
   if(wm)watermark(x,w,h);
   return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.84)})}
-function put(url,blob,type){return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'}}).then(function(r){if(!r.ok)throw new Error('put '+r.status)})}
+function fname(n){return String(n||'').split(/[\\/]/).pop().replace(/[\u0000-\u001F\u007F"]/g,'').trim().slice(0,120)}
+function put1(url,blob,type){var ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(function(){ac.abort()},180000);
+  return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'},signal:ac&&ac.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('put '+r.status)},function(e){clearTimeout(t);throw e})}
+function put(url,blob,type){return put1(url,blob,type).catch(function(){return new Promise(function(r){setTimeout(r,1500)}).then(function(){return put1(url,blob,type)})})}
+// API volání při nahrávání: při výpadku spojení zkusí znovu (3×), aby se nahrávání nezastavilo uprostřed
+function apiR(a,b,n){n=n||0;return api(a,b).then(function(r){if(!r||(!r.ok&&r.error!=='notfound'&&n<3))throw new Error('retry');return r}).catch(function(e){if(n>=3)throw e;return new Promise(function(r){setTimeout(r,1500*(n+1))}).then(function(){return apiR(a,b,n+1)})})}
+function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612121725';
+var BUILD='b202612132245';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
@@ -810,17 +816,22 @@ function upload(id,files,kind){
   var RAW=/\.(arw|cr2|cr3|nef|nrw|raf|orf|rw2|dng|pef|srw|x3f|3fr|iiq)$/i;
   if(kind==='f'){var raw=ALL.filter(function(f){return RAW.test(f.name)});if(raw.length){dlg({title:'Tohle jsou RAW soubory',msg:raw.length+' '+(raw.length===1?'soubor je':'souborů je')+' ve formátu RAW ('+raw[0].name.split('.').pop().toUpperCase()+'). RAW neobsahuje úpravy z Lightroomu a klient ho v telefonu ani v počítači běžně neotevře.\n\nVyexportujte prosím hotové fotky z Lightroomu jako JPEG v plném rozlišení (kvalita 100) a nahrajte ty.',info:true,ok:'Rozumím',icon:'no'});files=files.filter(function(f){return !RAW.test(f.name)})}}
   if(!files.length){if(kind==='f'&&raw&&raw.length)return Promise.resolve(null);toast(kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
+  var have={},skip=0;if(G&&G.id===id){(kind==='f'?(G.finals||[]).map(function(x){return x.n}):kind==='p'?(G.photos||[]).map(function(x){return x.n}):[]).forEach(function(n){have[n]=1})}
+  if(kind==='p'||kind==='f'){var before=files.length;files=files.filter(function(f){return !have[fname(f.name)]});skip=before-files.length}
+  if(!files.length){toast('Všechny vybrané fotky už v galerii jsou ('+skip+').');return Promise.resolve(null)}
+  var ALLF=files;
   var DIM={},TH=[],done=0,failed=[],last=null,N=files.length,label=kind==='i'?'Nahrávám fakturu':kind==='f'?'Nahrávám hotové fotky':'Nahrávám fotky z focení';
   progress(label,0,N);
   return freshCheck().then(function(ok){if(!ok){$('prog').classList.remove('on');stale();throw new Error('wm')}return WM_READY}).then(function(){if(kind==='p'&&!(LOGO.naturalWidth&&LOGO_H.naturalWidth&&LOGO_M.naturalWidth)){$('prog').classList.remove('on');dlg({title:'Vodoznak se nenačetl',msg:'Fotky jsem nenahrál, aby nebyly bez vodoznaku. Obnovte prosím stránku (Cmd + Option + R) a zkuste to znovu.',info:true,ok:'OK',icon:'no'});throw new Error('wm')}var i=0;
     function batch(){if(i>=N)return Promise.resolve();var part=files.slice(i,i+6);i+=6;
-      return api('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
+      return apiR('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
         return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);return}
           var job=kind==='i'?put(u.i,f,f.type||'application/pdf'):kind==='f'?put(u.f,f,f.type||'image/jpeg').then(function(){return decode(f).then(function(img){return render(img,640,false).then(function(t){if(img.close)img.close();return put(u.ft,t).then(function(){TH.push(f.name)})})}).catch(function(){})}):decode(f).then(function(img){DIM[f.name]=[img.width,img.height];return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){if(img.close)img.close();return Promise.all([put(u.t,t),put(u.p,p)])})})});
-          return job.then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(){failed.push(f.name)})}))
-      }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return api('t_add',{id:id,kind:kind,files:names,dims:DIM,th:TH}).then(function(r){if(r.ok)last=r.g})}).then(batch)}
+          return tmo(job,240000).then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(){failed.push(f.name)})}))
+      }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return apiR('t_add',{id:id,kind:kind,files:names,dims:DIM,th:TH}).then(function(r){if(r.ok)last=r.g}).catch(function(){names.forEach(function(n){failed.push(n)})})}).then(batch)}
     return batch()}).then(function(){$('prog').classList.remove('on');
-      if(failed.length)dlg({title:'Některé fotky se nepodařilo nahrát',msg:failed.join('\n')+'\n\nZkuste je prosím nahrát znovu.',info:true,ok:'OK',icon:'no'});
+      if(failed.length){var ff=ALLF.filter(function(f){return failed.indexOf(f.name)>=0});dlg({title:'Některé fotky se nepodařilo nahrát ('+failed.length+')',msg:'Nahráno '+done+' z '+N+(skip?' (dalších '+skip+' už v galerii bylo)':'')+'.\n\nKliknutím na „Nahrát znovu“ zkusím dohrát jen ty chybějící.',ok:'Nahrát znovu',cancel:'Teď ne'}).then(function(v){if(v)upload(id,ff,kind).then(function(g){if(g&&G&&G.id===id)show(g)})})}
+      else if(skip)toast('Hotovo. '+skip+' fotek už v galerii bylo, ty jsem přeskočil.');
       return last}).catch(function(e){$('prog').classList.remove('on');err(e);return last})}
 function walk(entry){return new Promise(function(res){
   if(entry.isFile)return entry.file(function(f){res([f])},function(){res([])});
