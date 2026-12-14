@@ -807,7 +807,7 @@ function apiR(a,b,n){n=n||0;return api(a,b).then(function(r){if(!r||(!r.ok&&r.er
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612132245';
+var BUILD='b202612140840';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
@@ -816,6 +816,8 @@ function upload(id,files,kind){
   var RAW=/\.(arw|cr2|cr3|nef|nrw|raf|orf|rw2|dng|pef|srw|x3f|3fr|iiq)$/i;
   if(kind==='f'){var raw=ALL.filter(function(f){return RAW.test(f.name)});if(raw.length){dlg({title:'Tohle jsou RAW soubory',msg:raw.length+' '+(raw.length===1?'soubor je':'souborů je')+' ve formátu RAW ('+raw[0].name.split('.').pop().toUpperCase()+'). RAW neobsahuje úpravy z Lightroomu a klient ho v telefonu ani v počítači běžně neotevře.\n\nVyexportujte prosím hotové fotky z Lightroomu jako JPEG v plném rozlišení (kvalita 100) a nahrajte ty.',info:true,ok:'Rozumím',icon:'no'});files=files.filter(function(f){return !RAW.test(f.name)})}}
   if(!files.length){if(kind==='f'&&raw&&raw.length)return Promise.resolve(null);toast(kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
+  if(kind==='p'){var bad=ALL.filter(function(f){return files.indexOf(f)<0&&!/^\./.test(f.name)});if(bad.length){var ex={};bad.forEach(function(f){var e=(f.name.split('.').pop()||'?').toUpperCase();ex[e]=(ex[e]||0)+1});
+    dlg({title:'Některé soubory nejdou nahrát ('+bad.length+')',msg:'Fotky z focení musí být ve formátu JPG (případně PNG nebo WebP). Tyto soubory jsem přeskočil: '+Object.keys(ex).map(function(e){return ex[e]+'× .'+e}).join(', ')+'.\n\nVyexportujte je prosím z Lightroomu jako JPG a nahrajte znovu.',info:true,ok:'Rozumím',icon:'no'})}}
   var have={},skip=0;if(G&&G.id===id){(kind==='f'?(G.finals||[]).map(function(x){return x.n}):kind==='p'?(G.photos||[]).map(function(x){return x.n}):[]).forEach(function(n){have[n]=1})}
   if(kind==='p'||kind==='f'){var before=files.length;files=files.filter(function(f){return !have[fname(f.name)]});skip=before-files.length}
   if(!files.length){toast('Všechny vybrané fotky už v galerii jsou ('+skip+').');return Promise.resolve(null)}
