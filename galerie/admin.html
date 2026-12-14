@@ -798,6 +798,21 @@ function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.m
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
   if(wm)watermark(x,w,h);
   return new Promise(function(res,rej){c.toBlob(function(b){c.width=c.height=0;c=null;if(!b||!b.size)return rej(new Error('mem'));res(b)},'image/jpeg',.84)})} /* plátno se hned uvolní – Safari jinak po ~180 fotkách vyčerpá paměť pro plátna */
+/* ---- zpracování fotek v odděleném procesu (Web Worker + OffscreenCanvas) ----
+   Safari má omezenou paměť pro plátna na stránce; po ~180 fotkách přestalo zpracovávat.
+   Worker se po každých 40 fotkách ukončí a založí znovu, takže se paměť pokaždé uvolní. */
+var WK=null,WKn=0,WKq={},WKid=0,WKok=null,LOGOBM=null;
+function wkOk(){if(WKok!==null)return WKok;try{WKok=typeof OffscreenCanvas!=='undefined'&&!!OffscreenCanvas.prototype.convertToBlob&&!!window.createImageBitmap&&!!window.Worker}catch(e){WKok=false}return WKok}
+function wkLogos(){if(LOGOBM)return LOGOBM;LOGOBM=WM_READY.then(function(){return Promise.all([createImageBitmap(LOGO),createImageBitmap(LOGO_H),createImageBitmap(LOGO_M)])}).then(function(a){return {c:a[0],h:a[1],m:a[2]}});return LOGOBM}
+function wkNew(){var w=new Worker('wk.js?v=1');w.onmessage=function(e){var d=e.data,q=WKq[d.id];if(!q)return;delete WKq[d.id];if(d.err)q.rej(new Error(d.err));else q.res(d)};
+  w.onerror=function(){Object.keys(WKq).forEach(function(k){WKq[k].rej(new Error('worker'));delete WKq[k]});if(WK===w)WK=null};return wkLogos().then(function(L){var c={c:L.c,h:L.h,m:L.m};w.postMessage({logos:c});return w})}
+var WKcur=null;
+function wkGet(){if(WKcur&&WKn<40)return WKcur;var old=WKcur,oldW=WK;WKn=0;
+  WKcur=(old?old.then(function(w){return new Promise(function(r){(function chk(){if(!Object.keys(WKq).length)return r();setTimeout(chk,200)})()}).then(function(){w.terminate()})}).catch(function(){}):Promise.resolve()).then(wkNew).then(function(w){WK=w;return w});return WKcur}
+function proc(file){if(!wkOk())return decode(file).then(function(img){return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){var o={w:img.width,h:img.height,t:t,p:p};if(img.close)img.close();return o})})});
+  WKn++;return wkGet().then(function(w){return new Promise(function(res,rej){var id=++WKid;WKq[id]={res:res,rej:rej};w.postMessage({id:id,file:file})})}).catch(function(e){
+    /* záloha: když worker selže, zkusit postaru na stránce */
+    return decode(file).then(function(img){return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){var o={w:img.width,h:img.height,t:t,p:p};if(img.close)img.close();return o})})})})}
 function fname(n){return String(n||'').split(/[\\/]/).pop().replace(/[\u0000-\u001F\u007F"]/g,'').trim().slice(0,120)}
 function put1(url,blob,type){var ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(function(){ac.abort()},180000);
   return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'},signal:ac&&ac.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('put '+r.status)},function(e){clearTimeout(t);throw e})}
@@ -807,7 +822,7 @@ function apiR(a,b,n){n=n||0;return api(a,b).then(function(r){if(!r||(!r.ok&&r.er
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612140845';
+var BUILD='b202612140900';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
@@ -830,7 +845,7 @@ function upload(id,files,kind){
     function batch(){if(i>=N)return Promise.resolve();var part=files.slice(i,i+6);i+=6;
       return apiR('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
         return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);return}
-          var job=kind==='i'?put(u.i,f,f.type||'application/pdf'):kind==='f'?put(u.f,f,f.type||'image/jpeg').then(function(){return decode(f).then(function(img){return render(img,640,false).then(function(t){if(img.close)img.close();return put(u.ft,t).then(function(){TH.push(f.name)})})}).catch(function(){})}):decode(f).then(function(img){DIM[f.name]=[img.width,img.height];return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){if(img.close)img.close();return Promise.all([put(u.t,t),put(u.p,p)])})})});
+          var job=kind==='i'?put(u.i,f,f.type||'application/pdf'):kind==='f'?put(u.f,f,f.type||'image/jpeg').then(function(){return decode(f).then(function(img){return render(img,640,false).then(function(t){if(img.close)img.close();return put(u.ft,t).then(function(){TH.push(f.name)})})}).catch(function(){})}):proc(f).then(function(r){DIM[f.name]=[r.w,r.h];return Promise.all([put(u.t,r.t),put(u.p,r.p)])});
           return tmo(job,240000).then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(){failed.push(f.name)})}))
       }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return apiR('t_add',{id:id,kind:kind,files:names,dims:DIM,th:TH}).then(function(r){if(r.ok)last=r.g}).catch(function(){names.forEach(function(n){failed.push(n)})})}).then(batch)}
     return batch()}).then(function(){$('prog').classList.remove('on');
