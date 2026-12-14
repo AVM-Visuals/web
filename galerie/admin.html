@@ -413,8 +413,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="kv">
         <div class="col"><span>Přihlašovací jméno</span><b><span id="dUser"></span><button class="copy" data-c="user">Kopírovat</button></b></div>
         <div><span>Heslo</span><b><span id="dPass"></span><button class="copy" data-c="pass">Kopírovat</button><button class="copy" id="dGen" title="Vygenerovat nové heslo">↻ Nové</button></b></div>
-        <div><span>E-mail klienta</span><b id="dMail"></b></div>
-        <div id="dCcR"><span>Další e-maily</span><b id="dCc"></b></div>
+        <div class="col"><span>E-mail klienta</span><b id="dMail" style="overflow-wrap:normal;word-break:keep-all;white-space:nowrap"></b></div>
+        <div id="dCcR" class="col"><span>Další e-maily</span><b id="dCc"></b></div>
         <div><span>Cena focení</span><b><input type="number" id="dTot" class="dl-in" min="0" step="100" style="width:120px;text-align:right"> Kč</b></div>
         <div><span>Kdo fotil / natáčel</span><b id="dWho"></b></div>
         <div><span>Podíl ze zakázky</span><b id="dPod"></b></div>
@@ -828,7 +828,7 @@ function apiR(a,b,n){n=n||0;return api(a,b).then(function(r){if(!r||(!r.ok&&r.er
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612140850c';
+var BUILD='b202612141125';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
