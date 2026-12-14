@@ -782,7 +782,7 @@ var L1=ldImg('../a/wm_stack_w.png?v=2'),L2=ldImg('../a/wm_h_w.png?v=2'),L3=ldImg
 function decode(file){
   if(window.createImageBitmap)return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return createImageBitmap(file)}).catch(viaImg);
   return viaImg();
-  function viaImg(){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error('decode'))};im.src=u})}
+  function viaImg(){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){URL.revokeObjectURL(u);res(im)};im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('decode'))};im.src=u})}
 }
 var BF={};function backfill(g){if(!g||g.purged||BF[g.id])return;var miss=(g.photos||[]).filter(function(p){return p.t&&!p.w});if(!miss.length)return;BF[g.id]=1;
   var D={},k=0,run=0,sent=0;function flush(f){var ks=Object.keys(D);if(!ks.length||(!f&&ks.length<40))return;var d=D;D={};api('t_dims',{id:g.id,dims:d}).catch(function(){})}
@@ -797,7 +797,7 @@ function watermark(x,w,h){var m=Math.min(w,h);
 function render(src,max,wm){var w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
   if(wm)watermark(x,w,h);
-  return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.84)})}
+  return new Promise(function(res,rej){c.toBlob(function(b){c.width=c.height=0;c=null;if(!b||!b.size)return rej(new Error('mem'));res(b)},'image/jpeg',.84)})} /* plátno se hned uvolní – Safari jinak po ~180 fotkách vyčerpá paměť pro plátna */
 function fname(n){return String(n||'').split(/[\\/]/).pop().replace(/[\u0000-\u001F\u007F"]/g,'').trim().slice(0,120)}
 function put1(url,blob,type){var ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(function(){ac.abort()},180000);
   return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'},signal:ac&&ac.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('put '+r.status)},function(e){clearTimeout(t);throw e})}
@@ -807,7 +807,7 @@ function apiR(a,b,n){n=n||0;return api(a,b).then(function(r){if(!r||(!r.ok&&r.er
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612140840';
+var BUILD='b202612140850';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
