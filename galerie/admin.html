@@ -807,7 +807,7 @@ function apiR(a,b,n){n=n||0;return api(a,b).then(function(r){if(!r||(!r.ok&&r.er
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612140850';
+var BUILD='b202612140845';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
@@ -815,7 +815,9 @@ function upload(id,files,kind){
   var ALL=[].slice.call(files);files=ALL.filter(function(f){return kind==='i'?(/^(application\/pdf|image\/)/.test(f.type)||/\.(pdf|jpe?g|png|heic)$/i.test(f.name)):kind==='f'?/^image\//.test(f.type)||/\.(jpe?g|png|webp|tiff?|heic)$/i.test(f.name):/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)});
   var RAW=/\.(arw|cr2|cr3|nef|nrw|raf|orf|rw2|dng|pef|srw|x3f|3fr|iiq)$/i;
   if(kind==='f'){var raw=ALL.filter(function(f){return RAW.test(f.name)});if(raw.length){dlg({title:'Tohle jsou RAW soubory',msg:raw.length+' '+(raw.length===1?'soubor je':'souborů je')+' ve formátu RAW ('+raw[0].name.split('.').pop().toUpperCase()+'). RAW neobsahuje úpravy z Lightroomu a klient ho v telefonu ani v počítači běžně neotevře.\n\nVyexportujte prosím hotové fotky z Lightroomu jako JPEG v plném rozlišení (kvalita 100) a nahrajte ty.',info:true,ok:'Rozumím',icon:'no'});files=files.filter(function(f){return !RAW.test(f.name)})}}
-  if(!files.length){if(kind==='f'&&raw&&raw.length)return Promise.resolve(null);toast(kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).');return Promise.resolve(null)}
+  if(!files.length){if(kind==='f'&&raw&&raw.length)return Promise.resolve(null);if(!ALL.length){dlg({title:'Složku se nepodařilo načíst',msg:'Prohlížeč z přetažené složky nepředal žádné soubory. Klikněte prosím na tlačítko „Vybrat celou složku“ pod polem pro nahrání a složku vyberte tam – nebo složku otevřete a přetáhněte rovnou označené fotky (Cmd + A).',info:true,ok:'Rozumím',icon:'no'});return Promise.resolve(null)}
+    var exs={};ALL.forEach(function(f){var e=(f.name.split('.').pop()||'?').toUpperCase();exs[e]=(exs[e]||0)+1});
+    toast((kind==='i'?'Vyberte prosím fakturu v PDF nebo jako obrázek.':kind==='f'?'Vyberte prosím obrázky.':'Vyberte prosím fotky ve formátu JPG (případně PNG nebo WebP).')+' Načetl jsem: '+Object.keys(exs).map(function(e){return exs[e]+'× .'+e}).join(', '));return Promise.resolve(null)}
   if(kind==='p'){var bad=ALL.filter(function(f){return files.indexOf(f)<0&&!/^\./.test(f.name)});if(bad.length){var ex={};bad.forEach(function(f){var e=(f.name.split('.').pop()||'?').toUpperCase();ex[e]=(ex[e]||0)+1});
     dlg({title:'Některé soubory nejdou nahrát ('+bad.length+')',msg:'Fotky z focení musí být ve formátu JPG (případně PNG nebo WebP). Tyto soubory jsem přeskočil: '+Object.keys(ex).map(function(e){return ex[e]+'× .'+e}).join(', ')+'.\n\nVyexportujte je prosím z Lightroomu jako JPG a nahrajte znovu.',info:true,ok:'Rozumím',icon:'no'})}}
   var have={},skip=0;if(G&&G.id===id){(kind==='f'?(G.finals||[]).map(function(x){return x.n}):kind==='p'?(G.photos||[]).map(function(x){return x.n}):[]).forEach(function(n){have[n]=1})}
@@ -840,7 +842,8 @@ function walk(entry){return new Promise(function(res){
   if(!entry.isDirectory)return res([]);var rd=entry.createReader(),all=[];
   (function more(){rd.readEntries(function(es){if(!es.length)return Promise.all(all.map(walk)).then(function(x){res([].concat.apply([],x))});all=all.concat([].slice.call(es));more()},function(){res([])})})()})}
 function dropped(e){var it=e.dataTransfer.items;if(it&&it.length&&it[0].webkitGetAsEntry){var en=[].map.call(it,function(i){return i.webkitGetAsEntry()}).filter(Boolean);
-  return Promise.all(en.map(walk)).then(function(x){return [].concat.apply([],x).filter(function(f){return !/^\./.test(f.name)}).sort(function(a,b){return a.name.localeCompare(b.name,'cs',{numeric:true})})})}
+  var fb=[].slice.call(e.dataTransfer.files||[]);
+  return Promise.all(en.map(walk)).then(function(x){var r=[].concat.apply([],x).filter(function(f){return !/^\./.test(f.name)}).sort(function(a,b){return a.name.localeCompare(b.name,'cs',{numeric:true})});return r.length?r:fb})}
   return Promise.resolve([].slice.call(e.dataTransfer.files))}
 function dropper(el,inp,cb){el.onclick=function(){inp.click()};inp.onchange=function(){var f=[].slice.call(inp.files);cb(f);inp.value=''};
   el.ondragover=function(e){e.preventDefault();el.classList.add('over')};el.ondragleave=function(){el.classList.remove('over')};
