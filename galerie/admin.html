@@ -813,6 +813,12 @@ function proc(file){if(!wkOk())return decode(file).then(function(img){return ren
   WKn++;return wkGet().then(function(w){return new Promise(function(res,rej){var id=++WKid;WKq[id]={res:res,rej:rej};w.postMessage({id:id,file:file})})}).catch(function(e){
     /* záloha: když worker selže, zkusit postaru na stránce */
     return decode(file).then(function(img){return render(img,640,true).then(function(t){return render(img,2048,true).then(function(p){var o={w:img.width,h:img.height,t:t,p:p};if(img.close)img.close();return o})})})})}
+function sniff(f){if(!f.size)return Promise.resolve('soubor je prázdný – není stažený z iCloudu');
+  return f.slice(0,16).arrayBuffer().then(function(b){var a=new Uint8Array(b),h=[].map.call(a.slice(0,12),function(x){return String.fromCharCode(x)}).join('');
+    if(a[0]===0xFF&&a[1]===0xD8)return 'JPG nejde otevřít (poškozený nebo nedostažený soubor)';
+    if(/ftyp(heic|heix|mif1|hevc)/.test(h))return 've skutečnosti HEIC, ne JPG';
+    if(a[0]===0x49&&a[1]===0x49||a[0]===0x4D&&a[1]===0x4D)return 've skutečnosti TIFF/RAW, ne JPG';
+    return 'neznámý formát souboru'},function(){return 'soubor nejde přečíst – není stažený z iCloudu nebo je na odpojeném disku'})}
 function fname(n){return String(n||'').split(/[\\/]/).pop().replace(/[\u0000-\u001F\u007F"]/g,'').trim().slice(0,120)}
 function put1(url,blob,type){var ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(function(){ac.abort()},180000);
   return fetch(url,{method:'PUT',body:blob,headers:{'content-type':type||'image/jpeg'},signal:ac&&ac.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('put '+r.status)},function(e){clearTimeout(t);throw e})}
@@ -822,7 +828,7 @@ function apiR(a,b,n){n=n||0;return api(a,b).then(function(r){if(!r||(!r.ok&&r.er
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 function progress(t,i,n,s){$('prog').classList.add('on');$('pgT').textContent=t;$('pgB').style.width=(n?Math.round(i/n*100):0)+'%';$('pgS').textContent=s||'Nechte prosím stránku otevřenou.'}
 /* verze stránky – starou otevřenou záložku nenecháme nahrávat se starým vodoznakem */
-var BUILD='b202612140845b';
+var BUILD='b202612140850c';
 function freshCheck(){return fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);return !m||m[1]===BUILD}).catch(function(){return true})}
 function stale(){return dlg({title:'Je k dispozici nová verze správy galerií',msg:'Stránku teď obnovím, aby se fotky nahrály s aktuálním vodoznakem. Pak je prosím vyberte znovu.',info:true,ok:'Obnovit',icon:'no'}).then(function(){location.reload()})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('prog').classList.contains('on'))freshCheck().then(function(ok){if(!ok)location.reload()})});
@@ -846,7 +852,9 @@ function upload(id,files,kind){
       return apiR('t_upload',{id:id,kind:kind,files:part.map(function(f){return f.name})}).then(function(r){if(!r.ok)throw new Error('urls');var U={};r.urls.forEach(function(u){U[u.n]=u});
         return Promise.all(part.map(function(f){var u=U[f.name];if(!u){failed.push(f.name);WHY['adresa pro nahrání chybí']=(WHY['adresa pro nahrání chybí']||0)+1;return}
           var job=kind==='i'?put(u.i,f,f.type||'application/pdf'):kind==='f'?put(u.f,f,f.type||'image/jpeg').then(function(){return decode(f).then(function(img){return render(img,640,false).then(function(t){if(img.close)img.close();return put(u.ft,t).then(function(){TH.push(f.name)})})}).catch(function(){})}):proc(f).then(function(r){DIM[f.name]=[r.w,r.h];return Promise.all([put(u.t,r.t),put(u.p,r.p)])});
-          return tmo(job,240000).then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(e){failed.push(f.name);var w=String(e&&e.message||e||'?').slice(0,80);WHY[w]=(WHY[w]||0)+1;try{console.warn('upload',f.name,f.size,w)}catch(x){}})}))
+          return tmo(job,240000).then(function(){done++;progress(label,done,N,done+' / '+N+(failed.length?' · nepovedlo se: '+failed.length:''));return f.name},function(e){failed.push(f.name);var w=String(e&&e.message||e||'?').slice(0,80);
+            /* u nečitelného souboru zjistit proč: prázdný (iCloud ho nestáhl), jiný formát (HEIC) apod. */
+            return (/decode|worker|source|image/i.test(w)?sniff(f):Promise.resolve(w)).then(function(why){WHY[why]=(WHY[why]||0)+1;try{console.warn('upload',f.name,f.size,why)}catch(x){}})})}))
       }).then(function(ok){var names=ok.filter(Boolean);if(!names.length)return;return apiR('t_add',{id:id,kind:kind,files:names,dims:DIM,th:TH}).then(function(r){if(r.ok)last=r.g}).catch(function(){names.forEach(function(n){failed.push(n)})})}).then(batch)}
     return batch()}).then(function(){$('prog').classList.remove('on');
       if(failed.length){var ff=ALLF.filter(function(f){return failed.indexOf(f.name)>=0});dlg({title:'Některé fotky se nepodařilo nahrát ('+failed.length+')',msg:'Nahráno '+done+' z '+N+(skip?' (dalších '+skip+' už v galerii bylo)':'')+'.\nDůvod: '+Object.keys(WHY).map(function(k){return k+' ('+WHY[k]+'×)'}).join(', ')+'\n\nKliknutím na „Nahrát znovu“ zkusím dohrát jen ty chybějící.',ok:'Nahrát znovu',cancel:'Teď ne'}).then(function(v){if(v)upload(id,ff,kind).then(function(g){if(g&&G&&G.id===id)show(g)})})}
